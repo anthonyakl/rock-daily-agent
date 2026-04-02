@@ -1,2 +1,133 @@
-# rock-daily-agent
-Agent that posts daily content on my rock music page
+# 🎸 Rock Daily — Automatic Facebook Post Agent
+
+Posts daily rock music content to your Facebook page automatically, every evening at 6pm.
+Uses Claude AI (with live web search) + Facebook Graph API + GitHub Actions.
+
+**100% free to run** (within free tier limits).
+
+---
+
+## What you need before starting
+
+- A Facebook Page (you already have this ✓)
+- A free GitHub account → https://github.com/signup
+- A free Anthropic API account → https://console.anthropic.com (comes with $5 free credit ≈ 300+ posts)
+- A Facebook Developer account → https://developers.facebook.com (free)
+
+---
+
+## Step 1 — Create a GitHub repository
+
+1. Go to https://github.com/new
+2. Name it `rock-daily-agent` (or anything you like)
+3. Set it to **Private** (keeps your secrets safe)
+4. Click **Create repository**
+5. Upload these two files:
+   - `post_agent.py` → upload to the root of the repo
+   - `daily_post.yml` → upload to `.github/workflows/daily_post.yml`
+     (create folders by typing `.github/workflows/` in the filename field)
+
+---
+
+## Step 2 — Get your Anthropic API key
+
+1. Go to https://console.anthropic.com
+2. Sign up for a free account
+3. Go to **API Keys** → click **Create Key**
+4. Copy the key (starts with `sk-ant-...`) — save it somewhere safe
+
+---
+
+## Step 3 — Get your Facebook Page Access Token
+
+1. Go to https://developers.facebook.com and log in
+2. Click **My Apps** → **Create App** → choose **Other** → **Business**
+3. Give it a name (e.g. "Rock Page Poster") → Create
+4. In the left menu: **Tools** → **Graph API Explorer**
+5. At the top right, click **Generate Access Token**
+6. Select your Facebook Page from the dropdown
+7. Check the permission: `pages_manage_posts` and `pages_read_engagement`
+8. Click **Generate Token** → copy it
+9. To make it long-lived (doesn't expire): click the **ℹ️ info icon** next to the token
+   → click **Open in Access Token Tool** → click **Extend Access Token** → copy the new one
+
+**Your Page ID:**
+- Go to your Facebook Page
+- Click **About** (or Settings → About)
+- Scroll down to find **Page ID** (a long number like `123456789012345`)
+
+---
+
+## Step 4 — Add secrets to GitHub
+
+1. In your GitHub repo, go to **Settings** → **Secrets and variables** → **Actions**
+2. Click **New repository secret** for each of these:
+
+| Secret name | Value |
+|---|---|
+| `ANTHROPIC_API_KEY` | Your Anthropic key (`sk-ant-...`) |
+| `FB_PAGE_ID` | Your Facebook Page ID (numbers only) |
+| `FB_PAGE_TOKEN` | Your long-lived Facebook Page Access Token |
+
+---
+
+## Step 5 — Test it manually
+
+1. Go to your repo → **Actions** tab
+2. Click **Rock Daily — Auto Post** in the left sidebar
+3. Click **Run workflow** → **Run workflow**
+4. Watch the logs — if it says `✓ Posted successfully!` you're all set!
+
+---
+
+## How it works
+
+Every day at 6pm Paris time, GitHub automatically:
+1. Runs the Python script
+2. Claude searches the web for real, current rock news
+3. Generates a fresh post (rotating between: news, community questions, birthdays, album/tour news, tributes)
+4. Posts it directly to your Facebook page
+
+The content category rotates daily:
+- Mon: Latest news
+- Tue: Community question ("Who's the most overrated guitarist?")
+- Wed: Latest news
+- Thu: Birthday celebration
+- Fri: Album or tour announcement
+- Sat: Community question
+- Sun: In memoriam / tribute
+
+---
+
+## Cost estimate
+
+| Service | Cost |
+|---|---|
+| GitHub Actions | Free (2,000 min/month free — this uses ~1 min/day) |
+| Anthropic API | ~$0.01–0.02 per post — $5 free credit = ~300 free posts |
+| Facebook Graph API | Free |
+
+**Total to get started: $0**
+
+---
+
+## Troubleshooting
+
+**"Facebook API error: Invalid OAuth access token"**
+→ Your token expired. Go back to Graph API Explorer and generate a new long-lived token.
+
+**"Claude returned no text content"**
+→ Try running again. Rare API hiccup.
+
+**Posts aren't appearing**
+→ Check that `pages_manage_posts` permission was granted when generating the token.
+
+---
+
+## Refreshing your Facebook token
+
+Long-lived tokens last ~60 days. When it expires:
+1. Go to Graph API Explorer → generate a new token → extend it
+2. Update the `FB_PAGE_TOKEN` secret in GitHub Settings → Secrets
+
+*Tip: Set a reminder in your calendar for 55 days from now.*
