@@ -2,13 +2,10 @@ name: Rock Daily — Auto Post
 
 on:
   schedule:
-    # 6pm Paris time = 16:00 UTC (winter) / 17:00 UTC (summer)
-    # We run at 16:00 UTC which covers winter time (CET = UTC+1)
-    # In summer (CEST = UTC+2) this fires at 6pm local time too — GitHub cron is UTC-based
     - cron: "0 17 * * *"   # 6pm CEST (summer, UTC+2)
     - cron: "0 16 * * *"   # 6pm CET  (winter, UTC+1)
 
-  # Allow manual trigger from GitHub Actions tab (useful for testing)
+  # Manual trigger — useful for testing
   workflow_dispatch:
 
 jobs:
@@ -25,11 +22,11 @@ jobs:
           python-version: "3.11"
 
       - name: Install dependencies
-        run: pip install anthropic requests
+        run: pip install requests
 
       - name: Run post agent
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          FB_PAGE_ID:        ${{ secrets.FB_PAGE_ID }}
-          FB_PAGE_TOKEN:     ${{ secrets.FB_PAGE_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FB_PAGE_ID:     ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN:  ${{ secrets.FB_PAGE_TOKEN }}
         run: python post_agent.py
