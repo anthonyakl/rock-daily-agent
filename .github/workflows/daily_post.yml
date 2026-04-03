@@ -5,7 +5,7 @@ on:
     - cron: "0 17 * * *"   # 6pm CEST (summer, UTC+2)
     - cron: "0 16 * * *"   # 6pm CET  (winter, UTC+1)
 
-  # Manual trigger — useful for testing
+  # Manual trigger for testing
   workflow_dispatch:
 
 jobs:
@@ -22,11 +22,12 @@ jobs:
           python-version: "3.11"
 
       - name: Install dependencies
-        run: pip install requests
+        run: pip install requests Pillow beautifulsoup4
 
       - name: Run post agent
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FB_PAGE_ID:     ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN:  ${{ secrets.FB_PAGE_TOKEN }}
+          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
         run: python post_agent.py
