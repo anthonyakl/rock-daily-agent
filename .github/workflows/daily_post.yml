@@ -5,18 +5,16 @@ on:
     - cron: "0 17 * * *"   # 6pm CEST (summer, UTC+2)
     - cron: "0 16 * * *"   # 6pm CET  (winter, UTC+1)
 
-  # Manual trigger for testing
   workflow_dispatch:
-   inputs:
+    inputs:
       target_page:
         description: "Which page to post to"
         required: true
-        default: "both"
+        default: "A"
         type: choice
         options:
           - A
           - DEADIKACE
-          - both
 
 jobs:
   post:
@@ -41,6 +39,5 @@ jobs:
           FB_PAGE_TOKEN:  ${{ secrets.FB_PAGE_TOKEN }}
           FB_PAGE_ID_DEADIKACE:  ${{ secrets.FB_PAGE_ID_DEADIKACE }}
           FB_PAGE_TOKEN_DEADIKACE:  ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
-          TARGET_PAGE:      ${{ github.event.inputs.target_page }}
-          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+          TARGET_PAGE: ${{ github.event.inputs.target_page }}
         run: python post_agent.py
