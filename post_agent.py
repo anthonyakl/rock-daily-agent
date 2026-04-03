@@ -1,5 +1,5 @@
 """
-Rock Daily - Automatic Facebook Post Agent v3
+Rock Daily - Automatic Facebook Post Agent v4
 - Gemini 2.5 Flash (free tier) for content generation with Google Search
 - Image hierarchy: Wikimedia → Last.fm → MusicBrainz → Styled quote card
 - Scrapes classicbands.com for "today in rock history" facts
@@ -62,16 +62,21 @@ Music focus:
 - Always prioritise legendary artists and iconic moments
 
 Writing rules:
-- Length: 50-200 words depending on content type
+- Length: 30-200 words depending on content type
 - Tone: passionate, knowledgeable, fan-to-fan — like a real rock fan, not a bot
 - Emojis: 1-3 max, only where they genuinely add energy
-- Always end with an engaging question or call-to-action to spark comments
+
 - Write in English only
 - NO hashtags
 - NO URLs
 - NO mentions of other social media platforms
 - NEVER make up facts — only use verified, real information
-- Return ONLY the post text followed by the ARTIST: line, nothing else
+
+Additional rules for clarity and visuals:
+- Make sure the post communicates a clear fact or news item: band name, release, event, or anniversary.
+- Avoid vague metaphors or hype phrases without context.
+- Create a short, snappy highlight (3-7 words) for the quote-style card, prefixed with QUOTE:
+- Always anchor excitement in real events or facts.
 """
 
 # ── Category prompts ──────────────────────────────────────────────────────
@@ -83,39 +88,39 @@ Rolling Stone, NME, Billboard, Consequence of Sound, Loudwire, or BBC Music.
 Write an engaging post: name the artist/band, describe the news with passion,
 and end with a question inviting fans to share their thoughts.
 Also return the main artist or band name on a separate line at the very end,
-prefixed with ARTIST: (e.g. ARTIST: Led Zeppelin).""",
-
+prefixed with ARTIST: (e.g. ARTIST: Led Zeppelin).
+At the end, provide a short 3-7 word highlight for the quote card, prefixed with QUOTE:""",
     "community_question": """Write a short, punchy community debate question for a rock music Facebook page.
 Ask something genuinely controversial or nostalgic that makes fans stop and comment.
-Great angles: most overrated/underrated guitarist, best album of a specific decade,
+Great angles: Who is the most overrated/underrated guitarist? The best album of a specific decade,
 greatest rock frontman ever, most iconic riff, bands that sold out,
 albums that changed your life, underrated deep cuts, best live band ever.
 Keep it under 100 words. Feel like a real fan asking, not a bot.
-Return ARTIST: NONE at the end.""",
-
+Return ARTIST: NONE at the end.
+Provide a short 3-7 word highlight for the quote card, prefixed with QUOTE:""",
     "birthday_or_death": """Search for a famous rock musician whose birthday is today OR who died today (any year).
 Prioritise classic rock legends. If it is a birthday: celebrate them, mention their age,
 highlight their most iconic achievement or album, invite fans to share their favourite song.
 If someone died today: write a respectful tribute, name them, describe their legacy,
 invite fans to share memories. Use verified sources only.
-Return the artist name at the end prefixed with ARTIST:""",
-
+Return the artist name at the end prefixed with ARTIST:
+Provide a short 3-7 word highlight for the quote card, prefixed with QUOTE:""",
     "album_or_tour": """Search for a REAL recent rock music announcement from the past 2 weeks —
 a new album, classic album reissue, major tour, or reunion tour.
 Prioritise classic or legacy rock acts. Use reliable sources (Rolling Stone, NME, Billboard).
 Write an excited post: name the artist, describe the news, explain why it matters,
 ask fans if they are excited or planning to attend.
-Return the main artist or band name at the end prefixed with ARTIST:""",
-
+Return the main artist or band name at the end prefixed with ARTIST:
+Provide a short 3-7 word highlight for the quote card, prefixed with QUOTE:""",
     "in_memoriam": """Today is {today}. Search for:
 1. A rock legend who died on this date (any year), OR
 2. A fascinating rock history fact from this date from classicbands.com or similar sources.
 Write a heartfelt or exciting post about it. If it is a death anniversary, tribute their
 legacy and invite fans to share memories. If it is a rock history fact, make it nostalgic
 and exciting. End with a question. Use verified facts only.
-Return the artist or subject name at the end prefixed with ARTIST:""",
+Return the artist or subject name at the end prefixed with ARTIST:
+Provide a short 3-7 word highlight for the quote card, prefixed with QUOTE:""",
 }
-
 
 # ── Scrape classicbands.com ───────────────────────────────────────────────
 def fetch_rock_history_context() -> str:
@@ -145,7 +150,6 @@ def fetch_rock_history_context() -> str:
             continue
     return "\n".join(context_lines[:5]) if context_lines else ""
 
-
 # ── Generate post via Gemini ──────────────────────────────────────────────
 def generate_post(category: str) -> tuple:
     today = datetime.now().strftime("%A, %d %B %Y")
@@ -156,7 +160,7 @@ def generate_post(category: str) -> tuple:
         if rock_history:
             prompt += f"\n\nRock history facts found for today:\n{rock_history}"
 
-    full_prompt = f"Today is {today}.\n\n{prompt}\n\nReturn ONLY the post text followed by the ARTIST: line."
+    full_prompt = f"Today is {today}.\n\n{prompt}\n\nReturn ONLY the post text followed by the ARTIST: line and QUOTE: line."
 
     payload = {
         "system_instruction": {"parts": [{"text": SYSTEM_INSTRUCTION}]},
@@ -186,19 +190,27 @@ def generate_post(category: str) -> tuple:
     full_text = " ".join(p.get("text", "") for p in parts).strip()
 
     artist = "NONE"
+    quote_text = None
     post_text = full_text
-    match = re.search(r"ARTIST:\s*(.+)", full_text, re.IGNORECASE)
-    if match:
-        artist = match.group(1).strip()
-        post_text = full_text[:match.start()].strip()
 
-    # If Gemini refused or returned too little text, raise clearly
+    match_artist = re.search(r"ARTIST:\s*(.+)", full_text, re.IGNORECASE)
+    match_quote = re.search(r"QUOTE:\s*(.+)", full_text, re.IGNORECASE)
+
+    if match_artist:
+        artist = match_artist.group(1).strip()
+        post_text = full_text[:match_artist.start()].strip()
+    if match_quote:
+        quote_text = match_quote.group(1).strip()
+
     if len(post_text) < 30:
         raise ValueError(f"Gemini returned insufficient content: {post_text}")
 
-    print(f"[agent] Post generated ({len(post_text)} chars) | Artist: {artist}")
-    return post_text, artist
+    if not quote_text:
+        # fallback: first sentence
+        quote_text = post_text.split(".")[0].strip()
 
+    print(f"[agent] Post generated ({len(post_text)} chars) | Artist: {artist} | Quote: {quote_text}")
+    return post_text, quote_text, artist
 
 # ── Image fetching hierarchy ──────────────────────────────────────────────
 def fetch_wikimedia_image(artist: str) -> bytes:
@@ -221,7 +233,6 @@ def fetch_wikimedia_image(artist: str) -> bytes:
         print(f"[image] Wikimedia failed: {e}")
     return None
 
-
 def fetch_lastfm_image(artist: str) -> bytes:
     if not LASTFM_API_KEY:
         return None
@@ -242,7 +253,6 @@ def fetch_lastfm_image(artist: str) -> bytes:
     except Exception as e:
         print(f"[image] Last.fm failed: {e}")
     return None
-
 
 def fetch_musicbrainz_image(artist: str) -> bytes:
     try:
@@ -270,8 +280,8 @@ def fetch_musicbrainz_image(artist: str) -> bytes:
         print(f"[image] MusicBrainz failed: {e}")
     return None
 
-
-def create_quote_card(post_text: str, is_community_question: bool = False) -> bytes:
+# ── Quote card ───────────────────────────────────────────────────────────
+def create_quote_card(quote_text: str, is_community_question: bool = False) -> bytes:
     width, height = 1200, 630
     img = Image.new("RGB", (width, height), color=(10, 10, 10))
     draw = ImageDraw.Draw(img)
@@ -281,8 +291,7 @@ def create_quote_card(post_text: str, is_community_question: bool = False) -> by
 
     draw.rectangle([(0, 0), (8, height)], fill=(180, 0, 0))
 
-    sentences = re.sub(r"[🎸🤘🔥]", "", post_text).strip()
-    first_sentence = re.split(r"[?!.]", sentences)[0].strip()
+    first_sentence = quote_text.strip()
     if len(first_sentence) > 100:
         first_sentence = first_sentence[:97] + "..."
 
@@ -303,27 +312,20 @@ def create_quote_card(post_text: str, is_community_question: bool = False) -> by
     img.save(buf, format="JPEG", quality=92)
     return buf.getvalue()
 
-
-def get_image(artist: str, post_text: str, is_community_question: bool) -> bytes:
+# ── Get image ────────────────────────────────────────────────────────────
+def get_image(artist: str, quote_text: str, is_community_question: bool) -> bytes:
     if not is_community_question and artist and artist.upper() != "NONE":
-        img = fetch_wikimedia_image(artist)
-        if img:
-            return img
-        img = fetch_lastfm_image(artist)
-        if img:
-            return img
-        img = fetch_musicbrainz_image(artist)
-        if img:
-            return img
-        print("[image] No photo found, using quote card")
+        for fetcher in [fetch_wikimedia_image, fetch_lastfm_image, fetch_musicbrainz_image]:
+            img = fetcher(artist)
+            if img:
+                return img
+        print("[image] No band photo found, using quote card")
     else:
         print("[image] Using quote card")
-    return create_quote_card(post_text, is_community_question)
+    return create_quote_card(quote_text, is_community_question)
 
-
-# ── Post to Facebook with image (single call) ─────────────────────────────
+# ── Post to Facebook ─────────────────────────────────────────────────────
 def post_to_facebook(text: str, image_bytes: bytes) -> str:
-    """Post text + image to Facebook page in a single API call."""
     url = f"https://graph.facebook.com/v19.0/{FB_PAGE_ID}/photos"
     files = {"source": ("image.jpg", BytesIO(image_bytes), "image/jpeg")}
     data = {
@@ -339,7 +341,6 @@ def post_to_facebook(text: str, image_bytes: bytes) -> str:
         return result["id"]
     raise RuntimeError(f"Facebook post failed: {result.get('error', {}).get('message', str(result))}")
 
-
 # ── Main ──────────────────────────────────────────────────────────────────
 def main():
     print(f"[agent] Starting — {datetime.now().strftime('%Y-%m-%d %H:%M UTC')}")
@@ -348,19 +349,19 @@ def main():
     category = CATEGORIES[day_of_year % len(CATEGORIES)]
     print(f"[agent] Category: {category}")
 
-    post_text, artist = generate_post(category)
+    post_text, quote_text, artist = generate_post(category)
 
     print("\n── POST PREVIEW ──────────────────────────────")
     print(post_text)
+    print(f"── QUOTE: {quote_text}")
     print(f"── ARTIST: {artist}")
-    print("──────────────────────────────────────────────\n")
+    print("───────────────────────────────────────────────\n")
 
     is_community_question = category == "community_question"
-    image_bytes = get_image(artist, post_text, is_community_question)
+    image_bytes = get_image(artist, quote_text, is_community_question)
 
     post_to_facebook(post_text, image_bytes)
     print("[agent] Done ✓")
-
 
 if __name__ == "__main__":
     main()
