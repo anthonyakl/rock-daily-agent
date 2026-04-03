@@ -1,11 +1,13 @@
 """
-Rock Daily - Automatic Facebook Post Agent v16
+Rock Daily - Automatic Facebook Post Agent v17
 
-Improvements v16:
+Improvements v17:
+- Never reposts the same article on a page
+- Expands candidate pool to top 30 scored articles
+- Weighted random selection for fresh variety
 - Always selects main article image (og:image or Twitter card)
-- Prefers vertical/square images but falls back to horizontal
+- Prefers vertical/square but falls back to horizontal
 - Removed watermark to ensure image quality
-- Weighted random article selection to reduce repetition
 - Context-aware emojis (1–2 max)
 """
 
@@ -95,7 +97,7 @@ def scrape_articles():
         try:
             r=requests.get(url,headers=SCRAPE_HEADERS,timeout=15)
             soup=BeautifulSoup(r.text,"html.parser")
-            for a in soup.select("h2 a, h3 a, article a")[:30]:
+            for a in soup.select("h2 a, h3 a, article a")[:50]:
                 title=a.get_text(strip=True)
                 link=a.get("href","")
                 if len(title)<20 or not link.startswith("http"):
@@ -131,7 +133,7 @@ def rank_articles(articles):
     for a in articles:
         a["score"]=score_story(a["title"])
     articles.sort(key=lambda x:x["score"],reverse=True)
-    return articles[:20]  # top 20 for weighted selection
+    return articles[:30]  # top 30 for weighted selection
 
 # ------------------------------------------------
 # GEMINI
@@ -151,16 +153,16 @@ Rules:
 """
 
 def generate_caption(articles,posted):
-    # weighted random selection
     fresh = [a for a in articles if a["url"] not in posted]
     if not fresh:
-        fresh = articles
-    fresh.sort(key=lambda x: x["score"], reverse=True)
-    top_candidates = fresh[:10]
-    weights = [a["score"] for a in top_candidates]
-    chosen = random.choices(top_candidates, weights=weights, k=1)[0]
+        fresh = articles  # fallback if all articles already posted
+    fresh = rank_articles(fresh)
     
-    headlines="\n".join(f"{a['title']} | {a['url']}" for a in top_candidates)
+    # weighted random selection from top 30 fresh articles
+    weights = [a["score"] for a in fresh]
+    chosen = random.choices(fresh, weights=weights, k=1)[0]
+
+    headlines="\n".join(f"{a['title']} | {a['url']}" for a in fresh[:30])
     prompt=f"""
 Today is {datetime.now().strftime("%A %d %B %Y")}
 
@@ -263,8 +265,6 @@ def fetch_image(article_url):
                     return img
     except:
         pass
-
-    # If all fails, return None
     return None
 
 # ------------------------------------------------
@@ -294,7 +294,6 @@ def comment(post_id,message):
 def main():
     posted = load_posted(TARGET_PAGE)
     articles = scrape_articles()
-    articles = rank_articles(articles)
     caption, article_url = generate_caption(articles, posted)
     image = fetch_image(article_url)
 
