@@ -317,5 +317,11 @@ def main(target_page="A"):
         posted.add(article_url)
         save_posted(posted)
 
+# ------------------------------------------------
+# ENTRY POINT
+# ------------------------------------------------
+
 if __name__=="__main__":
-    main("A")  # or "DEADIKACE"
+    import os
+    target_page = os.environ.get("TARGET_PAGE", "A")  # read workflow input
+    main(target_page)
