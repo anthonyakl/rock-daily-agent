@@ -161,7 +161,6 @@ def generate_post(category: str) -> tuple:
     payload = {
         "system_instruction": {"parts": [{"text": SYSTEM_INSTRUCTION}]},
         "contents": [{"parts": [{"text": full_prompt}]}],
-        "tools": [{"google_search": {}}],
         "generationConfig": {"maxOutputTokens": 600, "temperature": 0.9},
     }
 
@@ -176,10 +175,16 @@ def generate_post(category: str) -> tuple:
     data = response.json()
 
     try:
-        parts = data["candidates"][0]["content"]["parts"]
-        full_text = " ".join(p["text"] for p in parts if "text" in p).strip()
-    except (KeyError, IndexError) as e:
-        raise ValueError(f"Unexpected Gemini response: {data}") from e
+      candidate = data.get("candidates", [{}])[0]
+content = candidate.get("content", {})
+parts = content.get("parts", [])
+
+if not parts:
+    raise ValueError(
+        f"Gemini returned no text. Finish reason: {candidate.get('finishReason')}"
+    )
+
+full_text = " ".join(p.get("text", "") for p in parts).strip()
 
     artist = "NONE"
     post_text = full_text
