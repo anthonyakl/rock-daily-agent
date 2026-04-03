@@ -285,7 +285,7 @@ def add_watermark(image_bytes, watermark_path="brand_logo.png", position="bottom
 
     w_ratio = base.width * 0.1 / watermark.width
     w_size = (int(watermark.width * w_ratio), int(watermark.height * w_ratio))
-    watermark = watermark.resize(w_size, Image.ANTIALIAS)
+    watermark = watermark.resize(w_size, Image.LANCZOS)
 
     if opacity < 255:
         alpha = watermark.split()[3]
