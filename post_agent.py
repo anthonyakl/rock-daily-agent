@@ -1,10 +1,11 @@
 """
-Rock Daily - Automatic Facebook Post Agent v11
+Rock Daily - Automatic Facebook Post Agent v12
 
-Fixes
-- Robust image detection (og:image, twitter:image, lazy images, srcset)
-- Never fails if article image not found (creates fallback image)
-- Added LouderSound source
+Improvements
+- Prioritizes legendary classic rock artists
+- Rotates stories instead of repeating same one
+- Robust image detection
+- Only one comment: "Subscribe to our page..."
 """
 
 import os, json, re, requests
@@ -22,12 +23,12 @@ GEMINI_URL = (
 "gemini-2.5-flash:generateContent?key=" + GEMINI_API_KEY
 )
 
-SCRAPE_HEADERS = {
+SCRAPE_HEADERS={
 "User-Agent":"Mozilla/5.0",
 "Accept-Language":"en-US,en;q=0.9"
 }
 
-SOURCES = [
+SOURCES=[
 ("Loudwire","https://loudwire.com/category/news/"),
 ("RollingStone","https://www.rollingstone.com/music/music-news/"),
 ("Blabbermouth","https://blabbermouth.net/news"),
@@ -38,24 +39,43 @@ SOURCES = [
 DATA_FILE="posted_articles.json"
 
 
-# -------------------------------------------------
+# ------------------------------------------------
+# LEGENDARY ARTIST BOOST
+# ------------------------------------------------
+
+LEGENDARY_ARTISTS=[
+"led zeppelin","pink floyd","eric clapton","mark knopfler",
+"neil young","john mayer","jimmy page","robert plant",
+"david gilmour","roger waters","keith richards","mick jagger",
+"the rolling stones","paul mccartney","bob dylan",
+"bruce springsteen","ac/dc","metallica","ozzy osbourne",
+"black sabbath","deep purple","dire straits","the who",
+"fleetwood mac","eagles","aerosmith"
+]
+
+
+# ------------------------------------------------
 # DUPLICATE PROTECTION
-# -------------------------------------------------
+# ------------------------------------------------
 
 def load_posted():
+
     if not os.path.exists(DATA_FILE):
         return set()
+
     with open(DATA_FILE,"r") as f:
         return set(json.load(f))
 
+
 def save_posted(posted):
+
     with open(DATA_FILE,"w") as f:
         json.dump(list(posted),f)
 
 
-# -------------------------------------------------
+# ------------------------------------------------
 # SCRAPER
-# -------------------------------------------------
+# ------------------------------------------------
 
 def scrape_articles():
 
@@ -66,6 +86,7 @@ def scrape_articles():
         try:
 
             r=requests.get(url,headers=SCRAPE_HEADERS,timeout=15)
+
             soup=BeautifulSoup(r.text,"html.parser")
 
             for a in soup.select("h2 a, h3 a, article a")[:30]:
@@ -91,16 +112,16 @@ def scrape_articles():
     return articles
 
 
-# -------------------------------------------------
-# STORY RANKING
-# -------------------------------------------------
+# ------------------------------------------------
+# STORY SCORING
+# ------------------------------------------------
 
 KEYWORDS={
 "death":5,"died":5,"dead":5,
-"arrested":4,"charged":4,"lawsuit":4,
-"reunion":3,"tour":3,"new album":3,
+"reunion":4,"tour":4,"new album":4,
 "announces":2
 }
+
 
 def score_story(title):
 
@@ -110,6 +131,10 @@ def score_story(title):
     for k,v in KEYWORDS.items():
         if k in t:
             score+=v
+
+    for artist in LEGENDARY_ARTISTS:
+        if artist in t:
+            score+=8
 
     score+=len(title)/100
 
@@ -126,22 +151,23 @@ def rank_articles(articles):
     return articles[:10]
 
 
-# -------------------------------------------------
+# ------------------------------------------------
 # GEMINI
-# -------------------------------------------------
+# ------------------------------------------------
 
 SYSTEM_PROMPT="""
-Write a Facebook post for a rock news page.
+Write an engaging Facebook post for a rock news page.
 
 Rules:
-- First line = strong hook naming the artist/band
-- 2-3 short sentences of context
-- End with a question
+- First line must clearly state the artist and the news
+- 2–3 sentences of context
+- End with a question to fans
 - Max 150 words
 - No URLs
 - No hashtags
 - Emojis allowed: 🎸 🤘 🔥
 """
+
 
 def generate_caption(articles,posted):
 
@@ -150,12 +176,17 @@ def generate_caption(articles,posted):
     if not fresh:
         fresh=articles
 
+    candidates=fresh[:5]
+
     headlines="\n".join(
-    f"{a['title']} | {a['url']}" for a in fresh
+    f"{a['title']} | {a['url']}" for a in candidates
     )
 
     prompt=f"""
-Pick the most interesting story.
+Today is {datetime.now().strftime("%A %d %B %Y")}
+
+Pick ONE interesting rock story from these headlines.
+Avoid repeating the same story every day.
 
 Headlines:
 {headlines}
@@ -189,9 +220,11 @@ url
     )
 
     post=re.search(r"POST:\s*(.*?)(?:ARTICLE_URL:|$)",raw,re.S)
-    caption=post.group(1).strip() if post else raw.strip()
+
+    caption=post.group(1).strip()
 
     url=re.search(r"ARTICLE_URL:\s*(\S+)",raw)
+
     article_url=url.group(1) if url else None
 
     caption=clean_caption(caption)
@@ -199,9 +232,9 @@ url
     return caption,article_url
 
 
-# -------------------------------------------------
+# ------------------------------------------------
 # CAPTION CLEANING
-# -------------------------------------------------
+# ------------------------------------------------
 
 def clean_caption(text):
 
@@ -215,14 +248,14 @@ def clean_caption(text):
         text=" ".join(words[:150])
 
     if "?" not in text[-60:]:
-        text+="\n\nWhat do you think about this?"
+        text+="\n\nWhat do you think?"
 
     return text.strip()
 
 
-# -------------------------------------------------
-# IMAGE FETCH (ROBUST)
-# -------------------------------------------------
+# ------------------------------------------------
+# IMAGE FETCH
+# ------------------------------------------------
 
 def download_image(url):
 
@@ -249,9 +282,9 @@ def fetch_image(article_url):
     try:
 
         r=requests.get(article_url,headers=SCRAPE_HEADERS,timeout=15)
+
         soup=BeautifulSoup(r.text,"html.parser")
 
-        # OG tags
         for tag in [
         soup.find("meta",property="og:image"),
         soup.find("meta",property="og:image:secure_url"),
@@ -263,10 +296,8 @@ def fetch_image(article_url):
                 img=download_image(tag["content"])
 
                 if img:
-                    print("[image] og image found")
                     return img
 
-        # fallback scanning <img>
         for img in soup.find_all("img"):
 
             src=(
@@ -276,26 +307,22 @@ def fetch_image(article_url):
             or ""
             )
 
-            if not src and img.get("srcset"):
-                src=img.get("srcset").split(",")[0].split(" ")[0]
-
             if src and not src.endswith(".svg"):
 
                 image=download_image(src)
 
                 if image:
-                    print("[image] article image found")
                     return image
 
-    except Exception as e:
-        print("[image] error:",e)
+    except:
+        pass
 
     return None
 
 
-# -------------------------------------------------
+# ------------------------------------------------
 # FACEBOOK
-# -------------------------------------------------
+# ------------------------------------------------
 
 def post_to_facebook(text,image):
 
@@ -329,9 +356,9 @@ def comment(post_id,message):
     requests.post(url,data=data)
 
 
-# -------------------------------------------------
+# ------------------------------------------------
 # MAIN
-# -------------------------------------------------
+# ------------------------------------------------
 
 def main():
 
@@ -343,13 +370,9 @@ def main():
 
     caption,article_url=generate_caption(articles,posted)
 
-    print("Selected article:",article_url)
-
     image=fetch_image(article_url)
 
     if not image:
-
-        print("[image] creating fallback image")
 
         img=Image.new("RGB",(1200,630),(15,15,15))
         buf=BytesIO()
@@ -362,10 +385,7 @@ def main():
     comment(post_id,"Subscribe to our page for more Rock Music News. 🎸")
 
     if article_url:
-        comment(post_id,f"Full story 👉 {article_url}")
-
         posted.add(article_url)
-
         save_posted(posted)
 
 
