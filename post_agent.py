@@ -1,241 +1,165 @@
 """
-Rock Daily - Automatic Facebook Post Agent v10
-
-New features
-- Story ranking algorithm
-- Loudwire + RollingStone + Blabbermouth + NME scraping
-- Duplicate article protection
-- Facebook-safe caption cleaning
-- Auto comment with article link
-- Engagement CTA enforcement
+Rock Daily - Automatic Facebook Post Agent v9
+Fixes:
+- Prevent HEADLINE / ARTICLE_URL leaking into caption
+- Adds CTA question at end
+- Forces hashtag formatting
+- Extra sanitation of AI output
 """
 
-import os, json, re, requests, hashlib
-from datetime import datetime
+import os, json, re, requests, textwrap
+from datetime import datetime, timedelta
 from io import BytesIO
-from bs4 import BeautifulSoup
-from PIL import Image
+
+try:
+    from PIL import Image, ImageDraw, ImageFont
+except ImportError:
+    raise SystemExit("Pillow not installed.")
+
+try:
+    from bs4 import BeautifulSoup
+    BS4_AVAILABLE = True
+except ImportError:
+    BS4_AVAILABLE = False
+
 
 GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
 FB_PAGE_ID     = os.environ["FB_PAGE_ID"]
 FB_PAGE_TOKEN  = os.environ["FB_PAGE_TOKEN"]
 
 GEMINI_URL = (
-"https://generativelanguage.googleapis.com/v1beta/models/"
-"gemini-2.5-flash:generateContent?key=" + GEMINI_API_KEY
+    "https://generativelanguage.googleapis.com/v1beta/models/"
+    "gemini-2.5-flash:generateContent?key=" + GEMINI_API_KEY
 )
 
-SCRAPE_HEADERS = {"User-Agent":"Mozilla/5.0"}
 
-SOURCES = [
-("Loudwire","https://loudwire.com/category/news/"),
-("RollingStone","https://www.rollingstone.com/music/music-news/"),
-("Blabbermouth","https://blabbermouth.net/news"),
-("NME","https://www.nme.com/news/music"),
+CATEGORIES = [
+    "latest_news",
+    "community_question",
+    "latest_news",
+    "birthday_or_death",
+    "album_or_tour",
+    "community_question",
+    "in_memoriam",
 ]
 
-DATA_FILE="posted_articles.json"
 
-# -----------------------------------
-# DUPLICATE PROTECTION
-# -----------------------------------
-
-def load_posted():
-
-    if not os.path.exists(DATA_FILE):
-        return set()
-
-    with open(DATA_FILE,"r") as f:
-        return set(json.load(f))
+SCRAPE_HEADERS = {
+    "User-Agent": "Mozilla/5.0",
+    "Accept-Language": "en-US,en;q=0.9",
+}
 
 
-def save_posted(posted):
-
-    with open(DATA_FILE,"w") as f:
-        json.dump(list(posted),f)
-
-
-# -----------------------------------
-# SCRAPER
-# -----------------------------------
+# ---------------------------------------------------
+# ARTICLE SCRAPER
+# ---------------------------------------------------
 
 def scrape_articles():
 
-    articles=[]
+    if not BS4_AVAILABLE:
+        return []
 
-    for name,url in SOURCES:
+    sources = [
+        {
+            "name": "Loudwire",
+            "url": "https://loudwire.com/category/news/",
+            "selector": "article a, h2 a, h3 a",
+            "base": "https://loudwire.com",
+        },
+        {
+            "name": "Rolling Stone",
+            "url": "https://www.rollingstone.com/music/music-news/",
+            "selector": "h2 a, h3 a, article a",
+            "base": "https://www.rollingstone.com",
+        },
+    ]
+
+    articles = []
+
+    for source in sources:
 
         try:
 
-            r=requests.get(url,headers=SCRAPE_HEADERS,timeout=15)
-            soup=BeautifulSoup(r.text,"html.parser")
+            r = requests.get(source["url"], headers=SCRAPE_HEADERS, timeout=15)
+            soup = BeautifulSoup(r.text, "html.parser")
 
-            for a in soup.select("h2 a, h3 a, article a")[:30]:
+            seen=set()
 
-                title=a.get_text(strip=True)
-                link=a.get("href","")
+            for a in soup.select(source["selector"])[:30]:
 
-                if len(title)<20:
+                title = a.get_text(strip=True)
+                href = a.get("href","")
+
+                if not title or len(title)<20:
                     continue
 
-                if not link.startswith("http"):
+                if not href.startswith("http"):
+                    href = source["base"] + href
+
+                if href in seen:
                     continue
+
+                seen.add(href)
 
                 articles.append({
                     "title":title,
-                    "url":link,
-                    "source":name
+                    "url":href,
+                    "source":source["name"]
                 })
 
         except Exception as e:
-            print("scrape error",name,e)
+            print("scrape failed:",e)
 
-    return articles
-
-
-# -----------------------------------
-# STORY SCORING
-# -----------------------------------
-
-KEYWORDS = {
-"death":5,
-"died":5,
-"dead":5,
-"charged":4,
-"arrested":4,
-"lawsuit":4,
-"reunion":3,
-"tour":3,
-"new album":3,
-"announces":2,
-}
-
-def score_story(title):
-
-    score=0
-    t=title.lower()
-
-    for k,v in KEYWORDS.items():
-        if k in t:
-            score+=v
-
-    score+=len(title)/100
-
-    return score
+    return articles[:25]
 
 
-def rank_articles(articles):
+# ---------------------------------------------------
+# IMAGE EXTRACTION
+# ---------------------------------------------------
 
-    for a in articles:
-        a["score"]=score_story(a["title"])
+def fetch_article_image(url):
 
-    articles.sort(key=lambda x:x["score"],reverse=True)
-
-    return articles[:10]
-
-
-# -----------------------------------
-# GEMINI
-# -----------------------------------
-
-SYSTEM_PROMPT="""
-Write an engaging rock music Facebook caption.
-
-Rules
-- Max 150 words
-- No URLs
-- End with a question
-- Friendly rock fan tone
-"""
-
-
-def generate_caption(articles):
-
-    headlines="\n".join(
-    f"{a['title']} | {a['url']}" for a in articles
-    )
-
-    prompt=f"""
-Pick the most interesting story from these headlines.
-
-{headlines}
-
-Return:
-
-POST:
-<caption>
-
-ARTICLE_URL:
-<link>
-"""
-
-    payload={
-    "system_instruction":{"parts":[{"text":SYSTEM_PROMPT}]},
-    "contents":[{"parts":[{"text":prompt}]}]
-    }
-
-    r=requests.post(GEMINI_URL,
-        headers={"Content-Type":"application/json"},
-        data=json.dumps(payload)
-    )
-
-    data=r.json()
-
-    raw="".join(
-    p.get("text","")
-    for p in data["candidates"][0]["content"]["parts"]
-    )
-
-    post=re.search(r"POST:\s*(.*)",raw,re.S)
-
-    caption=post.group(1).strip()
-
-    url=re.search(r"ARTICLE_URL:\s*(\S+)",raw)
-
-    article_url=url.group(1) if url else None
-
-    caption=clean_caption(caption)
-
-    return caption,article_url
-
-
-# -----------------------------------
-# CAPTION CLEANING
-# -----------------------------------
-
-def clean_caption(text):
-
-    text=re.sub(r"https?://\S+","",text)
-
-    text=re.sub(r"(charged with attempted murder)","facing serious criminal allegations",text,flags=re.I)
-
-    text=text.strip()
-
-    if "?" not in text[-50:]:
-        text+="\n\nWhat do you think about this news?"
-
-    text+="\n\nFollow @rockmusicworld.2 for more rock news."
-
-    return text
-
-
-# -----------------------------------
-# IMAGE
-# -----------------------------------
-
-def fetch_image(article_url):
+    if not url or url=="NONE":
+        return None
 
     try:
 
-        r=requests.get(article_url,headers=SCRAPE_HEADERS)
+        r=requests.get(url,headers=SCRAPE_HEADERS,timeout=15)
         soup=BeautifulSoup(r.text,"html.parser")
 
         og=soup.find("meta",property="og:image")
 
-        if og:
-            img=og["content"]
+        if og and og.get("content"):
+            return download_image(og["content"])
 
-            r=requests.get(img)
+        tw=soup.find("meta",attrs={"name":"twitter:image"})
+
+        if tw and tw.get("content"):
+            return download_image(tw["content"])
+
+        for img in soup.select("article img"):
+
+            src=img.get("src") or img.get("data-src")
+
+            if src and "logo" not in src.lower():
+                return download_image(src)
+
+    except:
+        pass
+
+    return None
+
+
+def download_image(url):
+
+    try:
+
+        r=requests.get(url,headers=SCRAPE_HEADERS,timeout=15)
+
+        if r.status_code==200 and len(r.content)>15000:
+
+            buf=BytesIO(r.content)
+            Image.open(buf).verify()
 
             return r.content
 
@@ -245,67 +169,179 @@ def fetch_image(article_url):
     return None
 
 
-# -----------------------------------
-# FACEBOOK
-# -----------------------------------
+# ---------------------------------------------------
+# CLEAN AI OUTPUT
+# ---------------------------------------------------
 
-def post_to_facebook(text,image):
+def clean_post_text(text):
+
+    # remove leaked sections
+    text=re.sub(r"HEADLINE:.*","",text,flags=re.I|re.S)
+    text=re.sub(r"ARTICLE_URL:.*","",text,flags=re.I|re.S)
+    text=re.sub(r"ARTIST:.*","",text,flags=re.I|re.S)
+
+    # remove URLs
+    text=re.sub(r"https?://\S+","",text)
+
+    # fix whitespace
+    text=text.strip()
+
+    # enforce CTA
+    if "?" not in text[-40:]:
+        text += "\n\nWhat do you think about this story?"
+
+    text += "\n\nFollow @rockmusicworld.2 for more rock music news."
+
+    return text.strip()
+
+
+# ---------------------------------------------------
+# GEMINI
+# ---------------------------------------------------
+
+SYSTEM_PROMPT="""
+You write engaging rock music Facebook posts.
+
+Rules:
+- Maximum 150 words
+- End with a question
+- No URLs
+- No hashtags
+- English
+"""
+
+
+def generate_post(articles):
+
+    headlines="\n".join(
+        f"{a['title']} | {a['url']}" for a in articles
+    )
+
+    prompt=f"""
+Pick ONE interesting rock news story from these headlines.
+
+{headlines}
+
+Return format:
+
+POST:
+<facebook caption>
+
+HEADLINE:
+<short headline>
+
+ARTICLE_URL:
+<article link>
+"""
+
+    payload={
+        "system_instruction":{"parts":[{"text":SYSTEM_PROMPT}]},
+        "contents":[{"parts":[{"text":prompt}]}]
+    }
+
+    r=requests.post(
+        GEMINI_URL,
+        headers={"Content-Type":"application/json"},
+        data=json.dumps(payload),
+        timeout=60
+    )
+
+    data=r.json()
+
+    raw="".join(
+        p.get("text","")
+        for p in data["candidates"][0]["content"]["parts"]
+    )
+
+    post=re.search(r"POST:\s*(.*)",raw,re.S)
+
+    caption=post.group(1).strip() if post else raw
+
+    caption=clean_post_text(caption)
+
+    url_match=re.search(r"ARTICLE_URL:\s*(\S+)",raw)
+
+    article_url=url_match.group(1) if url_match else "NONE"
+
+    return caption,article_url
+
+
+# ---------------------------------------------------
+# QUOTE CARD
+# ---------------------------------------------------
+
+def create_quote_card(text):
+
+    W,H=1200,630
+
+    img=Image.new("RGB",(W,H),(20,20,20))
+    draw=ImageDraw.Draw(img)
+
+    try:
+        font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",64)
+    except:
+        font=ImageFont.load_default()
+
+    wrapped=textwrap.fill(text,20)
+
+    draw.text((80,200),wrapped,font=font,fill=(255,255,255))
+
+    buf=BytesIO()
+
+    img.save(buf,format="JPEG")
+
+    return buf.getvalue()
+
+
+# ---------------------------------------------------
+# IMAGE SELECTOR
+# ---------------------------------------------------
+
+def get_image(article_url,headline):
+
+    img=fetch_article_image(article_url)
+
+    if img:
+        return img
+
+    return create_quote_card(headline)
+
+
+# ---------------------------------------------------
+# FACEBOOK POST
+# ---------------------------------------------------
+
+def post_to_facebook(text,image_bytes):
 
     url=f"https://graph.facebook.com/v19.0/{FB_PAGE_ID}/photos"
 
-    files={"source":("img.jpg",BytesIO(image),"image/jpeg")}
+    files={"source":("image.jpg",BytesIO(image_bytes),"image/jpeg")}
 
     data={
-    "message":text,
-    "access_token":FB_PAGE_TOKEN
+        "message":text,
+        "access_token":FB_PAGE_TOKEN
     }
 
     r=requests.post(url,files=files,data=data)
 
-    res=r.json()
-
-    return res.get("post_id") or res.get("id")
+    print(r.json())
 
 
-def comment_link(post_id,link):
-
-    url=f"https://graph.facebook.com/v19.0/{post_id}/comments"
-
-    data={
-    "message":f"Full story:\n{link}",
-    "access_token":FB_PAGE_TOKEN
-    }
-
-    requests.post(url,data=data)
-
-
-# -----------------------------------
+# ---------------------------------------------------
 # MAIN
-# -----------------------------------
+# ---------------------------------------------------
 
 def main():
 
-    posted=load_posted()
-
     articles=scrape_articles()
 
-    articles=rank_articles(articles)
+    caption,article_url=generate_post(articles)
 
-    caption,article_url=generate_caption(articles)
+    headline=caption.split(".")[0]
 
-    if article_url in posted:
-        print("duplicate story")
-        return
+    image=get_image(article_url,headline)
 
-    image=fetch_image(article_url)
-
-    post_id=post_to_facebook(caption,image)
-
-    comment_link(post_id,article_url)
-
-    posted.add(article_url)
-
-    save_posted(posted)
+    post_to_facebook(caption,image)
 
 
 if __name__=="__main__":
