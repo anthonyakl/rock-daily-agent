@@ -50,7 +50,20 @@ LEGENDARY_ARTISTS=[
 "the rolling stones","paul mccartney","bob dylan",
 "bruce springsteen","ac/dc","metallica","ozzy osbourne",
 "black sabbath","deep purple","dire straits","the who",
-"fleetwood mac","eagles","aerosmith"
+"fleetwood mac","eagles","aerosmith",
+"jimi hendrix","cream","the doors","janis joplin",
+"creedence clearwater revival","lynyrd skynyrd","santana",
+"the allman brothers band","bb king","muddy waters",
+"buddy guy","albert king","stevie ray vaughan",
+"john lee hooker","bo diddley","chuck berry",
+"little richard","elvis presley","van halen",
+"guns n' roses","bon jovi","iron maiden",
+"judas priest","motorhead","rush",
+"yes","genesis","king crimson",
+"thin lizzy","gary moore","joe bonamassa",
+"jeff beck","peter green","tina turner",
+"the kinks","the animals","grateful dead",
+"steely dan","zz top"
 ]
 
 
