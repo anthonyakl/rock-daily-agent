@@ -1,11 +1,13 @@
 """
-Rock Daily - Automatic Facebook Post Agent v13
+Rock Daily - Automatic Facebook Post Agent v15
 
-Improvements v13:
+Improvements v15:
 - Weighted random article selection to reduce repetition
 - Separate posted history per page
 - Context-aware emojis (1-2 max)
 - Added Ultimate Classic Rock as source
+- Prefer vertical/square images for Facebook feed
+- Overlay brand watermark/logo only for DEADIKACE posts
 """
 
 import os, json, re, requests, random
@@ -193,7 +195,7 @@ url
     return caption, article_url
 
 # ------------------------------------------------
-# CAPTION CLEANING
+# CAPTION CLEANING & EMOJIS
 # ------------------------------------------------
 
 def clean_caption(text):
@@ -223,7 +225,7 @@ def apply_emojis(caption):
     return caption
 
 # ------------------------------------------------
-# IMAGE FETCH
+# IMAGE FETCH & WATERMARK
 # ------------------------------------------------
 
 def download_image(url):
@@ -237,25 +239,76 @@ def download_image(url):
         return None
 
 def fetch_image(article_url):
+    candidates = []
     try:
-        r=requests.get(article_url,headers=SCRAPE_HEADERS,timeout=15)
-        soup=BeautifulSoup(r.text,"html.parser")
-        for tag in [soup.find("meta",property="og:image"),
-                    soup.find("meta",property="og:image:secure_url"),
-                    soup.find("meta",attrs={"name":"twitter:image"})]:
+        r = requests.get(article_url, headers=SCRAPE_HEADERS, timeout=15)
+        soup = BeautifulSoup(r.text, "html.parser")
+
+        for tag in [soup.find("meta", property="og:image"),
+                    soup.find("meta", property="og:image:secure_url"),
+                    soup.find("meta", attrs={"name":"twitter:image"})]:
             if tag and tag.get("content"):
-                img=download_image(tag["content"])
+                img = download_image(tag["content"])
                 if img:
-                    return img
-        for img in soup.find_all("img"):
-            src=(img.get("src") or img.get("data-src") or img.get("data-lazy-src") or "")
+                    candidates.append(img)
+
+        for img_tag in soup.find_all("img"):
+            src = (img_tag.get("src") or img_tag.get("data-src") or img_tag.get("data-lazy-src") or "")
             if src and not src.endswith(".svg"):
-                image=download_image(src)
-                if image:
-                    return image
+                img = download_image(src)
+                if img:
+                    candidates.append(img)
+
+        # Prefer square or vertical images
+        def score_image(img_bytes):
+            im = Image.open(BytesIO(img_bytes))
+            w, h = im.size
+            ratio = w / h
+            if 0.9 <= ratio <= 1.1:  # square
+                return 3
+            elif ratio < 1.0:  # vertical
+                return 2
+            else:
+                return 1  # horizontal
+        candidates.sort(key=score_image, reverse=True)
+
+        if candidates:
+            return candidates[0]
+
     except:
         pass
     return None
+
+def add_watermark(image_bytes, watermark_path="brand_logo.png", position="bottom-right", opacity=128):
+    base = Image.open(BytesIO(image_bytes)).convert("RGBA")
+    watermark = Image.open(watermark_path).convert("RGBA")
+
+    w_ratio = base.width * 0.1 / watermark.width
+    w_size = (int(watermark.width * w_ratio), int(watermark.height * w_ratio))
+    watermark = watermark.resize(w_size, Image.ANTIALIAS)
+
+    if opacity < 255:
+        alpha = watermark.split()[3]
+        alpha = alpha.point(lambda p: p * (opacity / 255))
+        watermark.putalpha(alpha)
+
+    if position == "bottom-right":
+        x = base.width - watermark.width - 10
+        y = base.height - watermark.height - 10
+    elif position == "bottom-left":
+        x = 10
+        y = base.height - watermark.height - 10
+    elif position == "top-right":
+        x = base.width - watermark.width - 10
+        y = 10
+    else:  # top-left
+        x = 10
+        y = 10
+
+    base.paste(watermark, (x, y), watermark)
+    buf = BytesIO()
+    base.convert("RGB").save(buf, format="JPEG")
+    return buf.getvalue()
 
 # ------------------------------------------------
 # FACEBOOK
@@ -282,21 +335,28 @@ def comment(post_id,message):
 # ------------------------------------------------
 
 def main():
-    posted=load_posted(TARGET_PAGE)
-    articles=scrape_articles()
-    articles=rank_articles(articles)
-    caption,article_url=generate_caption(articles,posted)
-    image=fetch_image(article_url)
+    posted = load_posted(TARGET_PAGE)
+    articles = scrape_articles()
+    articles = rank_articles(articles)
+    caption, article_url = generate_caption(articles, posted)
+    image = fetch_image(article_url)
+
     if not image:
-        img=Image.new("RGB",(1200,630),(15,15,15))
-        buf=BytesIO()
-        img.save(buf,format="JPEG")
-        image=buf.getvalue()
-    post_id=post_to_facebook(caption,image)
-    comment(post_id,"Subscribe to our page for more Rock Music News. 🎸")
+        img = Image.new("RGB", (1200, 630), (15, 15, 15))
+        buf = BytesIO()
+        img.save(buf, format="JPEG")
+        image = buf.getvalue()
+
+    # Only add watermark if posting to DEADIKACE
+    if TARGET_PAGE == "DEADIKACE":
+        image = add_watermark(image, watermark_path="brand_logo.png")
+
+    post_id = post_to_facebook(caption, image)
+    comment(post_id, "Subscribe to our page for more Rock Music News. 🎸")
+    
     if article_url:
         posted.add(article_url)
-        save_posted(posted,TARGET_PAGE)
+        save_posted(posted, TARGET_PAGE)
 
 if __name__=="__main__":
     main()
