@@ -174,7 +174,6 @@ def generate_post(category: str) -> tuple:
     response.raise_for_status()
     data = response.json()
 
-    try:
       candidate = data.get("candidates", [{}])[0]
 content = candidate.get("content", {})
 parts = content.get("parts", [])
