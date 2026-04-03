@@ -15,7 +15,7 @@ on:
         type: choice
         options:
           - A
-          - B
+          - DEADIKACE
           - both
 
 jobs:
@@ -39,5 +39,8 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FB_PAGE_ID:     ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN:  ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID_DEADIKACE:  ${{ secrets.FB_PAGE_ID_DEADIKACE }}
+          FB_PAGE_TOKEN_DEADIKACE:  ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
+          TARGET_PAGE:      ${{ github.event.inputs.target_page }}
           LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
         run: python post_agent.py
