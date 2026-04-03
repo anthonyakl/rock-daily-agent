@@ -174,16 +174,16 @@ def generate_post(category: str) -> tuple:
     response.raise_for_status()
     data = response.json()
 
-      candidate = data.get("candidates", [{}])[0]
-content = candidate.get("content", {})
-parts = content.get("parts", [])
+    candidate = data.get("candidates", [{}])[0]
+    content = candidate.get("content", {})
+    parts = content.get("parts", [])
 
-if not parts:
-    raise ValueError(
-        f"Gemini returned no text. Finish reason: {candidate.get('finishReason')}"
-    )
+    if not parts:
+        raise ValueError(
+            f"Gemini returned no text. Finish reason: {candidate.get('finishReason')}"
+        )
 
-full_text = " ".join(p.get("text", "") for p in parts).strip()
+    full_text = " ".join(p.get("text", "") for p in parts).strip()
 
     artist = "NONE"
     post_text = full_text
