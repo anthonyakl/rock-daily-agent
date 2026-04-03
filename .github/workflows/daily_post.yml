@@ -7,6 +7,16 @@ on:
 
   # Manual trigger for testing
   workflow_dispatch:
+   inputs:
+      target_page:
+        description: "Which page to post to"
+        required: true
+        default: "both"
+        type: choice
+        options:
+          - A
+          - B
+          - both
 
 jobs:
   post:
