@@ -1,10 +1,11 @@
 """
-Rock Daily - Automatic Facebook Post Agent v4
-- Gemini 2.5 Flash (free tier), no Google Search tool (avoids refusals)
-- Image: Wikimedia → Last.fm → MusicBrainz → styled quote card
-- Quote card shows a bold meaningful headline, not a caption excerpt
-- Scrapes classicbands.com for today-in-rock-history context
-- Posts to Facebook with image in a single API call
+Rock Daily - Automatic Facebook Post Agent v5
+Fixes:
+- Real current news via Gemini Google Search (smarter prompt avoids refusals)
+- Post word count enforced in code (no more cut-off captions)
+- Headline cleaned of trailing punctuation/commas
+- Wikimedia image search improved: skips logos/SVGs, tries multiple queries
+- Falls back gracefully to quote card
 """
 
 import os, json, re, requests, textwrap
@@ -14,7 +15,7 @@ from io import BytesIO
 try:
     from PIL import Image, ImageDraw, ImageFont
 except ImportError:
-    raise SystemExit("Pillow not installed. Run: pip install Pillow")
+    raise SystemExit("Pillow not installed.")
 
 try:
     from bs4 import BeautifulSoup
@@ -33,7 +34,7 @@ GEMINI_URL = (
     "gemini-2.5-flash:generateContent?key=" + GEMINI_API_KEY
 )
 
-# ── 7-day content rotation ─────────────────────────────────────────────────
+# ── 7-day rotation ─────────────────────────────────────────────────────────
 CATEGORIES = [
     "latest_news",
     "community_question",
@@ -46,104 +47,118 @@ CATEGORIES = [
 
 # ── System prompt ──────────────────────────────────────────────────────────
 SYSTEM_INSTRUCTION = """\
-You manage a rock music Facebook page. Your posts are written like a knowledgeable rock fan,
-not a journalist or a bot. You are direct, specific, passionate, and never vague.
+You manage a rock music Facebook page. Write like a passionate, knowledgeable rock fan.
+Never write vague hype. Be specific: name the artist, album, year, fact.
 
-Style rules — study these examples carefully:
+GOOD examples:
+"Mick Jagger turns 82 today. Over 60 years fronting the Stones, recorded 'Exile on Main St.' \
+at 28, and somehow still performs like he's 30. What's your favourite Stones album? 🎸"
 
-GOOD post (news):
-"AC/DC just confirmed they're back in the studio working on a follow-up to 'Power Up'. 
-Brian Johnson, Angus Young, and the crew — all in. No release date yet but the fact 
-that it's happening at all after everything they've been through is wild. 
-Are you ready for another AC/DC album? 🤘"
+"AC/DC just confirmed they're back in the studio with Brian Johnson and Angus Young. \
+After 'Power Up' in 2020 and everything they've been through — Malcolm's passing, \
+Brian's hearing — this is genuinely exciting. Are you ready for another AC/DC record? 🤘"
 
-BAD post (news):
-"Hold onto your hats, rockers! Whispers have turned into full-blown roars about something big!"
+"Is there a better debut album than Van Halen's first record? \
+Eddie's tone, David Lee Roth's energy, 'Eruption' — all on a debut. Change my mind. 🎸"
 
-GOOD post (birthday):
-"Mick Jagger turns 82 today. The man fronted the Rolling Stones for over 60 years, 
-recorded 'Exile on Main St.' at 28, and somehow still performs like he's 30. 
-What's your favourite Stones album? 🎸"
+BAD examples (never write like this):
+"Hold onto your hats, rockers! Whispers have turned into full-blown roars!"
+"Today we celebrate a legend who gave us so much amazing music!"
+"Big news is shaking the rock world today!"
 
-BAD post (birthday):
-"Today we celebrate a rock legend who has given us so much amazing music over the decades!"
+Hard rules:
+- Max 150 words for the POST. Count carefully. Stop before 150 words.
+- 40-70 words for community questions.
+- End every post with a direct question.
+- No hashtags, no URLs, no other platform mentions.
+- Only state facts you are confident are true.
+- Classic rock (60s-90s) priority. Modern rock only when genuinely big news.
+- English only. 1-3 emojis max.
 
-GOOD community question:
-"Is there a better debut album than Van Halen's first record? 
-Eddie's tone, David Lee Roth's energy, 'Eruption' — all on a debut. 
-Change my mind. 🎸"
-
-BAD community question:
-"What do you think about rock music? Share your thoughts below!"
-
-Strict rules:
-- Be specific. Name the artist, album, year, fact. Never be vague or use hype without substance.
-- 80–180 words for news/birthday/tour posts. 40–80 words for community questions.
-- 1–3 emojis max (🎸 🤘 🔥 only).
-- End every post with a direct question to fans.
-- No hashtags. No URLs. No other platform mentions.
-- Only state facts you are confident are accurate.
-- Classic rock (60s–90s) is the priority.
-- English only.
-
-Output format — return EXACTLY this structure, nothing before POST: and nothing after the ARTIST: line:
+Output format — return EXACTLY this, nothing else before POST: or after the ARTIST: line:
 
 POST:
-<full Facebook post text>
+<complete Facebook post, max 150 words, must be a complete sentence at the end>
 
 HEADLINE:
-<bold 4–8 word image card headline, e.g. "Ozzy turns 76 today 🎸" or "Best debut album ever?">
+<bold 4-7 word image card headline — no trailing comma or punctuation>
 
 ARTIST:
 <main artist/band name, or NONE for community questions>
 """
 
-# ── Prompts per category ───────────────────────────────────────────────────
+# ── Category prompts ───────────────────────────────────────────────────────
 PROMPTS = {
     "latest_news": """\
-Write a Facebook post about a real rock music news story from the past week.
-Prioritise classic rock legends (Led Zeppelin, Rolling Stones, AC/DC, Pink Floyd,
-Metallica, Guns N' Roses, Nirvana, Pearl Jam, The Who, Queen, Aerosmith, etc.).
-Name the artist, describe the specific news concretely, end with a fan question.
-Only use facts you are confident are accurate and recent.""",
+Search for real rock music news from the past 7 days.
+Focus on classic rock legends: Led Zeppelin, Rolling Stones, AC/DC, Pink Floyd, \
+Metallica, Guns N Roses, Nirvana, Pearl Jam, The Who, Queen, Aerosmith, Black Sabbath, \
+Bruce Springsteen, David Bowie, Foo Fighters, Red Hot Chili Peppers, U2.
+Pick the most recent and genuinely newsworthy story.
+Write a complete Facebook post (max 150 words) ending with a fan question.
+If you cannot find news from the past 7 days with confidence, write about \
+a notable upcoming anniversary or event instead — but say so clearly in the post.""",
 
     "community_question": """\
-Write a short punchy debate question for rock fans. Make it specific and spicy enough to spark comments.
+Write a rock fan debate question. Be specific and spicy. Under 70 words.
 Good angles: best debut album, most underrated guitarist of a specific decade,
-rank these 3 bands, worst band break-up, most iconic riff, which era of a band was best.
-Under 80 words. Sound like a real fan, not a host.
-ARTIST: NONE""",
+rank these 3 bands, worst band break-up, most iconic riff, best live band ever,
+album that defined your youth, which era of [band] was best.
+Sound like a real fan, not a host. ARTIST: NONE""",
 
     "birthday_or_death": """\
 Today is {today}.
-Find a famous rock musician whose birthday is today OR who died on this date (any year).
-Prioritise classic rock legends (60s–90s).
-For a birthday: state their exact age, name their most iconic album or song, end with a fan question.
-For a death: state the year they died and their age at death, name their greatest contribution, 
-invite fans to share a memory. Be concrete and specific.""",
+Find a famous rock musician whose birthday is today OR who died on this date any year.
+Prioritise classic rock legends (60s-90s).
+Birthday post: state exact age, name their most iconic album or song, ask a fan question.
+Death post: state year they died and age at death, name their greatest contribution, \
+invite fans to share a memory.
+Be specific. Max 150 words.""",
 
     "album_or_tour": """\
-Write a post about a real recent rock announcement — new album, classic album reissue,
-anniversary edition, major tour, or reunion tour — from the past 2–3 weeks.
-Prioritise classic or legacy artists. Name the specific album or tour, give a date if known,
-explain in one sentence why it matters to rock history, ask fans if they are excited.""",
+Search for a real recent rock announcement from the past 2-3 weeks: \
+new album, classic album reissue/anniversary, major tour, or reunion tour.
+Prioritise classic or legacy artists.
+Name the specific album or tour, include a date if known, \
+explain why it matters to rock history in one sentence, ask if fans are excited.
+Max 150 words.""",
 
     "in_memoriam": """\
 Today is {today}.
-Choose whichever has the stronger story:
-A) A rock legend who died on this date any year — tribute their legacy, name their most iconic work,
-   invite fans to share a favourite memory or song.
-B) A fascinating "on this day in rock history" fact for today — legendary album release, iconic concert,
-   pivotal rock moment. Make it feel exciting and nostalgic.
+Pick whichever is stronger:
+A) A rock legend who died on this date any year — tribute their legacy, name their most iconic \
+work, invite fans to share a memory or song.
+B) A fascinating "on this day in rock history" fact — legendary album release, iconic concert, \
+pivotal moment. Make it nostalgic and exciting.
 
 Rock history context from classicbands.com for today:
 {history}
 
-Use these facts if they are accurate and interesting. Be specific — name albums, years, venues.""",
+Use these if accurate. Otherwise use your own knowledge. Be specific: name albums, years, venues.
+Max 150 words.""",
 }
 
 
-# ── classicbands.com scraper ───────────────────────────────────────────────
+# ── Helpers ────────────────────────────────────────────────────────────────
+def enforce_word_limit(text: str, limit: int = 150) -> str:
+    """Truncate at the last complete sentence within the word limit."""
+    words = text.split()
+    if len(words) <= limit:
+        return text
+    # Take first `limit` words, then cut back to last sentence boundary
+    truncated = " ".join(words[:limit])
+    for punct in ["?", "!", "."]:
+        last = truncated.rfind(punct)
+        if last > len(truncated) // 2:
+            return truncated[:last + 1]
+    return truncated
+
+
+def clean_headline(headline: str) -> str:
+    """Remove trailing commas, periods, colons from headline."""
+    return re.sub(r"[,.:;]+$", "", headline.strip())
+
+
 def fetch_rock_history() -> str:
     if not BS4_AVAILABLE:
         return "(no history data available)"
@@ -163,30 +178,31 @@ def fetch_rock_history() -> str:
                     snippets.append(" ".join(lines[max(0, i-1):i+4]).strip())
         except Exception:
             continue
-    return "\n".join(snippets[:6]) if snippets else "(no history data found for today)"
+    return "\n".join(snippets[:6]) if snippets else "(no history data found)"
 
 
 # ── Gemini call ────────────────────────────────────────────────────────────
 def generate_post(category: str) -> tuple:
-    """Returns (post_text, headline, artist)"""
     today_str = datetime.now().strftime("%A, %d %B %Y")
     prompt = PROMPTS[category].replace("{today}", today_str)
     if category == "in_memoriam":
         prompt = prompt.replace("{history}", fetch_rock_history())
 
+    # Use Google Search for news-based categories
+    use_search = category in ("latest_news", "album_or_tour", "birthday_or_death")
+
     payload = {
         "system_instruction": {"parts": [{"text": SYSTEM_INSTRUCTION}]},
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {
-            "maxOutputTokens": 800,
-            "temperature": 0.85,
-        },
+        "contents": [{"parts": [{"text": f"Today is {today_str}.\n\n{prompt}"}]}],
+        "generationConfig": {"maxOutputTokens": 900, "temperature": 0.8},
     }
+    if use_search:
+        payload["tools"] = [{"google_search": {}}]
 
-    print(f"[agent] Calling Gemini — category: {category}")
+    print(f"[agent] Calling Gemini (search={'yes' if use_search else 'no'}) — {category}")
     r = requests.post(GEMINI_URL,
                       headers={"Content-Type": "application/json"},
-                      data=json.dumps(payload), timeout=60)
+                      data=json.dumps(payload), timeout=90)
     r.raise_for_status()
     data = r.json()
 
@@ -198,52 +214,103 @@ def generate_post(category: str) -> tuple:
     except (KeyError, IndexError):
         raise ValueError(f"Bad Gemini response: {data}")
 
-    print(f"[agent] Raw Gemini output:\n{raw}\n")
+    print(f"[agent] Raw output:\n{raw}\n")
 
-    # Parse structured sections
-    post_match     = re.search(r"POST:\s*(.*?)(?:\n\s*HEADLINE:|\n\s*ARTIST:|$)", raw, re.DOTALL | re.IGNORECASE)
-    headline_match = re.search(r"HEADLINE:\s*(.*?)(?:\n\s*ARTIST:|$)", raw, re.DOTALL | re.IGNORECASE)
-    artist_match   = re.search(r"ARTIST:\s*(.+)", raw, re.IGNORECASE)
+    # Parse sections
+    post_m = re.search(r"POST:\s*(.*?)(?=\n\s*HEADLINE:|\n\s*ARTIST:|$)", raw, re.DOTALL | re.IGNORECASE)
+    head_m = re.search(r"HEADLINE:\s*(.*?)(?=\n\s*ARTIST:|$)", raw, re.DOTALL | re.IGNORECASE)
+    art_m  = re.search(r"ARTIST:\s*(.+)", raw, re.IGNORECASE)
 
-    post_text = post_match.group(1).strip() if post_match else ""
-    headline  = headline_match.group(1).strip() if headline_match else ""
-    artist    = artist_match.group(1).strip() if artist_match else "NONE"
+    post_text = post_m.group(1).strip() if post_m else ""
+    headline  = head_m.group(1).strip() if head_m else ""
+    artist    = art_m.group(1).strip()  if art_m  else "NONE"
 
-    # Fallbacks if parsing fails
+    # Fallbacks
     if not post_text:
-        post_text = re.split(r"HEADLINE:|ARTIST:", raw, flags=re.IGNORECASE)[0].strip()
+        post_text = re.split(r"HEADLINE:|ARTIST:", raw, flags=re.IGNORECASE)[0]
         post_text = re.sub(r"^POST:\s*", "", post_text, flags=re.IGNORECASE).strip()
     if not headline:
         headline = re.split(r"[.!?]", post_text)[0][:60].strip()
-    if not post_text or len(post_text) < 20:
+
+    # Clean up
+    post_text = re.sub(r"^POST:\s*", "", post_text, flags=re.IGNORECASE).strip()
+    headline  = clean_headline(re.sub(r"^HEADLINE:\s*", "", headline, flags=re.IGNORECASE))
+
+    # Enforce word limit
+    post_text = enforce_word_limit(post_text, 150)
+
+    if len(post_text) < 20:
         raise ValueError(f"Gemini returned unusable content:\n{raw}")
 
-    # Strip any leftover label artifacts from post text
-    post_text = re.sub(r"^POST:\s*", "", post_text, flags=re.IGNORECASE).strip()
-    headline  = re.sub(r"^HEADLINE:\s*", "", headline, flags=re.IGNORECASE).strip()
-
-    print(f"[agent] Post ({len(post_text)} chars): {post_text[:100]}...")
-    print(f"[agent] Headline: {headline} | Artist: {artist}")
+    print(f"[agent] Post ({len(post_text.split())} words): {post_text[:100]}...")
+    print(f"[agent] Headline: '{headline}' | Artist: {artist}")
     return post_text, headline, artist
 
 
-# ── Image fetchers ─────────────────────────────────────────────────────────
+# ── Wikimedia — improved to skip logos ────────────────────────────────────
 def fetch_wikimedia_image(artist: str):
-    try:
-        r = requests.get("https://en.wikipedia.org/w/api.php", timeout=10, params={
-            "action": "query", "format": "json", "prop": "pageimages",
-            "piprop": "original", "titles": artist, "redirects": 1,
-        })
-        for page in r.json().get("query", {}).get("pages", {}).values():
-            url = page.get("original", {}).get("source", "")
-            if url and url.lower().endswith((".jpg", ".jpeg", ".png")):
-                img = requests.get(url, timeout=15)
-                if img.status_code == 200:
-                    print("[image] Wikimedia OK")
-                    return img.content
-    except Exception as e:
-        print(f"[image] Wikimedia failed: {e}")
+    """
+    Try multiple search terms. Skip SVGs, logos, and non-photo images.
+    Prefer images with 'photo', 'concert', 'live', or artist name in filename.
+    """
+    search_terms = [
+        artist,
+        f"{artist} band",
+        f"{artist} concert",
+    ]
+    skip_keywords = ["logo", "svg", "wordmark", "icon", "symbol", "flag",
+                     "signature", "text", "album", "cover", "artwork", "seal"]
+
+    for term in search_terms:
+        try:
+            # Use allimages search to find actual photos
+            r = requests.get("https://en.wikipedia.org/w/api.php", timeout=10, params={
+                "action": "query", "format": "json",
+                "prop": "images", "titles": term,
+                "redirects": 1, "imlimit": 20,
+            })
+            pages = r.json().get("query", {}).get("pages", {})
+            image_titles = []
+            for page in pages.values():
+                for img in page.get("images", []):
+                    title = img.get("title", "")
+                    tl = title.lower()
+                    if any(k in tl for k in skip_keywords):
+                        continue
+                    if tl.endswith(".svg"):
+                        continue
+                    if tl.endswith((".jpg", ".jpeg", ".png")):
+                        image_titles.append(title)
+
+            # Get URLs for candidate images
+            if image_titles:
+                r2 = requests.get("https://en.wikipedia.org/w/api.php", timeout=10, params={
+                    "action": "query", "format": "json",
+                    "prop": "imageinfo", "iiprop": "url|size",
+                    "titles": "|".join(image_titles[:5]),
+                })
+                img_pages = r2.json().get("query", {}).get("pages", {})
+                best_url = None
+                best_size = 0
+                for p in img_pages.values():
+                    ii = p.get("imageinfo", [{}])[0]
+                    url = ii.get("url", "")
+                    size = ii.get("width", 0) * ii.get("height", 0)
+                    if url and size > best_size:
+                        best_url = url
+                        best_size = size
+
+                if best_url:
+                    img_r = requests.get(best_url, timeout=15)
+                    if img_r.status_code == 200:
+                        print(f"[image] Wikimedia OK: {best_url.split('/')[-1]}")
+                        return img_r.content
+
+        except Exception as e:
+            print(f"[image] Wikimedia attempt failed for '{term}': {e}")
+
     return None
+
 
 def fetch_lastfm_image(artist: str):
     if not LASTFM_API_KEY:
@@ -263,6 +330,7 @@ def fetch_lastfm_image(artist: str):
     except Exception as e:
         print(f"[image] Last.fm failed: {e}")
     return None
+
 
 def fetch_musicbrainz_image(artist: str):
     try:
@@ -295,14 +363,11 @@ def create_quote_card(headline: str, is_community: bool = False) -> bytes:
     img  = Image.new("RGB", (W, H), (10, 10, 10))
     draw = ImageDraw.Draw(img)
 
-    # Subtle diagonal texture
     for i in range(0, W + H, 18):
         draw.line([(i, 0), (0, i)], fill=(18, 18, 18), width=1)
 
-    # Left red bar
     draw.rectangle([(0, 0), (10, H)], fill=(200, 0, 0))
 
-    # Fonts
     try:
         font_xl = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 68)
         font_md = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 28)
@@ -310,7 +375,6 @@ def create_quote_card(headline: str, is_community: bool = False) -> bytes:
     except Exception:
         font_xl = font_md = font_sm = ImageFont.load_default()
 
-    # Headline — vertically centred
     wrapped = textwrap.fill(headline, width=22)
     lines   = wrapped.split("\n")
     line_h  = 82
@@ -319,7 +383,6 @@ def create_quote_card(headline: str, is_community: bool = False) -> bytes:
     for i, line in enumerate(lines):
         draw.text((70, y_start + i * line_h), line, font=font_xl, fill=(255, 255, 255))
 
-    # Bottom bar
     draw.rectangle([(0, H - 80), (W, H)], fill=(20, 0, 0))
     label = "DROP YOUR ANSWER BELOW" if is_community else "ROCK DAILY"
     draw.text((70, H - 52), label, font=font_md, fill=(200, 0, 0))
@@ -367,11 +430,12 @@ def main():
 
     post_text, headline, artist = generate_post(category)
 
-    print("\n── FINAL POST ────────────────────────────────")
+    print("\n── FINAL POST ─────────────────────────────────────")
     print(post_text)
-    print(f"\nHeadline : {headline}")
-    print(f"Artist   : {artist}")
-    print("──────────────────────────────────────────────\n")
+    print(f"\nWord count : {len(post_text.split())}")
+    print(f"Headline   : {headline}")
+    print(f"Artist     : {artist}")
+    print("───────────────────────────────────────────────────\n")
 
     is_community = (category == "community_question")
     image_bytes  = get_image(artist, headline, is_community)
