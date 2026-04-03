@@ -1,15 +1,14 @@
 """
-Rock Daily - Automatic Facebook Post Agent v5
-Fixes:
-- Real current news via Gemini Google Search (smarter prompt avoids refusals)
-- Post word count enforced in code (no more cut-off captions)
-- Headline cleaned of trailing punctuation/commas
-- Wikimedia image search improved: skips logos/SVGs, tries multiple queries
-- Falls back gracefully to quote card
+Rock Daily - Automatic Facebook Post Agent v8
+- Scrapes Loudwire + Rolling Stone for real current rock news + article images
+- Gemini 2.5 Flash for post generation
+- April Fools filter, 150-word cap, clean headlines
+- Falls back to quote card only if no image found in article
+- Posts to Facebook with image
 """
 
 import os, json, re, requests, textwrap
-from datetime import datetime
+from datetime import datetime, timedelta
 from io import BytesIO
 
 try:
@@ -27,7 +26,6 @@ except ImportError:
 GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
 FB_PAGE_ID     = os.environ["FB_PAGE_ID"]
 FB_PAGE_TOKEN  = os.environ["FB_PAGE_TOKEN"]
-LASTFM_API_KEY = os.environ.get("LASTFM_API_KEY", "")
 
 GEMINI_URL = (
     "https://generativelanguage.googleapis.com/v1beta/models/"
@@ -67,109 +65,189 @@ BAD examples (never write like this):
 "Big news is shaking the rock world today!"
 
 Hard rules:
-- Max 150 words for the POST. Count carefully. Stop before 150 words.
+- Max 150 words for the POST. Count carefully. End on a complete sentence.
 - 40-70 words for community questions.
-- End every post with a direct question.
+- End every post with a direct question to fans.
 - No hashtags, no URLs, no other platform mentions.
 - Only state facts you are confident are true.
 - Classic rock (60s-90s) priority. Modern rock only when genuinely big news.
-- English only. 1-3 emojis max.
+- English only. 1-3 emojis max (🎸 🤘 🔥 only).
+- NEVER use information from April 1st articles — those are April Fools jokes.
 
-Output format — return EXACTLY this, nothing else before POST: or after the ARTIST: line:
+Output format — return EXACTLY this, nothing before POST: or after ARTICLE_URL::
 
 POST:
-<complete Facebook post, max 150 words, must be a complete sentence at the end>
+<complete Facebook post, max 150 words, must end on a complete sentence>
 
 HEADLINE:
 <bold 4-7 word image card headline — no trailing comma or punctuation>
 
 ARTIST:
 <main artist/band name, or NONE for community questions>
+
+ARTICLE_URL:
+<the exact URL of the article you based this post on, or NONE>
 """
 
-# ── Category prompts ───────────────────────────────────────────────────────
-PROMPTS = {
-    "latest_news": """\
-Search for real rock music news from the past 7 days.
-Focus on classic rock legends: Led Zeppelin, Rolling Stones, AC/DC, Pink Floyd, \
-Metallica, Guns N Roses, Nirvana, Pearl Jam, The Who, Queen, Aerosmith, Black Sabbath, \
-Bruce Springsteen, David Bowie, Foo Fighters, Red Hot Chili Peppers, U2.
-Pick the most recent and genuinely newsworthy story.
-Write a complete Facebook post (max 150 words) ending with a fan question.
-If you cannot find news from the past 7 days with confidence, write about \
-a notable upcoming anniversary or event instead — but say so clearly in the post.""",
-
-    "community_question": """\
-Write a rock fan debate question. Be specific and spicy. Under 70 words.
-Good angles: best debut album, most underrated guitarist of a specific decade,
-rank these 3 bands, worst band break-up, most iconic riff, best live band ever,
-album that defined your youth, which era of [band] was best.
-Sound like a real fan, not a host. ARTIST: NONE""",
-
-    "birthday_or_death": """\
-Today is {today}.
-Find a famous rock musician whose birthday is today OR who died on this date any year.
-Prioritise classic rock legends (60s-90s).
-Birthday post: state exact age, name their most iconic album or song, ask a fan question.
-Death post: state year they died and age at death, name their greatest contribution, \
-invite fans to share a memory.
-Be specific. Max 150 words.""",
-
-    "album_or_tour": """\
-Search for a real recent rock announcement from the past 2-3 weeks: \
-new album, classic album reissue/anniversary, major tour, or reunion tour.
-Prioritise classic or legacy artists.
-Name the specific album or tour, include a date if known, \
-explain why it matters to rock history in one sentence, ask if fans are excited.
-Max 150 words.""",
-
-    "in_memoriam": """\
-Today is {today}.
-Pick whichever is stronger:
-A) A rock legend who died on this date any year — tribute their legacy, name their most iconic \
-work, invite fans to share a memory or song.
-B) A fascinating "on this day in rock history" fact — legendary album release, iconic concert, \
-pivotal moment. Make it nostalgic and exciting.
-
-Rock history context from classicbands.com for today:
-{history}
-
-Use these if accurate. Otherwise use your own knowledge. Be specific: name albums, years, venues.
-Max 150 words.""",
+# ── Headers for scraping ───────────────────────────────────────────────────
+SCRAPE_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/120.0.0.0 Safari/537.36"
+    ),
+    "Accept-Language": "en-US,en;q=0.9",
 }
 
-
-# ── Helpers ────────────────────────────────────────────────────────────────
-def enforce_word_limit(text: str, limit: int = 150) -> str:
-    """Truncate at the last complete sentence within the word limit."""
-    words = text.split()
-    if len(words) <= limit:
-        return text
-    # Take first `limit` words, then cut back to last sentence boundary
-    truncated = " ".join(words[:limit])
-    for punct in ["?", "!", "."]:
-        last = truncated.rfind(punct)
-        if last > len(truncated) // 2:
-            return truncated[:last + 1]
-    return truncated
+APRIL_FOOLS_WORDS = [
+    "april fool", "april 1", "joke", "prank", "fake news",
+    "satire", "parody", "hoax", "not real", "breaking: just kidding",
+]
 
 
-def clean_headline(headline: str) -> str:
-    """Remove trailing commas, periods, colons from headline."""
-    return re.sub(r"[,.:;]+$", "", headline.strip())
+def is_april_fools(text: str) -> bool:
+    tl = text.lower()
+    return any(w in tl for w in APRIL_FOOLS_WORDS)
 
 
+# ── Scrape news index pages ────────────────────────────────────────────────
+def scrape_articles() -> list:
+    """
+    Scrape Loudwire and Rolling Stone news pages.
+    Returns list of dicts: {title, url, source}
+    """
+    if not BS4_AVAILABLE:
+        return []
+
+    sources = [
+        {
+            "name": "Loudwire",
+            "url": "https://loudwire.com/category/news/",
+            "article_selector": "article a, .article-title a, h2 a, h3 a",
+            "base": "https://loudwire.com",
+        },
+        {
+            "name": "Rolling Stone",
+            "url": "https://www.rollingstone.com/music/music-news/",
+            "article_selector": "h2 a, h3 a, .c-card__title a, article a",
+            "base": "https://www.rollingstone.com",
+        },
+    ]
+
+    articles = []
+    today = datetime.now()
+    near_april_fools = today.month == 4 and today.day <= 3
+
+    for source in sources:
+        try:
+            print(f"[scraper] Fetching {source['name']} news page...")
+            r = requests.get(source["url"], headers=SCRAPE_HEADERS, timeout=12)
+            if r.status_code != 200:
+                print(f"[scraper] {source['name']} HTTP {r.status_code}")
+                continue
+
+            soup = BeautifulSoup(r.text, "html.parser")
+            seen_urls = set()
+
+            for a in soup.select(source["article_selector"])[:30]:
+                title = a.get_text(strip=True)
+                href  = a.get("href", "")
+
+                if not title or len(title) < 20:
+                    continue
+                if not href:
+                    continue
+                if not href.startswith("http"):
+                    href = source["base"] + href
+                if href in seen_urls:
+                    continue
+                seen_urls.add(href)
+
+                # Skip April Fools jokes
+                if near_april_fools and is_april_fools(title):
+                    print(f"[scraper] Skipping April Fools: {title[:60]}")
+                    continue
+
+                articles.append({
+                    "title": title,
+                    "url": href,
+                    "source": source["name"],
+                })
+
+            print(f"[scraper] {source['name']}: {len([a for a in articles if a['source']==source['name']])} articles found")
+
+        except Exception as e:
+            print(f"[scraper] {source['name']} failed: {e}")
+
+    return articles[:25]
+
+
+# ── Fetch image from article page ──────────────────────────────────────────
+def fetch_article_image(url: str) -> bytes:
+    """Extract the main image from an article page."""
+    if not url or url == "NONE" or not BS4_AVAILABLE:
+        return None
+    try:
+        print(f"[image] Fetching article image from: {url[:80]}")
+        r = requests.get(url, headers=SCRAPE_HEADERS, timeout=12)
+        if r.status_code != 200:
+            return None
+
+        soup = BeautifulSoup(r.text, "html.parser")
+
+        # Priority 1: og:image meta tag (best quality, always the hero image)
+        og = soup.find("meta", property="og:image")
+        if og and og.get("content"):
+            img_url = og["content"]
+            print(f"[image] Found og:image: {img_url[:80]}")
+            return download_image(img_url)
+
+        # Priority 2: twitter:image
+        tw = soup.find("meta", attrs={"name": "twitter:image"})
+        if tw and tw.get("content"):
+            img_url = tw["content"]
+            print(f"[image] Found twitter:image: {img_url[:80]}")
+            return download_image(img_url)
+
+        # Priority 3: first large <img> in article body
+        for img in soup.select("article img, .entry-content img, .article-body img"):
+            src = img.get("src") or img.get("data-src", "")
+            if src and not src.endswith(".svg") and "logo" not in src.lower():
+                print(f"[image] Found article img: {src[:80]}")
+                return download_image(src)
+
+    except Exception as e:
+        print(f"[image] Article image fetch failed: {e}")
+    return None
+
+
+def download_image(url: str) -> bytes:
+    """Download image bytes, ensure it's large enough to be a real photo."""
+    try:
+        if not url.startswith("http"):
+            return None
+        r = requests.get(url, headers=SCRAPE_HEADERS, timeout=12)
+        if r.status_code == 200 and len(r.content) > 15000:
+            # Validate it's actually an image
+            buf = BytesIO(r.content)
+            Image.open(buf).verify()
+            return r.content
+    except Exception:
+        pass
+    return None
+
+
+# ── classicbands.com scraper ───────────────────────────────────────────────
 def fetch_rock_history() -> str:
     if not BS4_AVAILABLE:
         return "(no history data available)"
     today = datetime.now()
     month_day = today.strftime("%B %d").replace(" 0", " ")
     snippets = []
-    headers = {"User-Agent": "Mozilla/5.0"}
     for url in ["https://www.classicbands.com/history.html",
                 "https://www.classicbands.com/trivia.html"]:
         try:
-            r = requests.get(url, headers=headers, timeout=10)
+            r = requests.get(url, headers=SCRAPE_HEADERS, timeout=10)
             if r.status_code != 200:
                 continue
             lines = BeautifulSoup(r.text, "html.parser").get_text("\n").splitlines()
@@ -181,28 +259,93 @@ def fetch_rock_history() -> str:
     return "\n".join(snippets[:6]) if snippets else "(no history data found)"
 
 
-# ── Gemini call ────────────────────────────────────────────────────────────
-def generate_post(category: str) -> tuple:
+# ── Build prompt ───────────────────────────────────────────────────────────
+def build_prompt(category: str, articles: list) -> str:
     today_str = datetime.now().strftime("%A, %d %B %Y")
-    prompt = PROMPTS[category].replace("{today}", today_str)
-    if category == "in_memoriam":
-        prompt = prompt.replace("{history}", fetch_rock_history())
+    date_from = (datetime.now() - timedelta(days=7)).strftime("%d %B %Y")
+    base = f"Today is {today_str}.\n\n"
 
-    # Use Google Search for news-based categories
-    use_search = category in ("latest_news", "album_or_tour", "birthday_or_death")
+    if category in ("latest_news", "album_or_tour"):
+        if articles:
+            headlines = "\n".join(
+                f"- [{a['source']}] {a['title']} | URL: {a['url']}"
+                for a in articles
+            )
+        else:
+            headlines = "(no articles scraped — use your own knowledge)"
+
+        task = (
+            "Pick ONE story from the headlines below that is the most interesting and recent.\n"
+            "For 'latest_news': pick breaking news, artist announcements, or notable events.\n"
+            "For 'album_or_tour': pick album releases, tour announcements, or reissues.\n\n"
+            f"Headlines scraped from Loudwire and Rolling Stone:\n{headlines}\n\n"
+            f"SKIP anything published on April 1st or that looks like a joke.\n"
+            f"SKIP anything older than {date_from}.\n"
+            "Write a complete Facebook post (max 150 words) about the chosen story.\n"
+            "In the ARTICLE_URL field, return the exact URL of the article you chose."
+        )
+        return base + task
+
+    elif category == "community_question":
+        return base + (
+            "Write a rock fan debate question. Specific and controversial enough to spark comments.\n"
+            "Good angles: best debut album, most underrated guitarist of a specific decade,\n"
+            "rank these 3 bands, worst band break-up, most iconic riff, best live band ever.\n"
+            "Under 70 words. Sound like a real fan. Set ARTICLE_URL: NONE"
+        )
+
+    elif category == "birthday_or_death":
+        return base + (
+            f"Find a famous rock musician whose birthday is today OR who died on this exact date any year.\n"
+            "Prioritise classic rock legends (60s-90s).\n"
+            "Birthday: state exact age, name most iconic album or song, ask a fan question.\n"
+            "Death: state year they died and age at death, name greatest contribution, invite fans to share a memory.\n"
+            "Be specific. Max 150 words. Set ARTICLE_URL: NONE"
+        )
+
+    elif category == "in_memoriam":
+        history = fetch_rock_history()
+        return base + (
+            "Pick whichever is stronger:\n"
+            "A) A rock legend who died on this date any year — tribute their legacy.\n"
+            "B) A fascinating 'on this day in rock history' fact — make it nostalgic.\n\n"
+            f"Rock history context from classicbands.com:\n{history}\n\n"
+            "Be specific: name albums, years, venues. Max 150 words. Set ARTICLE_URL: NONE"
+        )
+
+    return base
+
+
+# ── Gemini call ────────────────────────────────────────────────────────────
+def enforce_word_limit(text: str, limit: int = 150) -> str:
+    words = text.split()
+    if len(words) <= limit:
+        return text
+    truncated = " ".join(words[:limit])
+    for punct in ["?", "!", "."]:
+        last = truncated.rfind(punct)
+        if last > len(truncated) // 2:
+            return truncated[:last + 1]
+    return truncated
+
+
+def clean_headline(h: str) -> str:
+    return re.sub(r"[,.:;!?]+$", "", h.strip())
+
+
+def generate_post(category: str, articles: list) -> tuple:
+    prompt = build_prompt(category, articles)
 
     payload = {
         "system_instruction": {"parts": [{"text": SYSTEM_INSTRUCTION}]},
-        "contents": [{"parts": [{"text": f"Today is {today_str}.\n\n{prompt}"}]}],
+        "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"maxOutputTokens": 900, "temperature": 0.8},
     }
-    if use_search:
-        payload["tools"] = [{"google_search": {}}]
 
-    print(f"[agent] Calling Gemini (search={'yes' if use_search else 'no'}) — {category}")
+    print(f"[agent] Calling Gemini — {category}")
     r = requests.post(GEMINI_URL,
                       headers={"Content-Type": "application/json"},
-                      data=json.dumps(payload), timeout=90)
+                      data=json.dumps(payload), timeout=60)
     r.raise_for_status()
     data = r.json()
 
@@ -216,27 +359,34 @@ def generate_post(category: str) -> tuple:
 
     print(f"[agent] Raw output:\n{raw}\n")
 
-    # Parse sections
-    post_m = re.search(r"POST:\s*(.*?)(?=\n\s*HEADLINE:|\n\s*ARTIST:|$)", raw, re.DOTALL | re.IGNORECASE)
-    head_m = re.search(r"HEADLINE:\s*(.*?)(?=\n\s*ARTIST:|$)", raw, re.DOTALL | re.IGNORECASE)
-    art_m  = re.search(r"ARTIST:\s*(.+)", raw, re.IGNORECASE)
+    # Parse all 4 sections
+    post_m    = re.search(r"POST:\s*(.*?)(?=\n\s*HEADLINE:|\n\s*ARTIST:|\n\s*ARTICLE_URL:|$)", raw, re.DOTALL | re.IGNORECASE)
+    head_m    = re.search(r"HEADLINE:\s*(.*?)(?=\n\s*ARTIST:|\n\s*ARTICLE_URL:|$)", raw, re.DOTALL | re.IGNORECASE)
+    art_m     = re.search(r"ARTIST:\s*(.*?)(?=\n\s*ARTICLE_URL:|$)", raw, re.DOTALL | re.IGNORECASE)
+    url_m     = re.search(r"ARTICLE_URL:\s*(.+)", raw, re.IGNORECASE)
 
-    post_text = post_m.group(1).strip() if post_m else ""
-    headline  = head_m.group(1).strip() if head_m else ""
-    artist    = art_m.group(1).strip()  if art_m  else "NONE"
+    post_text   = post_m.group(1).strip() if post_m else ""
+    headline    = head_m.group(1).strip() if head_m else ""
+    artist      = art_m.group(1).strip()  if art_m  else "NONE"
+    article_url = url_m.group(1).strip()  if url_m  else "NONE"
 
     # Fallbacks
     if not post_text:
-        post_text = re.split(r"HEADLINE:|ARTIST:", raw, flags=re.IGNORECASE)[0]
+        post_text = re.split(r"HEADLINE:|ARTIST:|ARTICLE_URL:", raw, flags=re.IGNORECASE)[0]
         post_text = re.sub(r"^POST:\s*", "", post_text, flags=re.IGNORECASE).strip()
     if not headline:
         headline = re.split(r"[.!?]", post_text)[0][:60].strip()
 
     # Clean up
-    post_text = re.sub(r"^POST:\s*", "", post_text, flags=re.IGNORECASE).strip()
-    headline  = clean_headline(re.sub(r"^HEADLINE:\s*", "", headline, flags=re.IGNORECASE))
+    post_text   = re.sub(r"^POST:\s*", "", post_text, flags=re.IGNORECASE).strip()
+    headline    = clean_headline(re.sub(r"^HEADLINE:\s*", "", headline, flags=re.IGNORECASE))
+    artist      = re.sub(r"^ARTIST:\s*", "", artist, flags=re.IGNORECASE).strip()
+    article_url = re.sub(r"^ARTICLE_URL:\s*", "", article_url, flags=re.IGNORECASE).strip()
 
-    # Enforce word limit
+    # Sanitise article_url
+    if not article_url.startswith("http"):
+        article_url = "NONE"
+
     post_text = enforce_word_limit(post_text, 150)
 
     if len(post_text) < 20:
@@ -244,168 +394,56 @@ def generate_post(category: str) -> tuple:
 
     print(f"[agent] Post ({len(post_text.split())} words): {post_text[:100]}...")
     print(f"[agent] Headline: '{headline}' | Artist: {artist}")
-    return post_text, headline, artist
+    print(f"[agent] Article URL: {article_url}")
+    return post_text, headline, artist, article_url
 
 
-# ── Wikimedia — improved to skip logos ────────────────────────────────────
-def fetch_wikimedia_image(artist: str):
-    """
-    Try multiple search terms. Skip SVGs, logos, and non-photo images.
-    Prefer images with 'photo', 'concert', 'live', or artist name in filename.
-    """
-    search_terms = [
-        artist,
-        f"{artist} band",
-        f"{artist} concert",
-    ]
-    skip_keywords = ["logo", "svg", "wordmark", "icon", "symbol", "flag",
-                     "signature", "text", "album", "cover", "artwork", "seal"]
-
-    for term in search_terms:
-        try:
-            # Use allimages search to find actual photos
-            r = requests.get("https://en.wikipedia.org/w/api.php", timeout=10, params={
-                "action": "query", "format": "json",
-                "prop": "images", "titles": term,
-                "redirects": 1, "imlimit": 20,
-            })
-            pages = r.json().get("query", {}).get("pages", {})
-            image_titles = []
-            for page in pages.values():
-                for img in page.get("images", []):
-                    title = img.get("title", "")
-                    tl = title.lower()
-                    if any(k in tl for k in skip_keywords):
-                        continue
-                    if tl.endswith(".svg"):
-                        continue
-                    if tl.endswith((".jpg", ".jpeg", ".png")):
-                        image_titles.append(title)
-
-            # Get URLs for candidate images
-            if image_titles:
-                r2 = requests.get("https://en.wikipedia.org/w/api.php", timeout=10, params={
-                    "action": "query", "format": "json",
-                    "prop": "imageinfo", "iiprop": "url|size",
-                    "titles": "|".join(image_titles[:5]),
-                })
-                img_pages = r2.json().get("query", {}).get("pages", {})
-                best_url = None
-                best_size = 0
-                for p in img_pages.values():
-                    ii = p.get("imageinfo", [{}])[0]
-                    url = ii.get("url", "")
-                    size = ii.get("width", 0) * ii.get("height", 0)
-                    if url and size > best_size:
-                        best_url = url
-                        best_size = size
-
-                if best_url:
-                    img_r = requests.get(best_url, timeout=15)
-                    if img_r.status_code == 200:
-                        print(f"[image] Wikimedia OK: {best_url.split('/')[-1]}")
-                        return img_r.content
-
-        except Exception as e:
-            print(f"[image] Wikimedia attempt failed for '{term}': {e}")
-
-    return None
-
-
-def fetch_lastfm_image(artist: str):
-    if not LASTFM_API_KEY:
-        return None
-    try:
-        r = requests.get("http://ws.audioscrobbler.com/2.0/", timeout=10, params={
-            "method": "artist.getinfo", "artist": artist,
-            "api_key": LASTFM_API_KEY, "format": "json",
-        })
-        for img in reversed(r.json().get("artist", {}).get("image", [])):
-            url = img.get("#text", "")
-            if url and "2a96cbd8b46e442fc41c2b86b821562f" not in url:
-                ir = requests.get(url, timeout=15)
-                if ir.status_code == 200:
-                    print("[image] Last.fm OK")
-                    return ir.content
-    except Exception as e:
-        print(f"[image] Last.fm failed: {e}")
-    return None
-
-
-def fetch_musicbrainz_image(artist: str):
-    try:
-        headers = {"User-Agent": "RockDailyAgent/1.0"}
-        r = requests.get(
-            f"https://musicbrainz.org/ws/2/artist/?query={requests.utils.quote(artist)}&fmt=json&limit=1",
-            headers=headers, timeout=10)
-        artists = r.json().get("artists", [])
-        if not artists:
-            return None
-        mbid = artists[0].get("id", "")
-        if not mbid:
-            return None
-        r2 = requests.get(f"https://webservice.fanart.tv/v3/music/{mbid}?api_key=nokey",
-                          headers=headers, timeout=10)
-        thumbs = r2.json().get("artistthumb", [])
-        if thumbs:
-            ir = requests.get(thumbs[0]["url"], timeout=15)
-            if ir.status_code == 200:
-                print("[image] MusicBrainz/fanart OK")
-                return ir.content
-    except Exception as e:
-        print(f"[image] MusicBrainz failed: {e}")
-    return None
-
-
-# ── Quote card ─────────────────────────────────────────────────────────────
+# ── Quote card fallback ────────────────────────────────────────────────────
 def create_quote_card(headline: str, is_community: bool = False) -> bytes:
     W, H = 1200, 630
     img  = Image.new("RGB", (W, H), (10, 10, 10))
     draw = ImageDraw.Draw(img)
-
     for i in range(0, W + H, 18):
         draw.line([(i, 0), (0, i)], fill=(18, 18, 18), width=1)
-
     draw.rectangle([(0, 0), (10, H)], fill=(200, 0, 0))
-
     try:
         font_xl = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 68)
         font_md = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 28)
         font_sm = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 22)
     except Exception:
         font_xl = font_md = font_sm = ImageFont.load_default()
-
     wrapped = textwrap.fill(headline, width=22)
     lines   = wrapped.split("\n")
     line_h  = 82
-    total_h = len(lines) * line_h
-    y_start = (H - total_h) // 2 - 40
+    y_start = (H - len(lines) * line_h) // 2 - 40
     for i, line in enumerate(lines):
         draw.text((70, y_start + i * line_h), line, font=font_xl, fill=(255, 255, 255))
-
     draw.rectangle([(0, H - 80), (W, H)], fill=(20, 0, 0))
     label = "DROP YOUR ANSWER BELOW" if is_community else "ROCK DAILY"
     draw.text((70, H - 52), label, font=font_md, fill=(200, 0, 0))
-    draw.text((W - 240, H - 48),
-              datetime.now().strftime("%B %d, %Y"),
+    draw.text((W - 240, H - 48), datetime.now().strftime("%B %d, %Y"),
               font=font_sm, fill=(90, 90, 90))
-
     buf = BytesIO()
     img.save(buf, format="JPEG", quality=93)
     return buf.getvalue()
 
 
 # ── Image selector ─────────────────────────────────────────────────────────
-def get_image(artist: str, headline: str, is_community: bool) -> bytes:
-    if not is_community and artist.upper() != "NONE":
-        for fn in [fetch_wikimedia_image, fetch_lastfm_image, fetch_musicbrainz_image]:
-            img = fn(artist)
-            if img:
-                return img
-        print("[image] No photo found — using quote card")
-    else:
+def get_image(article_url: str, headline: str, is_community: bool) -> bytes:
+    # Community questions always use quote card
+    if is_community:
         print("[image] Community question — using quote card")
-    return create_quote_card(headline, is_community)
+        return create_quote_card(headline, is_community=True)
+
+    # Try to get image from the article
+    if article_url and article_url != "NONE":
+        img = fetch_article_image(article_url)
+        if img:
+            print("[image] Using article image ✓")
+            return img
+
+    print("[image] No article image found — using quote card")
+    return create_quote_card(headline)
 
 
 # ── Facebook ───────────────────────────────────────────────────────────────
@@ -428,17 +466,23 @@ def main():
     category    = CATEGORIES[day_of_year % len(CATEGORIES)]
     print(f"[agent] Category: {category}")
 
-    post_text, headline, artist = generate_post(category)
+    # Scrape articles upfront for news categories
+    articles = []
+    if category in ("latest_news", "album_or_tour"):
+        articles = scrape_articles()
+
+    post_text, headline, artist, article_url = generate_post(category, articles)
 
     print("\n── FINAL POST ─────────────────────────────────────")
     print(post_text)
-    print(f"\nWord count : {len(post_text.split())}")
-    print(f"Headline   : {headline}")
-    print(f"Artist     : {artist}")
+    print(f"\nWord count  : {len(post_text.split())}")
+    print(f"Headline    : {headline}")
+    print(f"Artist      : {artist}")
+    print(f"Article URL : {article_url}")
     print("───────────────────────────────────────────────────\n")
 
     is_community = (category == "community_question")
-    image_bytes  = get_image(artist, headline, is_community)
+    image_bytes  = get_image(article_url, headline, is_community)
     post_to_facebook(post_text, image_bytes)
     print("[agent] Done ✓")
 
