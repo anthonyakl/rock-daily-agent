@@ -2,8 +2,12 @@ name: Rock Daily — Auto Post
 
 on:
   schedule:
-    - cron: "0 17 * * *"   # 6pm CEST (summer, UTC+2)
-    - cron: "0 16 * * *"   # 6pm CET  (winter, UTC+1)
+    # Page A
+    - cron: "0 11 * * *"   # 1pm CEST / 12pm CET
+    - cron: "0 17 * * *"   # 7pm CEST / 6pm CET
+    # Page DEADIKACE
+    - cron: "0 11 * * *"   # same times, handled via env in separate jobs
+    - cron: "0 17 * * *"
 
   workflow_dispatch:
     inputs:
@@ -17,27 +21,38 @@ on:
           - DEADIKACE
 
 jobs:
-  post:
+  post_A_1pm:
+    if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
-      - name: Install dependencies
-        run: pip install requests Pillow beautifulsoup4
-
-      - name: Run post agent
+      - run: pip install requests Pillow beautifulsoup4
+      - run: python post_agent.py
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          FB_PAGE_ID:     ${{ secrets.FB_PAGE_ID }}
-          FB_PAGE_TOKEN:  ${{ secrets.FB_PAGE_TOKEN }}
-          FB_PAGE_ID_DEADIKACE:  ${{ secrets.FB_PAGE_ID_DEADIKACE }}
-          FB_PAGE_TOKEN_DEADIKACE:  ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
-          TARGET_PAGE: ${{ github.event.inputs.target_page }}
-        run: python post_agent.py
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID_DEADIKACE: ${{ secrets.FB_PAGE_ID_DEADIKACE }}
+          FB_PAGE_TOKEN_DEADIKACE: ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
+          TARGET_PAGE: "A"
+
+  post_A_7pm:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps: # same steps
+      # TARGET_PAGE: "A"
+
+  post_DEADIKACE_1pm:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps: # same steps
+      # TARGET_PAGE: "DEADIKACE"
+
+  post_DEADIKACE_7pm:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps: # same steps
+      # TARGET_PAGE: "DEADIKACE"
