@@ -6,6 +6,8 @@ Improvements v13:
 - Separate posted history per page
 - Context-aware emojis (1-2 max)
 - Added Ultimate Classic Rock as source
+- Added diversity weight to reduce repeated posts
+- Top 30 articles for selection
 """
 
 import os, json, re, requests, random
@@ -149,16 +151,24 @@ Rules:
 - Emojis allowed: 🎸 🤘 🔥
 """
 
-def generate_caption(articles,posted):
-    # weighted random selection
+def diversity_weight(article, posted):
+    base = article["score"]
+    if article["url"] in posted:
+        return base * 0.1  # penalty for already posted
+    return base
+
+def generate_caption(articles, posted):
+    # filter for fresh articles
     fresh = [a for a in articles if a["url"] not in posted]
     if not fresh:
         fresh = articles
     fresh.sort(key=lambda x: x["score"], reverse=True)
-    top_candidates = fresh[:10]
-    weights = [a["score"] for a in top_candidates]
+
+    # take top 30 for weighted random
+    top_candidates = fresh[:30]
+    weights = [diversity_weight(a, posted) for a in top_candidates]
     chosen = random.choices(top_candidates, weights=weights, k=1)[0]
-    
+
     headlines="\n".join(f"{a['title']} | {a['url']}" for a in top_candidates)
     prompt=f"""
 Today is {datetime.now().strftime("%A %d %B %Y")}
