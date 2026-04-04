@@ -2,27 +2,38 @@ name: Rock Daily — Auto Post
 
 on:
   schedule:
-    # Page A — 1pm and 7pm local
-    - cron: "11 13 * * *"  # 1pm UTC → adjust for your local time if needed
-    - cron: "11 19 * * *"  # 7pm UTC
-    # DEADIKACE — 1pm and 7pm local
-    - cron: "11 13 * * *"
-    - cron: "11 19 * * *"
+    - cron: "30 11 * * *"   # 13:30 France → Page A
+    - cron: "0 14 * * *"    # 16:00 France → DEADIKACE
+    - cron: "0 17 * * *"    # 19:00 France → Page A
 
   workflow_dispatch:
     inputs:
       target_page:
         description: "Which page to post to"
         required: true
-        default: "A"
+        default: "rock"
         type: choice
         options:
-          - A
-          - DEADIKACE
+          - rock
+          - deadikace
+          - both
 
 jobs:
   post:
     runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        include:
+          - cron: "30 11 * * *"
+            target: rock
+          - cron: "0 14 * * *"
+            target: deadikace
+          - cron: "0 17 * * *"
+            target: rock
+
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == matrix.cron
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -42,5 +53,5 @@ jobs:
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           FB_PAGE_ID_DEADIKACE: ${{ secrets.FB_PAGE_ID_DEADIKACE }}
           FB_PAGE_TOKEN_DEADIKACE: ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
-          TARGET_PAGE: ${{ github.event.inputs.target_page || 'A' }}
+          TARGET_PAGE: ${{ github.event.inputs.target_page || matrix.target }}
         run: python post_agent.py
