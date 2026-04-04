@@ -4,8 +4,8 @@ on:
   schedule:
     # Page A → 20:00 France → 18:00 UTC
     - cron: "0 18 * * *"
-    # DEADIKACE → 19:00 France → 17:00 UTC
-    - cron: "0 17 * * *"
+    # DEADIKACE → 21:00 France → 19:00 UTC
+    - cron: "0 19 * * *"
 
   workflow_dispatch:
     inputs:
