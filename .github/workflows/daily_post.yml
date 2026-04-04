@@ -1,30 +1,26 @@
-name: Facebook Auto Post
+name: Rock Daily — Auto Post
 
 on:
   schedule:
-    - cron: "15 12 * * *"  # Page A    — 2:15pm France (CEST = UTC+2)
-    - cron: "0  13 * * *"  # DEADIKACE — 3:00pm France (CEST = UTC+2)
-    - cron: "0  17 * * *"  # Page A    — 7:00pm France (CEST = UTC+2)
+    - cron: "30 12 * * *"   # Page A       — 2:30pm France (CEST UTC+2)
+    - cron: "0  13 * * *"   # DEADIKACE    — 3:00pm France (CEST UTC+2)
+    - cron: "0  17 * * *"   # Page A       — 7:00pm France (CEST UTC+2)
 
   workflow_dispatch:
     inputs:
       target_page:
-        description: "Which page to post to (A or DEADIKACE)"
+        description: "Which page to post to"
         required: true
         default: "A"
-
-env:
-  GEMINI_API_KEY:           ${{ secrets.GEMINI_API_KEY }}
-  FB_PAGE_ID:               ${{ secrets.FB_PAGE_ID }}
-  FB_PAGE_TOKEN:            ${{ secrets.FB_PAGE_TOKEN }}
-  FB_PAGE_ID_DEADIKACE:     ${{ secrets.FB_PAGE_ID_DEADIKACE }}
-  FB_PAGE_TOKEN_DEADIKACE:  ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
+        type: choice
+        options:
+          - A
+          - DEADIKACE
 
 jobs:
 
-  # ── Page A — 2:15pm France ─────────────────────────────────────────────
   post_A_afternoon:
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '15 12 * * *'
+    if: github.event.schedule == '15 12 * * *' || (github.event_name == 'workflow_dispatch' && github.event.inputs.target_page == 'A')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -34,16 +30,15 @@ jobs:
       - run: pip install requests Pillow beautifulsoup4
       - run: python post_agent.py
         env:
-          GEMINI_API_KEY:           ${{ secrets.GEMINI_API_KEY }}
-          FB_PAGE_ID:               ${{ secrets.FB_PAGE_ID }}
-          FB_PAGE_TOKEN:            ${{ secrets.FB_PAGE_TOKEN }}
-          FB_PAGE_ID_DEADIKACE:     ${{ secrets.FB_PAGE_ID_DEADIKACE }}
-          FB_PAGE_TOKEN_DEADIKACE:  ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
+          GEMINI_API_KEY:          ${{ secrets.GEMINI_API_KEY }}
+          FB_PAGE_ID:              ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN:           ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID_DEADIKACE:    ${{ secrets.FB_PAGE_ID_DEADIKACE }}
+          FB_PAGE_TOKEN_DEADIKACE: ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
           TARGET_PAGE: "A"
 
-  # ── DEADIKACE — 3:00pm France ──────────────────────────────────────────
   post_DEADIKACE:
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 13 * * *'
+    if: github.event.schedule == '0 13 * * *' || (github.event_name == 'workflow_dispatch' && github.event.inputs.target_page == 'DEADIKACE')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -53,16 +48,15 @@ jobs:
       - run: pip install requests Pillow beautifulsoup4
       - run: python post_agent.py
         env:
-          GEMINI_API_KEY:           ${{ secrets.GEMINI_API_KEY }}
-          FB_PAGE_ID:               ${{ secrets.FB_PAGE_ID }}
-          FB_PAGE_TOKEN:            ${{ secrets.FB_PAGE_TOKEN }}
-          FB_PAGE_ID_DEADIKACE:     ${{ secrets.FB_PAGE_ID_DEADIKACE }}
-          FB_PAGE_TOKEN_DEADIKACE:  ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
+          GEMINI_API_KEY:          ${{ secrets.GEMINI_API_KEY }}
+          FB_PAGE_ID:              ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN:           ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID_DEADIKACE:    ${{ secrets.FB_PAGE_ID_DEADIKACE }}
+          FB_PAGE_TOKEN_DEADIKACE: ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
           TARGET_PAGE: "DEADIKACE"
 
-  # ── Page A — 7:00pm France ─────────────────────────────────────────────
   post_A_evening:
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 17 * * *'
+    if: github.event.schedule == '0 17 * * *'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -72,9 +66,9 @@ jobs:
       - run: pip install requests Pillow beautifulsoup4
       - run: python post_agent.py
         env:
-          GEMINI_API_KEY:           ${{ secrets.GEMINI_API_KEY }}
-          FB_PAGE_ID:               ${{ secrets.FB_PAGE_ID }}
-          FB_PAGE_TOKEN:            ${{ secrets.FB_PAGE_TOKEN }}
-          FB_PAGE_ID_DEADIKACE:     ${{ secrets.FB_PAGE_ID_DEADIKACE }}
-          FB_PAGE_TOKEN_DEADIKACE:  ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
+          GEMINI_API_KEY:          ${{ secrets.GEMINI_API_KEY }}
+          FB_PAGE_ID:              ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN:           ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID_DEADIKACE:    ${{ secrets.FB_PAGE_ID_DEADIKACE }}
+          FB_PAGE_TOKEN_DEADIKACE: ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
           TARGET_PAGE: "A"
