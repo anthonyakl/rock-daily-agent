@@ -43,10 +43,6 @@ SOURCES=[
 DATA_FILE_A="posted_articles_A.json"
 DATA_FILE_DEADIKACE="posted_articles_DEADIKACE.json"
 
-# ------------------------------------------------
-# LEGENDARY ARTIST BOOST
-# ------------------------------------------------
-
 LEGENDARY_ARTISTS=[
 "led zeppelin","pink floyd","eric clapton","mark knopfler",
 "neil young","john mayer","jimmy page","robert plant",
@@ -70,10 +66,6 @@ LEGENDARY_ARTISTS=[
 "steely dan","zz top"
 ]
 
-# ------------------------------------------------
-# DUPLICATE PROTECTION PER PAGE
-# ------------------------------------------------
-
 def load_posted(target_page):
     filename = DATA_FILE_A if target_page=="A" else DATA_FILE_DEADIKACE
     if not os.path.exists(filename):
@@ -85,10 +77,6 @@ def save_posted(posted, target_page):
     filename = DATA_FILE_A if target_page=="A" else DATA_FILE_DEADIKACE
     with open(filename,"w") as f:
         json.dump(list(posted),f)
-
-# ------------------------------------------------
-# SCRAPER
-# ------------------------------------------------
 
 def scrape_articles():
     articles=[]
@@ -105,10 +93,6 @@ def scrape_articles():
         except Exception as e:
             print("scrape error",name,e)
     return articles
-
-# ------------------------------------------------
-# STORY SCORING
-# ------------------------------------------------
 
 KEYWORDS={
 "death":5,"died":5,"dead":5,
@@ -132,11 +116,7 @@ def rank_articles(articles):
     for a in articles:
         a["score"]=score_story(a["title"])
     articles.sort(key=lambda x:x["score"],reverse=True)
-    return articles[:20]  # top 20 for weighted selection
-
-# ------------------------------------------------
-# GEMINI
-# ------------------------------------------------
+    return articles[:20]
 
 SYSTEM_PROMPT="""
 Write an engaging Facebook post for a rock news page.
@@ -154,22 +134,23 @@ Rules:
 def diversity_weight(article, posted):
     base = article["score"]
     if article["url"] in posted:
-        return base * 0.1  # penalty for already posted
+        return base * 0.1
     return base
 
 def generate_caption(articles, posted):
-    # filter for fresh articles
+
     fresh = [a for a in articles if a["url"] not in posted]
     if not fresh:
         fresh = articles
+
     fresh.sort(key=lambda x: x["score"], reverse=True)
 
-    # take top 30 for weighted random
     top_candidates = fresh[:30]
     weights = [diversity_weight(a, posted) for a in top_candidates]
     chosen = random.choices(top_candidates, weights=weights, k=1)[0]
 
     headlines="\n".join(f"{a['title']} | {a['url']}" for a in top_candidates)
+
     prompt=f"""
 Today is {datetime.now().strftime("%A %d %B %Y")}
 
@@ -187,24 +168,49 @@ text
 ARTICLE_URL:
 url
 """
+
     payload={
         "system_instruction":{"parts":[{"text":SYSTEM_PROMPT}]},
         "contents":[{"parts":[{"text":prompt}]}]
     }
-    r=requests.post(GEMINI_URL, headers={"Content-Type":"application/json"}, data=json.dumps(payload), timeout=60)
-    data=r.json()
-    raw="".join(p.get("text","") for p in data["candidates"][0]["content"]["parts"])
+
+    try:
+
+        r=requests.post(
+            GEMINI_URL,
+            headers={"Content-Type":"application/json"},
+            data=json.dumps(payload),
+            timeout=60
+        )
+
+        data=r.json()
+
+        # SAFETY FIX
+        if "candidates" not in data:
+            print("Gemini returned unexpected response:", data)
+            fallback = chosen["title"]
+            return f"{fallback}\n\nWhat do you think?", chosen["url"]
+
+        raw="".join(
+            p.get("text","")
+            for p in data["candidates"][0]["content"]["parts"]
+        )
+
+    except Exception as e:
+        print("Gemini request failed:", e)
+        fallback = chosen["title"]
+        return f"{fallback}\n\nWhat do you think?", chosen["url"]
+
     post=re.search(r"POST:\s*(.*?)(?:ARTICLE_URL:|$)",raw,re.S)
-    caption=post.group(1).strip() if post else "Check this out!"
+    caption=post.group(1).strip() if post else chosen["title"]
+
     url=re.search(r"ARTICLE_URL:\s*(\S+)",raw)
-    article_url=url.group(1) if url else None
+    article_url=url.group(1) if url else chosen["url"]
+
     caption = clean_caption(caption)
     caption = apply_emojis(caption)
-    return caption, article_url
 
-# ------------------------------------------------
-# CAPTION CLEANING
-# ------------------------------------------------
+    return caption, article_url
 
 def clean_caption(text):
     text=re.sub(r"<caption>","",text,flags=re.I)
@@ -220,21 +226,22 @@ def clean_caption(text):
 def apply_emojis(caption):
     sad_keywords = ["died","death","dead","cancelled","postponed","injury"]
     happy_keywords = ["reunion","new album","tour","announces","returns"]
+
     emojis=[]
     text_lower = caption.lower()
+
     if any(k in text_lower for k in sad_keywords):
         emojis.append("😔")
+
     elif any(k in text_lower for k in happy_keywords):
         emojis.append("🎸")
         if len(caption.split())>50:
             emojis.append("🔥")
+
     if emojis:
         caption = caption.rstrip() + " " + " ".join(emojis)
-    return caption
 
-# ------------------------------------------------
-# IMAGE FETCH
-# ------------------------------------------------
+    return caption
 
 def download_image(url):
     try:
@@ -250,60 +257,77 @@ def fetch_image(article_url):
     try:
         r=requests.get(article_url,headers=SCRAPE_HEADERS,timeout=15)
         soup=BeautifulSoup(r.text,"html.parser")
-        for tag in [soup.find("meta",property="og:image"),
-                    soup.find("meta",property="og:image:secure_url"),
-                    soup.find("meta",attrs={"name":"twitter:image"})]:
+
+        for tag in [
+            soup.find("meta",property="og:image"),
+            soup.find("meta",property="og:image:secure_url"),
+            soup.find("meta",attrs={"name":"twitter:image"})
+        ]:
             if tag and tag.get("content"):
                 img=download_image(tag["content"])
                 if img:
                     return img
+
         for img in soup.find_all("img"):
             src=(img.get("src") or img.get("data-src") or img.get("data-lazy-src") or "")
             if src and not src.endswith(".svg"):
                 image=download_image(src)
                 if image:
                     return image
+
     except:
         pass
+
     return None
 
-# ------------------------------------------------
-# FACEBOOK
-# ------------------------------------------------
-
 def post_to_facebook(text,image):
+
     page_id = FB_PAGE_ID if TARGET_PAGE=="A" else FB_PAGE_ID_DEADIKACE
     token   = FB_PAGE_TOKEN if TARGET_PAGE=="A" else FB_PAGE_TOKEN_DEADIKACE
+
     url=f"https://graph.facebook.com/v19.0/{page_id}/photos"
+
     files={"source":("image.jpg",BytesIO(image),"image/jpeg")}
     data={"message":text,"access_token":token}
+
     r=requests.post(url,files=files,data=data)
+
     res=r.json()
+
     return res.get("post_id") or res.get("id")
 
 def comment(post_id,message):
+
     token = FB_PAGE_TOKEN if TARGET_PAGE=="A" else FB_PAGE_TOKEN_DEADIKACE
+
     url=f"https://graph.facebook.com/v19.0/{post_id}/comments"
+
     data={"message":message,"access_token":token}
+
     requests.post(url,data=data)
 
-# ------------------------------------------------
-# MAIN
-# ------------------------------------------------
-
 def main():
+
     posted=load_posted(TARGET_PAGE)
+
     articles=scrape_articles()
+
     articles=rank_articles(articles)
+
     caption,article_url=generate_caption(articles,posted)
+
     image=fetch_image(article_url)
+
     if not image:
         img=Image.new("RGB",(1200,630),(15,15,15))
         buf=BytesIO()
         img.save(buf,format="JPEG")
         image=buf.getvalue()
+
     post_id=post_to_facebook(caption,image)
+
     comment(post_id,"Subscribe to our page for more Rock Music News. 🎸")
+
     if article_url:
         posted.add(article_url)
         save_posted(posted,TARGET_PAGE)
