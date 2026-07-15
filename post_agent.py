@@ -31,11 +31,12 @@ SCRAPE_HEADERS = {
     "Accept-Language": "en-US,en;q=0.9",
 }
 
+# Each source has its own CSS selector since sites differ in structure
 SOURCES = [
-    ("Loudwire",            "https://loudwire.com/category/news/"),
-    ("RollingStone",        "https://www.rollingstone.com/music/music-news/"),
-    ("LouderSound",         "https://www.loudersound.com/classic-rock"),
-    ("UltimateClassicRock", "https://ultimateclassicrock.com/category/news/"),
+    ("Loudwire",            "https://loudwire.com/category/news/",           "em a, article a[href*='loudwire.com']"),
+    ("RollingStone",        "https://www.rollingstone.com/music/music-news/","h2 a, h3 a, article a"),
+    ("LouderSound",         "https://www.loudersound.com/classic-rock",      "h2 a, h3 a, article a"),
+    ("UltimateClassicRock", "https://ultimateclassicrock.com/category/news/","em a, article a[href*='ultimateclassicrock.com']"),
 ]
 
 DATA_FILE_A         = "posted_articles_A.json"
@@ -106,13 +107,13 @@ def commit_posted_history(target_page):
 def scrape_articles():
     articles = []
     seen_urls = set()
-    for name, url in SOURCES:
+    for name, url, selector in SOURCES:
         try:
             print(f"[scraper] Fetching {name}...")
             r = requests.get(url, headers=SCRAPE_HEADERS, timeout=15)
             soup = BeautifulSoup(r.text, "html.parser")
             count = 0
-            for a in soup.select("h2 a, h3 a, article a")[:30]:
+            for a in soup.select(selector)[:30]:
                 title = a.get_text(strip=True)
                 link  = a.get("href", "")
                 if len(title) < 20 or not link.startswith("http"):
@@ -212,6 +213,10 @@ ARTICLE_URL:
 
     for attempt in range(3):
         try:
+            if attempt > 0:
+                wait = 30 * attempt
+                print(f"[gemini] Waiting {wait}s before retry...")
+                import time; time.sleep(wait)
             print(f"[gemini] Attempt {attempt + 1}...")
             r = requests.post(
                 GEMINI_URL,
