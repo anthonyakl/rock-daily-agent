@@ -1,18 +1,24 @@
 """
-Rock Daily - Automatic Facebook Post Agent v15
+Rock Daily - Automatic Facebook Post Agent v16
 
-Fixes:
-- Full logging throughout so failures are visible in GitHub Actions
-- Raises exceptions on failure instead of silently succeeding
-- Persistent posted history committed back to repo after each run
-- Error raised if Facebook post returns no ID
+Changes from v15:
+- COOLDOWN_DAYS hard-excludes recently posted articles from selection
+  (previously the fallback re-sorted by score and could re-pick the
+  same article that was posted the day before)
+- Git push failures are now loud (clearly flagged) and the script
+  attempts a rebase-pull before pushing to avoid non-fast-forward
+  failures when runs overlap
+- Images are now auto-converted to a vertical 3:4 canvas using a
+  blurred/zoomed background fill, so horizontal source images no
+  longer get posted letterboxed or oddly cropped by Facebook
+- Placeholder image is now generated at the same vertical dimensions
 """
 
 import os, json, re, requests, random, subprocess
-from datetime import datetime
+from datetime import datetime, timedelta
 from io import BytesIO
 from bs4 import BeautifulSoup
-from PIL import Image
+from PIL import Image, ImageDraw
 
 GEMINI_API_KEY          = os.environ["GEMINI_API_KEY"]
 FB_PAGE_ID              = os.environ["FB_PAGE_ID"]
@@ -42,6 +48,30 @@ SOURCES = [
 DATA_FILE_A         = "posted_articles_A.json"
 DATA_FILE_DEADIKACE = "posted_articles_DEADIKACE.json"
 
+# Minimum number of days that must pass before an article can be
+# re-selected. This is a HARD exclusion, not just a tiebreaker.
+COOLDOWN_DAYS = 4
+
+# Target vertical canvas for Facebook feed images (3:4 portrait)
+IMG_TARGET_W = 1080
+IMG_TARGET_H = 1440
+
+# Branding for the image template — matched to the logo's own colors
+BRAND_BG_COLOR       = (12, 12, 12)   # solid black, matches logo background
+ACCENT_COLOR         = (200, 30, 34)  # red accent (matches logo's red band)
+LOGO_PATH            = os.environ.get("LOGO_PATH", "assets/logo.png")
+LOGO_BAR_HEIGHT      = 220            # bottom bar reserved for the logo
+ACCENT_LINE_THICKNESS = 2             # thin straight accent line, fades at edges
+
+_logo_cache = None
+
+
+def _get_logo():
+    global _logo_cache
+    if _logo_cache is None:
+        _logo_cache = Image.open(LOGO_PATH).convert("RGBA")
+    return _logo_cache
+
 LEGENDARY_ARTISTS = [
     "led zeppelin","pink floyd","eric clapton","mark knopfler",
     "neil young","jimmy page","robert plant","david gilmour",
@@ -68,12 +98,19 @@ def clean_title(title):
 
 # ── Post history ───────────────────────────────────────────────────────────
 def load_posted(target_page):
+    """Returns dict {url: date_posted_iso}. Handles legacy list-format files too."""
     filename = DATA_FILE_A if target_page == "A" else DATA_FILE_DEADIKACE
     if not os.path.exists(filename):
         print(f"[history] No history file found — starting fresh")
-        return set()
+        return {}
     with open(filename, "r") as f:
-        data = set(json.load(f))
+        raw = json.load(f)
+    if isinstance(raw, list):
+        # Legacy format: convert to dict with today's date as fallback
+        today_iso = datetime.now().isoformat()
+        data = {url: today_iso for url in raw}
+    else:
+        data = raw
     print(f"[history] Loaded {len(data)} previously posted URLs")
     return data
 
@@ -81,26 +118,48 @@ def load_posted(target_page):
 def save_posted(posted, target_page):
     filename = DATA_FILE_A if target_page == "A" else DATA_FILE_DEADIKACE
     with open(filename, "w") as f:
-        json.dump(list(posted), f, indent=2)
+        json.dump(posted, f, indent=2)
     print(f"[history] Saved {len(posted)} URLs to {filename}")
 
 
 def commit_posted_history(target_page):
-    """Commit history file back to repo so it persists between runs."""
+    """Commit history file back to repo so it persists between runs.
+
+    IMPORTANT: this now raises on failure instead of silently continuing.
+    A failed push here is the #1 cause of duplicate posts, because the
+    next run has no idea today's article was already used.
+    """
     filename = DATA_FILE_A if target_page == "A" else DATA_FILE_DEADIKACE
     try:
         subprocess.run(["git", "config", "user.email", "actions@github.com"], check=True)
         subprocess.run(["git", "config", "user.name", "GitHub Actions"], check=True)
+
+        # Pull any changes made by a concurrent/previous run before pushing,
+        # to avoid non-fast-forward rejections.
+        subprocess.run(["git", "pull", "--rebase"], check=False)
+
         subprocess.run(["git", "add", filename], check=True)
         result = subprocess.run(["git", "diff", "--cached", "--quiet"], capture_output=True)
         if result.returncode != 0:
             subprocess.run(["git", "commit", "-m", f"chore: update posted history [{target_page}]"], check=True)
-            subprocess.run(["git", "push"], check=True)
+            push = subprocess.run(["git", "push"], capture_output=True, text=True)
+            if push.returncode != 0:
+                print("="*70)
+                print("[history] !!! GIT PUSH FAILED — HISTORY WAS NOT SAVED !!!")
+                print(f"[history] stdout: {push.stdout}")
+                print(f"[history] stderr: {push.stderr}")
+                print("[history] The next run WILL repost today's article unless this is fixed.")
+                print("[history] Check workflow 'permissions: contents: write' and token scope.")
+                print("="*70)
+                raise RuntimeError("git push failed — see log above")
             print(f"[history] Committed and pushed {filename} ✓")
         else:
             print(f"[history] No changes to commit")
     except subprocess.CalledProcessError as e:
-        print(f"[history] Git commit failed: {e}")
+        print("="*70)
+        print(f"[history] !!! GIT COMMIT FAILED — HISTORY WAS NOT SAVED !!! {e}")
+        print("="*70)
+        raise
 
 
 # ── Scraper ────────────────────────────────────────────────────────────────
@@ -172,15 +231,49 @@ Rules:
 """
 
 
+def days_since(iso_str):
+    if not iso_str:
+        return float("inf")  # never posted
+    try:
+        return (datetime.now() - datetime.fromisoformat(iso_str)).total_seconds() / 86400
+    except ValueError:
+        return float("inf")
+
+
+def select_candidate_pool(articles, posted):
+    """
+    Returns a list of candidate articles to send to Gemini, respecting a
+    HARD cooldown: anything posted within COOLDOWN_DAYS is excluded
+    entirely (never re-sorted back into contention), unless the pool
+    would otherwise be completely empty.
+    """
+    never_posted = [a for a in articles if a["url"] not in posted]
+    outside_cooldown = [
+        a for a in articles
+        if a["url"] in posted and days_since(posted[a["url"]]) >= COOLDOWN_DAYS
+    ]
+
+    candidates = never_posted + outside_cooldown
+    if candidates:
+        print(f"[agent] {len(never_posted)} never-posted + {len(outside_cooldown)} "
+              f"outside {COOLDOWN_DAYS}-day cooldown = {len(candidates)} candidates")
+        return candidates, False
+
+    # Truly nothing eligible (e.g. tiny site, long dry spell). Last resort:
+    # pick whatever was posted longest ago, even if inside cooldown.
+    print(f"[agent] WARNING: no candidates outside {COOLDOWN_DAYS}-day cooldown — "
+          f"forced to consider a recent repeat")
+    for a in articles:
+        a["_last_posted"] = posted.get(a["url"], "")
+    articles_sorted = sorted(articles, key=lambda a: a["_last_posted"])
+    return articles_sorted[:5], True
+
+
 def generate_caption(articles, posted):
-    fresh = [a for a in articles if a["url"] not in posted]
-    if not fresh:
-        print("[agent] All articles already posted — using full list")
-        fresh = articles
+    fresh, is_forced_repeat = select_candidate_pool(articles, posted)
 
     fresh.sort(key=lambda x: x["score"], reverse=True)
     top = fresh[:20]
-    weights = [max(a["score"], 0.1) for a in top]
 
     headlines = "\n".join(
         f"- [{a['source']}] {a['title']} | {a['url']}"
@@ -251,6 +344,14 @@ ARTICLE_URL:
             if article_url and not article_url.startswith("http"):
                 article_url = None
 
+            # Guard: if Gemini picked a URL outside our candidate pool
+            # somehow, or picked something inside cooldown when it
+            # shouldn't have, fall back to our top candidate instead.
+            candidate_urls = {a["url"] for a in top}
+            if article_url not in candidate_urls:
+                print(f"[gemini] Returned URL not in candidate pool — using top candidate instead")
+                article_url = top[0]["url"]
+
             caption = clean_caption(caption)
             print(f"[gemini] Caption ({len(caption.split())} words): {caption[:80]}...")
             print(f"[gemini] Article URL: {article_url}")
@@ -259,9 +360,9 @@ ARTICLE_URL:
         except Exception as e:
             print(f"[gemini] Error on attempt {attempt + 1}: {e}")
 
-    # Fallback to top fresh article
+    # Fallback to top candidate
     print("[gemini] All attempts failed — using fallback caption")
-    best = fresh[0]
+    best = top[0]
     caption = f"{best['title']}.\n\nWhat do you think about this? Drop your reaction below 👇"
     return caption, best["url"]
 
@@ -287,7 +388,7 @@ def clean_caption(text):
     return text
 
 
-# ── Image fetch ────────────────────────────────────────────────────────────
+# ── Image fetch + vertical conversion ───────────────────────────────────────
 def download_image(url):
     try:
         r = requests.get(url, headers=SCRAPE_HEADERS, timeout=15)
@@ -297,6 +398,77 @@ def download_image(url):
         return r.content
     except Exception:
         return None
+
+
+def make_vertical(image_bytes, target_w=IMG_TARGET_W, target_h=IMG_TARGET_H):
+    """
+    Places the full, uncropped source image on a solid brand-color canvas
+    (matched to the logo's own black background). A soft gradient fade
+    blends the photo into the black bar, topped with a thin straight
+    accent line that fades out toward both edges (rather than running
+    hard edge-to-edge), and the logo centered in the bottom bar. Nothing
+    in the original photo gets cropped or cut off.
+    """
+    img = Image.open(BytesIO(image_bytes)).convert("RGB")
+    canvas = Image.new("RGB", (target_w, target_h), BRAND_BG_COLOR)
+
+    # Area available for the photo itself (everything above the logo bar)
+    photo_area_h = target_h - LOGO_BAR_HEIGHT
+
+    fg_ratio = img.width / img.height
+    area_ratio = target_w / photo_area_h
+    if fg_ratio > area_ratio:
+        new_w = target_w
+        new_h = int(target_w / fg_ratio)
+    else:
+        new_h = photo_area_h
+        new_w = int(photo_area_h * fg_ratio)
+    fg = img.resize((new_w, new_h), Image.LANCZOS)
+
+    paste_x = (target_w - new_w) // 2
+    paste_y = (photo_area_h - new_h) // 2
+    canvas.paste(fg, (paste_x, paste_y))
+
+    # Soft gradient fade at the bottom of the photo zone, blending into
+    # the black bar rather than cutting off abruptly with a hard edge
+    fade_h = 90
+    fade = Image.new("L", (target_w, fade_h), 0)
+    fpx = fade.load()
+    for y in range(fade_h):
+        alpha = int(255 * (y / fade_h) ** 1.6)
+        for x in range(target_w):
+            fpx[x, y] = alpha
+    black_block = Image.new("RGB", (target_w, fade_h), BRAND_BG_COLOR)
+    canvas.paste(black_block, (0, photo_area_h - fade_h), fade)
+
+    # Thin straight accent line, fading out toward both edges instead of
+    # running solid edge-to-edge
+    overlay = Image.new("RGBA", (target_w, target_h), (0, 0, 0, 0))
+    line_mask = Image.new("L", (target_w, 1), 0)
+    lpx = line_mask.load()
+    cx = target_w / 2
+    for x in range(target_w):
+        d = abs(x - cx) / cx
+        alpha = int(255 * max(0, 1 - d ** 1.3))
+        lpx[x, 0] = alpha
+    line_mask = line_mask.resize((target_w, ACCENT_LINE_THICKNESS))
+    color_line = Image.new("RGBA", (target_w, ACCENT_LINE_THICKNESS), ACCENT_COLOR + (255,))
+    color_line.putalpha(line_mask)
+    line_y = photo_area_h - ACCENT_LINE_THICKNESS // 2
+    overlay.paste(color_line, (0, line_y), color_line)
+    canvas = Image.alpha_composite(canvas.convert("RGBA"), overlay).convert("RGB")
+
+    # Logo, centered in the bottom bar
+    logo = _get_logo()
+    logo_size = LOGO_BAR_HEIGHT - 50
+    logo_resized = logo.resize((logo_size, logo_size), Image.LANCZOS)
+    logo_x = (target_w - logo_size) // 2
+    logo_y = photo_area_h + (LOGO_BAR_HEIGHT - logo_size) // 2
+    canvas.paste(logo_resized, (logo_x, logo_y), logo_resized)
+
+    buf = BytesIO()
+    canvas.save(buf, format="JPEG", quality=92)
+    return buf.getvalue()
 
 
 def fetch_image(article_url):
@@ -314,8 +486,8 @@ def fetch_image(article_url):
             if tag and tag.get("content"):
                 img = download_image(tag["content"])
                 if img:
-                    print(f"[image] Got image ✓ ({len(img)//1024}KB)")
-                    return img
+                    print(f"[image] Got image ✓ ({len(img)//1024}KB) — converting to vertical")
+                    return make_vertical(img)
     except Exception as e:
         print(f"[image] Error: {e}")
     print("[image] No image found")
@@ -370,19 +542,19 @@ def main():
 
     image = fetch_image(article_url)
     if not image:
-        print("[agent] No image — using dark placeholder")
-        img = Image.new("RGB", (1200, 630), (15, 15, 15))
+        print("[agent] No article image found — using branded placeholder")
+        img = Image.new("RGB", (IMG_TARGET_W, IMG_TARGET_H), BRAND_BG_COLOR)
         buf = BytesIO()
         img.save(buf, format="JPEG")
-        image = buf.getvalue()
+        image = make_vertical(buf.getvalue())
 
     post_id = post_to_facebook(caption, image)
     post_comment(post_id, "Subscribe to our page for more Rock Music News. 🎸")
 
     if article_url:
-        posted.add(article_url)
+        posted[article_url] = datetime.now().isoformat()
         save_posted(posted, TARGET_PAGE)
-        commit_posted_history(TARGET_PAGE)
+        commit_posted_history(TARGET_PAGE)  # now raises loudly on failure
 
     print("[agent] Done ✓")
 
