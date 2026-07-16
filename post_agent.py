@@ -14,11 +14,11 @@ Changes from v15:
 - Placeholder image is now generated at the same vertical dimensions
 """
 
-import os, json, re, requests, random, subprocess
+import os, json, re, requests, random, subprocess, math
 from datetime import datetime, timedelta
 from io import BytesIO
 from bs4 import BeautifulSoup
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 GEMINI_API_KEY          = os.environ["GEMINI_API_KEY"]
 FB_PAGE_ID              = os.environ["FB_PAGE_ID"]
@@ -57,11 +57,14 @@ IMG_TARGET_W = 1080
 IMG_TARGET_H = 1440
 
 # Branding for the image template — matched to the logo's own colors
-BRAND_BG_COLOR       = (12, 12, 12)   # solid black, matches logo background
+BRAND_BG_COLOR       = (8, 8, 8)      # near-black, matches logo background
 ACCENT_COLOR         = (200, 30, 34)  # red accent (matches logo's red band)
+CORE_COLOR           = (255, 140, 120)  # hot bright core of the lightning bolt
 LOGO_PATH            = os.environ.get("LOGO_PATH", "assets/logo.png")
 LOGO_BAR_HEIGHT      = 220            # bottom bar reserved for the logo
 ACCENT_LINE_THICKNESS = 2             # thin straight accent line, fades at edges
+ZOOM_CROP_FRACTION   = 0.18           # fraction of photo width trimmed to shrink black bars
+LIGHTNING_SEED        = 11            # fixed seed keeps the bolt shape consistent across posts
 
 _logo_cache = None
 
@@ -71,6 +74,87 @@ def _get_logo():
     if _logo_cache is None:
         _logo_cache = Image.open(LOGO_PATH).convert("RGBA")
     return _logo_cache
+
+
+def _fractal_path(x0, y0, x1, y1, disp, depth, rnd):
+    """Midpoint-displacement fractal path for a jagged lightning look."""
+    if depth == 0:
+        return [(x0, y0), (x1, y1)]
+    mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+    dx, dy = x1 - x0, y1 - y0
+    length = max((dx ** 2 + dy ** 2) ** 0.5, 1)
+    nx, ny = -dy / length, dx / length
+    offset = rnd.uniform(-disp, disp)
+    mx += nx * offset
+    my += ny * offset
+    left = _fractal_path(x0, y0, mx, my, disp * 0.55, depth - 1, rnd)
+    right = _fractal_path(mx, my, x1, y1, disp * 0.55, depth - 1, rnd)
+    return left[:-1] + right
+
+
+def _draw_bolt(draw_glow, draw_core, x0, y0, x1, y1, rnd, main_width=9, branch=True):
+    path = _fractal_path(x0, y0, x1, y1, disp=max(abs(x1 - x0), abs(y1 - y0)) * 0.18, depth=5, rnd=rnd)
+
+    draw_glow.line(path, fill=ACCENT_COLOR + (255,), width=main_width, joint="curve")
+    for px, py in path:
+        draw_glow.ellipse(
+            [px - main_width / 2, py - main_width / 2, px + main_width / 2, py + main_width / 2],
+            fill=ACCENT_COLOR + (255,),
+        )
+
+    core_w = max(2, main_width // 3)
+    draw_core.line(path, fill=CORE_COLOR + (255,), width=core_w, joint="curve")
+
+    if branch:
+        n_branches = rnd.randint(1, 3)
+        for _ in range(n_branches):
+            idx = rnd.randint(1, len(path) - 2)
+            bx, by = path[idx]
+            angle_len = rnd.uniform(0.15, 0.4) * ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5
+            angle = rnd.uniform(-1.1, 1.1)
+            main_dx, main_dy = x1 - x0, y1 - y0
+            main_len = max((main_dx ** 2 + main_dy ** 2) ** 0.5, 1)
+            ux, uy = main_dx / main_len, main_dy / main_len
+            rx = ux * math.cos(angle) - uy * math.sin(angle)
+            ry = ux * math.sin(angle) + uy * math.cos(angle)
+            ex, ey = bx + rx * angle_len, by + ry * angle_len
+            branch_path = _fractal_path(bx, by, ex, ey, disp=angle_len * 0.2, depth=3, rnd=rnd)
+            bw = max(2, main_width // 2)
+            draw_glow.line(branch_path, fill=ACCENT_COLOR + (255,), width=bw, joint="curve")
+            draw_core.line(branch_path, fill=CORE_COLOR + (255,), width=max(1, bw // 3), joint="curve")
+
+
+def make_lightning_bg(w, h, seed=LIGHTNING_SEED):
+    """
+    Dramatic, asymmetric red lightning bolt(s) with a glowing core on a
+    near-black background, used to fill whatever letterboxed space
+    remains above/below the zoom-cropped photo.
+    """
+    rnd = random.Random(seed)
+    base = Image.new("RGBA", (w, h), BRAND_BG_COLOR + (255,))
+
+    glow_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    core_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    dg = ImageDraw.Draw(glow_layer)
+    dc = ImageDraw.Draw(core_layer)
+
+    # One dominant diagonal bolt, asymmetric start/end (not centered, not mirrored)
+    x0, y0 = w * 0.12, -h * 0.05
+    x1, y1 = w * 0.62, h * 1.05
+    _draw_bolt(dg, dc, x0, y0, x1, y1, rnd, main_width=11, branch=True)
+
+    # A second, smaller secondary bolt off to the side for asymmetry
+    x0b, y0b = w * 0.78, h * 0.15
+    x1b, y1b = w * 0.95, h * 0.85
+    _draw_bolt(dg, dc, x0b, y0b, x1b, y1b, rnd, main_width=6, branch=True)
+
+    glow_layer = glow_layer.filter(ImageFilter.GaussianBlur(10))
+    combined = Image.alpha_composite(base, glow_layer)
+    tight_glow = glow_layer.filter(ImageFilter.GaussianBlur(2))
+    combined = Image.alpha_composite(combined, tight_glow)
+    combined = Image.alpha_composite(combined, core_layer)
+
+    return combined.convert("RGB")
 
 LEGENDARY_ARTISTS = [
     "led zeppelin","pink floyd","eric clapton","mark knopfler",
@@ -402,20 +486,30 @@ def download_image(url):
 
 def make_vertical(image_bytes, target_w=IMG_TARGET_W, target_h=IMG_TARGET_H):
     """
-    Places the full, uncropped source image on a solid brand-color canvas
-    (matched to the logo's own black background). A soft gradient fade
-    blends the photo into the black bar, topped with a thin straight
-    accent line that fades out toward both edges (rather than running
-    hard edge-to-edge), and the logo centered in the bottom bar. Nothing
-    in the original photo gets cropped or cut off.
+    Builds the branded vertical (3:4) post image:
+    1. Zoom-crops the source photo (trims ZOOM_CROP_FRACTION off the
+       sides) so it fills more of the vertical space and the letterboxed
+       bars above/below are smaller.
+    2. Fills whatever bar space remains with a dramatic red lightning
+       bolt design instead of flat black.
+    3. Draws a thin straight accent line (fading at the edges) at the
+       photo/bar boundary.
+    4. Places the logo centered in the bottom bar.
     """
     img = Image.open(BytesIO(image_bytes)).convert("RGB")
-    canvas = Image.new("RGB", (target_w, target_h), BRAND_BG_COLOR)
-
-    # Area available for the photo itself (everything above the logo bar)
     photo_area_h = target_h - LOGO_BAR_HEIGHT
 
-    fg_ratio = img.width / img.height
+    # Base canvas: lightning bg fills the photo area, solid black bottom bar
+    canvas = Image.new("RGB", (target_w, target_h), BRAND_BG_COLOR)
+    lightning_bg = make_lightning_bg(target_w, photo_area_h)
+    canvas.paste(lightning_bg, (0, 0))
+
+    # Zoom-crop the photo to shrink the black bars
+    w, h = img.size
+    crop_px = int(w * ZOOM_CROP_FRACTION / 2)
+    img_cropped = img.crop((crop_px, 0, w - crop_px, h))
+
+    fg_ratio = img_cropped.width / img_cropped.height
     area_ratio = target_w / photo_area_h
     if fg_ratio > area_ratio:
         new_w = target_w
@@ -423,23 +517,11 @@ def make_vertical(image_bytes, target_w=IMG_TARGET_W, target_h=IMG_TARGET_H):
     else:
         new_h = photo_area_h
         new_w = int(photo_area_h * fg_ratio)
-    fg = img.resize((new_w, new_h), Image.LANCZOS)
+    fg = img_cropped.resize((new_w, new_h), Image.LANCZOS)
 
     paste_x = (target_w - new_w) // 2
     paste_y = (photo_area_h - new_h) // 2
     canvas.paste(fg, (paste_x, paste_y))
-
-    # Soft gradient fade at the bottom of the photo zone, blending into
-    # the black bar rather than cutting off abruptly with a hard edge
-    fade_h = 90
-    fade = Image.new("L", (target_w, fade_h), 0)
-    fpx = fade.load()
-    for y in range(fade_h):
-        alpha = int(255 * (y / fade_h) ** 1.6)
-        for x in range(target_w):
-            fpx[x, y] = alpha
-    black_block = Image.new("RGB", (target_w, fade_h), BRAND_BG_COLOR)
-    canvas.paste(black_block, (0, photo_area_h - fade_h), fade)
 
     # Thin straight accent line, fading out toward both edges instead of
     # running solid edge-to-edge
