@@ -1,17 +1,28 @@
 """
-Rock Daily - Automatic Facebook Post Agent v16
+Rock Daily - Automatic Facebook Post Agent v17
 
-Changes from v15:
-- COOLDOWN_DAYS hard-excludes recently posted articles from selection
-  (previously the fallback re-sorted by score and could re-pick the
-  same article that was posted the day before)
-- Git push failures are now loud (clearly flagged) and the script
-  attempts a rebase-pull before pushing to avoid non-fast-forward
-  failures when runs overlap
-- Images are now auto-converted to a vertical 3:4 canvas using a
-  blurred/zoomed background fill, so horizontal source images no
-  longer get posted letterboxed or oddly cropped by Facebook
-- Placeholder image is now generated at the same vertical dimensions
+Changes from v16:
+- Added Deadikace.com as a scraped source and made it the top-priority
+  source: whenever it has an eligible (not-recently-posted) article,
+  that article will be picked over every other source.
+- When the posted article's source is Deadikace, the auto-comment left
+  under the Facebook post is now "Read more here: <article URL>"
+  instead of the generic subscribe message.
+- The agent now fetches the actual article body text (not just the
+  headline) for the top candidate stories and gives it to Gemini, so
+  posts summarize several real main ideas from the article in more
+  depth instead of just restating the title and first line.
+- The closing call-to-action question is now written to be specific to
+  each story's content instead of a repeated generic question. A small
+  pool of varied fallback questions is used only if Gemini's output is
+  missing one.
+- Image selection logic overhauled: if the article has a vertical or
+  square image, it is used as-is (cropped to fill, no template). If it
+  has two usable horizontal images and no vertical/square one, a
+  top/bottom collage of both is used. The zoom-crop + lightning-bolt
+  template is now only used when there is exactly one usable image and
+  it is horizontal. The logo bar + accent line still appear on every
+  post regardless of which path is used.
 """
 
 import os, json, re, requests, random, subprocess, math
@@ -21,11 +32,11 @@ from bs4 import BeautifulSoup
 from PIL import Image, ImageDraw, ImageFilter
 
 GEMINI_API_KEY          = os.environ["GEMINI_API_KEY"]
-FB_PAGE_ID              = os.environ["FB_PAGE_ID"]
-FB_PAGE_TOKEN           = os.environ["FB_PAGE_TOKEN"]
-FB_PAGE_ID_DEADIKACE    = os.environ["FB_PAGE_ID_DEADIKACE"]
-FB_PAGE_TOKEN_DEADIKACE = os.environ["FB_PAGE_TOKEN_DEADIKACE"]
-TARGET_PAGE             = os.environ.get("TARGET_PAGE", "A")
+FB_PAGE_ID               = os.environ["FB_PAGE_ID"]
+FB_PAGE_TOKEN            = os.environ["FB_PAGE_TOKEN"]
+FB_PAGE_ID_DEADIKACE     = os.environ["FB_PAGE_ID_DEADIKACE"]
+FB_PAGE_TOKEN_DEADIKACE  = os.environ["FB_PAGE_TOKEN_DEADIKACE"]
+TARGET_PAGE              = os.environ.get("TARGET_PAGE", "A")
 
 GEMINI_URL = (
     "https://generativelanguage.googleapis.com/v1beta/models/"
@@ -37,15 +48,26 @@ SCRAPE_HEADERS = {
     "Accept-Language": "en-US,en;q=0.9",
 }
 
-# Each source has its own CSS selector since sites differ in structure
+# Each source has its own CSS selector since sites differ in structure.
+# Deadikace is listed first and carries a large priority bonus (see
+# SOURCE_PRIORITY below) so its articles are always preferred whenever
+# one is eligible.
 SOURCES = [
-    ("Loudwire",            "https://loudwire.com/category/news/",           "em a, article a[href*='loudwire.com']"),
-    ("RollingStone",        "https://www.rollingstone.com/music/music-news/","h2 a, h3 a, article a"),
-    ("LouderSound",         "https://www.loudersound.com/classic-rock",      "h2 a, h3 a, article a"),
-    ("UltimateClassicRock", "https://ultimateclassicrock.com/category/news/","em a, article a[href*='ultimateclassicrock.com']"),
+    ("Deadikace", "https://deadikace.com/", "h1.wp-block-post-title a, h2.wp-block-post-title a, h3.wp-block-post-title a"),
+    ("Loudwire", "https://loudwire.com/category/news/", "em a, article a[href*='loudwire.com']"),
+    ("RollingStone", "https://www.rollingstone.com/music/music-news/", "h2 a, h3 a, article a"),
+    ("LouderSound", "https://www.loudersound.com/classic-rock", "h2 a, h3 a, article a"),
+    ("UltimateClassicRock", "https://ultimateclassicrock.com/category/news/", "em a, article a[href*='ultimateclassicrock.com']"),
 ]
 
-DATA_FILE_A         = "posted_articles_A.json"
+# Priority bonus added on top of the normal content score so that,
+# whenever an eligible Deadikace article exists, it always ranks above
+# articles from every other source.
+SOURCE_PRIORITY = {
+    "Deadikace": 1000,
+}
+
+DATA_FILE_A = "posted_articles_A.json"
 DATA_FILE_DEADIKACE = "posted_articles_DEADIKACE.json"
 
 # Minimum number of days that must pass before an article can be
@@ -57,14 +79,14 @@ IMG_TARGET_W = 1080
 IMG_TARGET_H = 1440
 
 # Branding for the image template — matched to the logo's own colors
-BRAND_BG_COLOR       = (8, 8, 8)      # near-black, matches logo background
-ACCENT_COLOR         = (200, 30, 34)  # red accent (matches logo's red band)
-CORE_COLOR           = (255, 140, 120)  # hot bright core of the lightning bolt
-LOGO_PATH            = os.environ.get("LOGO_PATH", "assets/logo.png")
-LOGO_BAR_HEIGHT      = 220            # bottom bar reserved for the logo
-ACCENT_LINE_THICKNESS = 2             # thin straight accent line, fades at edges
-ZOOM_CROP_FRACTION   = 0.18           # fraction of photo width trimmed to shrink black bars
-LIGHTNING_SEED        = 11            # fixed seed keeps the bolt shape consistent across posts
+BRAND_BG_COLOR = (8, 8, 8)        # near-black, matches logo background
+ACCENT_COLOR = (200, 30, 34)      # red accent (matches logo's red band)
+CORE_COLOR = (255, 140, 120)      # hot bright core of the lightning bolt
+LOGO_PATH = os.environ.get("LOGO_PATH", "assets/logo.png")
+LOGO_BAR_HEIGHT = 220             # bottom bar reserved for the logo
+ACCENT_LINE_THICKNESS = 2         # thin straight accent line, fades at edges
+ZOOM_CROP_FRACTION = 0.18         # fraction of photo width trimmed to shrink black bars
+LIGHTNING_SEED = 11               # fixed seed keeps the bolt shape consistent across posts
 
 _logo_cache = None
 
@@ -156,18 +178,19 @@ def make_lightning_bg(w, h, seed=LIGHTNING_SEED):
 
     return combined.convert("RGB")
 
+
 LEGENDARY_ARTISTS = [
-    "led zeppelin","pink floyd","eric clapton","mark knopfler",
-    "neil young","jimmy page","robert plant","david gilmour",
-    "roger waters","keith richards","mick jagger","the rolling stones",
-    "paul mccartney","bob dylan","bruce springsteen","ac/dc","metallica",
-    "ozzy osbourne","black sabbath","deep purple","dire straits","the who",
-    "fleetwood mac","eagles","aerosmith","jimi hendrix","cream","the doors",
-    "janis joplin","lynyrd skynyrd","santana","stevie ray vaughan",
-    "chuck berry","elvis presley","van halen","guns n' roses","bon jovi",
-    "iron maiden","judas priest","motorhead","rush","yes","genesis",
-    "thin lizzy","gary moore","joe bonamassa","jeff beck","tina turner",
-    "the kinks","the animals","grateful dead","steely dan","zz top",
+    "led zeppelin", "pink floyd", "eric clapton", "mark knopfler",
+    "neil young", "jimmy page", "robert plant", "david gilmour",
+    "roger waters", "keith richards", "mick jagger", "the rolling stones",
+    "paul mccartney", "bob dylan", "bruce springsteen", "ac/dc", "metallica",
+    "ozzy osbourne", "black sabbath", "deep purple", "dire straits", "the who",
+    "fleetwood mac", "eagles", "aerosmith", "jimi hendrix", "cream", "the doors",
+    "janis joplin", "lynyrd skynyrd", "santana", "stevie ray vaughan",
+    "chuck berry", "elvis presley", "van halen", "guns n' roses", "bon jovi",
+    "iron maiden", "judas priest", "motorhead", "rush", "yes", "genesis",
+    "thin lizzy", "gary moore", "joe bonamassa", "jeff beck", "tina turner",
+    "the kinks", "the animals", "grateful dead", "steely dan", "zz top",
 ]
 
 
@@ -228,23 +251,22 @@ def commit_posted_history(target_page):
             subprocess.run(["git", "commit", "-m", f"chore: update posted history [{target_page}]"], check=True)
             push = subprocess.run(["git", "push"], capture_output=True, text=True)
             if push.returncode != 0:
-                print("="*70)
+                print("=" * 70)
                 print("[history] !!! GIT PUSH FAILED — HISTORY WAS NOT SAVED !!!")
                 print(f"[history] stdout: {push.stdout}")
                 print(f"[history] stderr: {push.stderr}")
                 print("[history] The next run WILL repost today's article unless this is fixed.")
                 print("[history] Check workflow 'permissions: contents: write' and token scope.")
-                print("="*70)
+                print("=" * 70)
                 raise RuntimeError("git push failed — see log above")
             print(f"[history] Committed and pushed {filename} ✓")
         else:
             print(f"[history] No changes to commit")
     except subprocess.CalledProcessError as e:
-        print("="*70)
+        print("=" * 70)
         print(f"[history] !!! GIT COMMIT FAILED — HISTORY WAS NOT SAVED !!! {e}")
-        print("="*70)
+        print("=" * 70)
         raise
-
 
 # ── Scraper ────────────────────────────────────────────────────────────────
 def scrape_articles():
@@ -258,7 +280,7 @@ def scrape_articles():
             count = 0
             for a in soup.select(selector)[:30]:
                 title = a.get_text(strip=True)
-                link  = a.get("href", "")
+                link = a.get("href", "")
                 if len(title) < 20 or not link.startswith("http"):
                     continue
                 if link in seen_urls:
@@ -272,6 +294,32 @@ def scrape_articles():
             print(f"[scraper] {name} error: {e}")
     print(f"[scraper] Total: {len(articles)} articles")
     return articles
+
+
+def fetch_article_text(url, max_chars=1500):
+    """
+    Fetches an article page and extracts its main body text so the model
+    has real content (not just the headline) to summarize from.
+    """
+    try:
+        r = requests.get(url, headers=SCRAPE_HEADERS, timeout=15)
+        soup = BeautifulSoup(r.text, "html.parser")
+        container = (
+            soup.select_one(".entry-content")
+            or soup.select_one("article")
+            or soup.select_one(".post-content")
+            or soup.select_one("main")
+        )
+        if container:
+            paragraphs = [p.get_text(" ", strip=True) for p in container.find_all("p")]
+            text = " ".join(p for p in paragraphs if p)
+        else:
+            text = soup.get_text(" ", strip=True)
+        text = re.sub(r"\s+", " ", text).strip()
+        return text[:max_chars]
+    except Exception as e:
+        print(f"[scraper] Could not fetch article text ({url[:60]}...): {e}")
+        return ""
 
 
 # ── Story scoring ──────────────────────────────────────────────────────────
@@ -297,22 +345,40 @@ def score_story(title):
 
 def rank_articles(articles):
     for a in articles:
-        a["score"] = score_story(a["title"])
+        a["score"] = score_story(a["title"]) + SOURCE_PRIORITY.get(a["source"], 0)
     articles.sort(key=lambda x: x["score"], reverse=True)
     return articles
 
 
 # ── Gemini ─────────────────────────────────────────────────────────────────
 SYSTEM_PROMPT = """\
-Write a short engaging Facebook post for a rock music news page.
+Write an engaging, detailed Facebook post for a rock music news page, based
+on the article excerpt you are given.
 Rules:
-- First line: immediately name the artist and what happened
-- 2-3 sentences of context
-- End with a fan question
-- Max 150 words
+- First line: hook the reader by naming the artist and what happened
+- Then write 4-6 sentences that summarize the real main ideas, facts, and
+  details found in the article excerpt — not just a rephrased headline or
+  the first sentence. Cover more than one key point from the story.
+- Still leave something out so readers feel they need to click through to
+  the full article to get the complete picture — don't give away every
+  single detail.
+- End with exactly ONE closing question that is specific to the details of
+  THIS story (mention the artist, album, event, or theme directly). Never
+  use a generic, one-size-fits-all question, and never repeat the same
+  closing question style across posts — vary the phrasing every time.
+- Max 220 words
 - No hashtags, no URLs, no @mentions
 - Emojis: 🎸 🤘 🔥 😔 only, max 2
 """
+
+FALLBACK_CTAS = [
+    "What's your take on this one? Drop a comment below 👇",
+    "Where does this rank for you? Let us know in the comments!",
+    "Agree or disagree? Sound off below 🤘",
+    "How do you feel about this news? Tell us in the comments!",
+    "What's your reaction? We want to hear from you 👇",
+    "Does this change your view? Share your thoughts below!",
+]
 
 
 def days_since(iso_str):
@@ -357,23 +423,31 @@ def generate_caption(articles, posted):
     fresh, is_forced_repeat = select_candidate_pool(articles, posted)
 
     fresh.sort(key=lambda x: x["score"], reverse=True)
-    top = fresh[:20]
+    top = fresh[:6]
 
-    headlines = "\n".join(
-        f"- [{a['source']}] {a['title']} | {a['url']}"
-        for a in top
-    )
+    for a in top:
+        a["excerpt"] = fetch_article_text(a["url"])
+
+    headline_blocks = []
+    for a in top:
+        excerpt = a["excerpt"] if a["excerpt"] else "(excerpt unavailable — use title only)"
+        headline_blocks.append(
+            f"[{a['source']}] {a['title']}\nURL: {a['url']}\nExcerpt: {excerpt}"
+        )
+    headlines = "\n\n".join(headline_blocks)
 
     prompt = f"""\
 Today is {datetime.now().strftime("%A %d %B %Y")}.
 
-Pick ONE rock news story from these headlines.
-Prefer stories about legendary classic rock artists.
+Pick ONE rock news story from these candidates. Prefer stories from
+Deadikace when one is available, then prefer legendary classic rock
+artists.
 
-Headlines:
+Candidates:
 {headlines}
 
-Return ONLY:
+Use the excerpt content to write a detailed post covering the story's main
+ideas. Return ONLY:
 
 POST:
 <post text>
@@ -384,9 +458,11 @@ ARTICLE_URL:
 
     payload = {
         "system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]},
-        "contents":           [{"parts": [{"text": prompt}]}],
-        "generationConfig":   {"maxOutputTokens": 600, "temperature": 0.85},
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"maxOutputTokens": 700, "temperature": 0.85},
     }
+
+    url_to_source = {a["url"]: a["source"] for a in top}
 
     for attempt in range(3):
         try:
@@ -416,10 +492,10 @@ ARTICLE_URL:
             print(f"[gemini] Raw output:\n{raw}\n")
 
             post_m = re.search(r"POST:\s*(.*?)(?=\n\s*ARTICLE_URL:|$)", raw, re.DOTALL | re.IGNORECASE)
-            url_m  = re.search(r"ARTICLE_URL:\s*(\S+)", raw, re.IGNORECASE)
+            url_m = re.search(r"ARTICLE_URL:\s*(\S+)", raw, re.IGNORECASE)
 
-            caption     = post_m.group(1).strip() if post_m else ""
-            article_url = url_m.group(1).strip()  if url_m  else None
+            caption = post_m.group(1).strip() if post_m else ""
+            article_url = url_m.group(1).strip() if url_m else None
 
             if not caption or len(caption) < 20:
                 print(f"[gemini] Caption too short, retrying...")
@@ -437,9 +513,10 @@ ARTICLE_URL:
                 article_url = top[0]["url"]
 
             caption = clean_caption(caption)
+            source_name = url_to_source.get(article_url)
             print(f"[gemini] Caption ({len(caption.split())} words): {caption[:80]}...")
-            print(f"[gemini] Article URL: {article_url}")
-            return caption, article_url
+            print(f"[gemini] Article URL: {article_url} (source: {source_name})")
+            return caption, article_url, source_name
 
         except Exception as e:
             print(f"[gemini] Error on attempt {attempt + 1}: {e}")
@@ -447,8 +524,8 @@ ARTICLE_URL:
     # Fallback to top candidate
     print("[gemini] All attempts failed — using fallback caption")
     best = top[0]
-    caption = f"{best['title']}.\n\nWhat do you think about this? Drop your reaction below 👇"
-    return caption, best["url"]
+    caption = f"{best['title']}.\n\n{random.choice(FALLBACK_CTAS)}"
+    return caption, best["url"], best["source"]
 
 
 def clean_caption(text):
@@ -457,8 +534,8 @@ def clean_caption(text):
     text = re.sub(r"https?://\S+", "", text)
     text = re.sub(r"@\w+", "", text)
     words = text.split()
-    if len(words) > 150:
-        truncated = " ".join(words[:150])
+    if len(words) > 220:
+        truncated = " ".join(words[:220])
         for punct in ["?", "!", "."]:
             last = truncated.rfind(punct)
             if last > len(truncated) // 2:
@@ -467,12 +544,12 @@ def clean_caption(text):
         else:
             text = truncated
     text = text.strip()
-    if "?" not in text[-80:]:
-        text += "\n\nWhat do you think? Drop your reaction in the comments 👇"
+    if "?" not in text[-100:]:
+        text += "\n\n" + random.choice(FALLBACK_CTAS)
     return text
 
 
-# ── Image fetch + vertical conversion ───────────────────────────────────────
+# ── Image fetch + layout selection ──────────────────────────────────────────
 def download_image(url):
     try:
         r = requests.get(url, headers=SCRAPE_HEADERS, timeout=15)
@@ -484,44 +561,107 @@ def download_image(url):
         return None
 
 
-def make_vertical(image_bytes, target_w=IMG_TARGET_W, target_h=IMG_TARGET_H):
+def classify_orientation(w, h):
+    """Classifies an image as horizontal (~16:9-ish), vertical, or square."""
+    if not h:
+        return "square"
+    ratio = w / h
+    if ratio > 1.15:
+        return "horizontal"
+    if ratio < 0.85:
+        return "vertical"
+    return "square"
+
+
+def _looks_like_content_image(src):
+    if not src:
+        return False
+    low = src.lower()
+    bad_markers = ["logo", "icon", "avatar", "sprite", "pixel", "spacer", "gravatar"]
+    return not any(m in low for m in bad_markers)
+
+
+def collect_article_images(article_url, max_candidates=6):
     """
-    Builds the branded vertical (3:4) post image:
-    1. Zoom-crops the source photo (trims ZOOM_CROP_FRACTION off the
-       sides) so it fills more of the vertical space and the letterboxed
-       bars above/below are smaller.
-    2. Fills whatever bar space remains with a dramatic red lightning
-       bolt design instead of flat black.
-    3. Draws a thin straight accent line (fading at the edges) at the
-       photo/bar boundary.
-    4. Places the logo centered in the bottom bar.
+    Gathers candidate image URLs from the article page (the og:image tag
+    plus images embedded in the article body, in document order),
+    downloads them, and classifies each by orientation so select_post_image
+    can decide which layout rule to apply.
     """
-    img = Image.open(BytesIO(image_bytes)).convert("RGB")
+    candidates = []
+    try:
+        r = requests.get(article_url, headers=SCRAPE_HEADERS, timeout=15)
+        soup = BeautifulSoup(r.text, "html.parser")
+
+        og = soup.find("meta", property="og:image")
+        if og and og.get("content"):
+            candidates.append(og["content"])
+
+        container = (
+            soup.select_one(".entry-content")
+            or soup.select_one("article")
+            or soup.select_one(".post-content")
+            or soup
+        )
+        for img in container.find_all("img"):
+            src = img.get("src") or img.get("data-src")
+            if src and _looks_like_content_image(src) and src not in candidates:
+                candidates.append(src)
+            if len(candidates) >= max_candidates:
+                break
+    except Exception as e:
+        print(f"[image] Could not read article page for images: {e}")
+        return []
+
+    results = []
+    for src in candidates:
+        img_bytes = download_image(src)
+        if not img_bytes:
+            continue
+        try:
+            with Image.open(BytesIO(img_bytes)) as im:
+                w, h = im.size
+        except Exception:
+            continue
+        results.append({
+            "bytes": img_bytes,
+            "width": w,
+            "height": h,
+            "orientation": classify_orientation(w, h),
+        })
+        if len(results) >= max_candidates:
+            break
+    return results
+
+
+def _cover_fit(img, w, h):
+    """Resize + center-crop img to exactly fill (w, h) with no letterboxing."""
+    src_ratio = img.width / img.height
+    target_ratio = w / h
+    if src_ratio > target_ratio:
+        new_h = h
+        new_w = max(1, int(h * src_ratio))
+    else:
+        new_w = w
+        new_h = max(1, int(w / src_ratio))
+    resized = img.resize((new_w, new_h), Image.LANCZOS)
+    left = (new_w - w) // 2
+    top = (new_h - h) // 2
+    return resized.crop((left, top, left + w, top + h))
+
+
+def _compose_canvas(photo_layer_rgb):
+    """
+    Takes a (IMG_TARGET_W x photo_area_h) RGB image already containing
+    whatever should fill the photo area (a single photo, a collage, or
+    the zoom-crop+lightning template) and adds the accent line + logo
+    bar that appear on every post for consistent branding.
+    """
+    target_w, target_h = IMG_TARGET_W, IMG_TARGET_H
     photo_area_h = target_h - LOGO_BAR_HEIGHT
 
-    # Base canvas: lightning bg fills the photo area, solid black bottom bar
     canvas = Image.new("RGB", (target_w, target_h), BRAND_BG_COLOR)
-    lightning_bg = make_lightning_bg(target_w, photo_area_h)
-    canvas.paste(lightning_bg, (0, 0))
-
-    # Zoom-crop the photo to shrink the black bars
-    w, h = img.size
-    crop_px = int(w * ZOOM_CROP_FRACTION / 2)
-    img_cropped = img.crop((crop_px, 0, w - crop_px, h))
-
-    fg_ratio = img_cropped.width / img_cropped.height
-    area_ratio = target_w / photo_area_h
-    if fg_ratio > area_ratio:
-        new_w = target_w
-        new_h = int(target_w / fg_ratio)
-    else:
-        new_h = photo_area_h
-        new_w = int(photo_area_h * fg_ratio)
-    fg = img_cropped.resize((new_w, new_h), Image.LANCZOS)
-
-    paste_x = (target_w - new_w) // 2
-    paste_y = (photo_area_h - new_h) // 2
-    canvas.paste(fg, (paste_x, paste_y))
+    canvas.paste(photo_layer_rgb, (0, 0))
 
     # Thin straight accent line, fading out toward both edges instead of
     # running solid edge-to-edge
@@ -553,39 +693,129 @@ def make_vertical(image_bytes, target_w=IMG_TARGET_W, target_h=IMG_TARGET_H):
     return buf.getvalue()
 
 
-def fetch_image(article_url):
+def make_vertical(image_bytes, target_w=IMG_TARGET_W, target_h=IMG_TARGET_H):
+    """
+    The original template: used only when the article has exactly one
+    usable image and it's horizontal. Zoom-crops the source photo and
+    fills the remaining letterboxed space with a dramatic red lightning
+    bolt design instead of flat black.
+    """
+    img = Image.open(BytesIO(image_bytes)).convert("RGB")
+    photo_area_h = target_h - LOGO_BAR_HEIGHT
+
+    layer = Image.new("RGB", (target_w, photo_area_h), BRAND_BG_COLOR)
+    lightning_bg = make_lightning_bg(target_w, photo_area_h)
+    layer.paste(lightning_bg, (0, 0))
+
+    # Zoom-crop the photo to shrink the black bars
+    w, h = img.size
+    crop_px = int(w * ZOOM_CROP_FRACTION / 2)
+    img_cropped = img.crop((crop_px, 0, w - crop_px, h))
+
+    fg_ratio = img_cropped.width / img_cropped.height
+    area_ratio = target_w / photo_area_h
+    if fg_ratio > area_ratio:
+        new_w = target_w
+        new_h = int(target_w / fg_ratio)
+    else:
+        new_h = photo_area_h
+        new_w = int(photo_area_h * fg_ratio)
+    fg = img_cropped.resize((new_w, new_h), Image.LANCZOS)
+
+    paste_x = (target_w - new_w) // 2
+    paste_y = (photo_area_h - new_h) // 2
+    layer.paste(fg, (paste_x, paste_y))
+
+    return _compose_canvas(layer)
+
+
+def make_vertical_fill(image_bytes, target_w=IMG_TARGET_W, target_h=IMG_TARGET_H):
+    """
+    Used when the article has a usable vertical or square image: fills
+    the whole photo area with that single image (cover-fit crop, no
+    lightning-bolt filler needed since there's no letterbox gap).
+    """
+    img = Image.open(BytesIO(image_bytes)).convert("RGB")
+    photo_area_h = target_h - LOGO_BAR_HEIGHT
+    layer = _cover_fit(img, target_w, photo_area_h)
+    return _compose_canvas(layer)
+
+
+def make_vertical_collage(image_bytes_1, image_bytes_2, target_w=IMG_TARGET_W, target_h=IMG_TARGET_H):
+    """
+    Used when the article has two usable horizontal images and no
+    vertical/square one: stacks both images (top / bottom) to fill the
+    photo area as a collage, no lightning-bolt filler needed.
+    """
+    photo_area_h = target_h - LOGO_BAR_HEIGHT
+    half_h = photo_area_h // 2
+    img1 = Image.open(BytesIO(image_bytes_1)).convert("RGB")
+    img2 = Image.open(BytesIO(image_bytes_2)).convert("RGB")
+    top = _cover_fit(img1, target_w, half_h)
+    bottom = _cover_fit(img2, target_w, photo_area_h - half_h)
+
+    layer = Image.new("RGB", (target_w, photo_area_h), BRAND_BG_COLOR)
+    layer.paste(top, (0, 0))
+    layer.paste(bottom, (0, half_h))
+
+    # Thin divider line between the two collage halves for a clean seam
+    draw = ImageDraw.Draw(layer)
+    draw.rectangle([0, half_h - 1, target_w, half_h + 1], fill=ACCENT_COLOR)
+
+    return _compose_canvas(layer)
+
+
+def select_post_image(article_url):
+    """
+    Decides how to build the Facebook post image based on what images the
+    article actually has:
+      - Any vertical or square image available -> use the FIRST such
+        image (in article order) as-is, cropped to fill the canvas.
+      - No vertical/square image, but 2+ horizontal images -> build a
+        top/bottom collage from the first two horizontal images.
+      - No vertical/square image, exactly 1 horizontal image -> use the
+        original zoom-crop + lightning-bolt template.
+      - No usable images at all -> caller falls back to a placeholder.
+    """
     if not article_url:
         return None
-    print(f"[image] Fetching image from: {article_url[:80]}")
-    try:
-        r    = requests.get(article_url, headers=SCRAPE_HEADERS, timeout=15)
-        soup = BeautifulSoup(r.text, "html.parser")
-        for tag in [
-            soup.find("meta", property="og:image"),
-            soup.find("meta", property="og:image:secure_url"),
-            soup.find("meta", attrs={"name": "twitter:image"}),
-        ]:
-            if tag and tag.get("content"):
-                img = download_image(tag["content"])
-                if img:
-                    print(f"[image] Got image ✓ ({len(img)//1024}KB) — converting to vertical")
-                    return make_vertical(img)
-    except Exception as e:
-        print(f"[image] Error: {e}")
-    print("[image] No image found")
+    print(f"[image] Scanning article for images: {article_url[:80]}")
+    images = collect_article_images(article_url)
+    if not images:
+        print("[image] No usable images found")
+        return None
+
+    vertical_or_square = [im for im in images if im["orientation"] in ("vertical", "square")]
+    horizontals = [im for im in images if im["orientation"] == "horizontal"]
+
+    if vertical_or_square:
+        chosen = vertical_or_square[0]
+        print(f"[image] Using {chosen['orientation']} image as-is "
+              f"({chosen['width']}x{chosen['height']}) — no template")
+        return make_vertical_fill(chosen["bytes"])
+
+    if len(horizontals) >= 2:
+        print(f"[image] {len(horizontals)} horizontal images found — building collage")
+        return make_vertical_collage(horizontals[0]["bytes"], horizontals[1]["bytes"])
+
+    if len(horizontals) == 1:
+        print(f"[image] Single horizontal image — using lightning template")
+        return make_vertical(horizontals[0]["bytes"])
+
+    print("[image] No usable images found")
     return None
 
 
 # ── Facebook ───────────────────────────────────────────────────────────────
 def post_to_facebook(text, image):
-    page_id = FB_PAGE_ID    if TARGET_PAGE == "A" else FB_PAGE_ID_DEADIKACE
-    token   = FB_PAGE_TOKEN if TARGET_PAGE == "A" else FB_PAGE_TOKEN_DEADIKACE
+    page_id = FB_PAGE_ID if TARGET_PAGE == "A" else FB_PAGE_ID_DEADIKACE
+    token = FB_PAGE_TOKEN if TARGET_PAGE == "A" else FB_PAGE_TOKEN_DEADIKACE
     print(f"[facebook] Posting to page {page_id}...")
-    url   = f"https://graph.facebook.com/v19.0/{page_id}/photos"
+    url = f"https://graph.facebook.com/v19.0/{page_id}/photos"
     files = {"source": ("image.jpg", BytesIO(image), "image/jpeg")}
-    data  = {"message": text, "access_token": token}
-    r     = requests.post(url, files=files, data=data, timeout=30)
-    res   = r.json()
+    data = {"message": text, "access_token": token}
+    r = requests.post(url, files=files, data=data, timeout=30)
+    res = r.json()
     print(f"[facebook] Response: {res}")
     post_id = res.get("post_id") or res.get("id")
     if not post_id:
@@ -596,10 +826,10 @@ def post_to_facebook(text, image):
 
 def post_comment(post_id, message):
     token = FB_PAGE_TOKEN if TARGET_PAGE == "A" else FB_PAGE_TOKEN_DEADIKACE
-    url   = f"https://graph.facebook.com/v19.0/{post_id}/comments"
-    data  = {"message": message, "access_token": token}
-    r     = requests.post(url, data=data, timeout=15)
-    res   = r.json()
+    url = f"https://graph.facebook.com/v19.0/{post_id}/comments"
+    data = {"message": message, "access_token": token}
+    r = requests.post(url, data=data, timeout=15)
+    res = r.json()
     if "id" in res:
         print("[facebook] Comment posted ✓")
     else:
@@ -611,18 +841,19 @@ def main():
     print(f"[agent] Starting — {datetime.now().strftime('%Y-%m-%d %H:%M UTC')}")
     print(f"[agent] Target page: {TARGET_PAGE}")
 
-    posted   = load_posted(TARGET_PAGE)
+    posted = load_posted(TARGET_PAGE)
     articles = scrape_articles()
     articles = rank_articles(articles)
 
-    caption, article_url = generate_caption(articles, posted)
+    caption, article_url, source_name = generate_caption(articles, posted)
 
     print(f"\n── CAPTION ────────────────────────────────────────")
     print(caption)
     print(f"Article URL: {article_url}")
+    print(f"Source: {source_name}")
     print(f"──────────────────────────────────────────────────\n")
 
-    image = fetch_image(article_url)
+    image = select_post_image(article_url)
     if not image:
         print("[agent] No article image found — using branded placeholder")
         img = Image.new("RGB", (IMG_TARGET_W, IMG_TARGET_H), BRAND_BG_COLOR)
@@ -631,7 +862,12 @@ def main():
         image = make_vertical(buf.getvalue())
 
     post_id = post_to_facebook(caption, image)
-    post_comment(post_id, "Subscribe to our page for more Rock Music News. 🎸")
+
+    if source_name == "Deadikace" and article_url:
+        comment_text = f"Read more here: {article_url}"
+    else:
+        comment_text = "Subscribe to our page for more Rock Music News. 🎸"
+    post_comment(post_id, comment_text)
 
     if article_url:
         posted[article_url] = datetime.now().isoformat()
