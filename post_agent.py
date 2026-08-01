@@ -1,28 +1,30 @@
 """
-Rock Daily - Automatic Facebook Post Agent v17
+Rock Daily - Automatic Facebook Post Agent v18
 
-Changes from v16:
-- Added Deadikace.com as a scraped source and made it the top-priority
-  source: whenever it has an eligible (not-recently-posted) article,
-  that article will be picked over every other source.
-- When the posted article's source is Deadikace, the auto-comment left
-  under the Facebook post is now "Read more here: <article URL>"
-  instead of the generic subscribe message.
-- The agent now fetches the actual article body text (not just the
-  headline) for the top candidate stories and gives it to Gemini, so
-  posts summarize several real main ideas from the article in more
-  depth instead of just restating the title and first line.
-- The closing call-to-action question is now written to be specific to
-  each story's content instead of a repeated generic question. A small
-  pool of varied fallback questions is used only if Gemini's output is
-  missing one.
-- Image selection logic overhauled: if the article has a vertical or
-  square image, it is used as-is (cropped to fill, no template). If it
-  has two usable horizontal images and no vertical/square one, a
-  top/bottom collage of both is used. The zoom-crop + lightning-bolt
-  template is now only used when there is exactly one usable image and
-  it is horizontal. The logo bar + accent line still appear on every
-  post regardless of which path is used.
+Changes from v17:
+- Added a hard 8-day recency rule (MAX_ARTICLE_AGE_DAYS): the agent now
+  fetches each candidate's real publish date and will not post an
+  article older than that, unless nothing recent exists anywhere (in
+  which case it falls back rather than posting nothing). Combined with
+  the existing score (Deadikace priority + legendary-artist bonus),
+  this means: recent Deadikace articles about a listed artist are
+  preferred first, then recent Deadikace articles generally, then
+  recent articles from other sources about a listed artist, then other
+  recent articles — only relaxing the recency rule as a last resort.
+- The lightning-bolt template's logo bar + red accent line are now only
+  added when the single-horizontal template path is used. The
+  vertical/square-fill and two-image collage paths fill the entire
+  canvas with no logo/accent branding.
+- Gemini retry logic now recognizes 429 (rate limit) responses
+  specifically, honors a Retry-After header when present, and backs off
+  longer between attempts.
+- The emergency fallback caption (used only if every Gemini attempt
+  fails) now builds a real short summary from the article's own fetched
+  excerpt instead of just repeating the bare headline, so a Gemini
+  outage no longer results in a near-empty post.
+- Article date + body excerpt are now fetched together in a single
+  request per candidate (fetch_article_details) instead of two separate
+  fetches, to avoid doubling network requests.
 """
 
 import os, json, re, requests, random, subprocess, math
@@ -74,6 +76,12 @@ DATA_FILE_DEADIKACE = "posted_articles_DEADIKACE.json"
 # re-selected. This is a HARD exclusion, not just a tiebreaker.
 COOLDOWN_DAYS = 4
 
+# Articles older than this are never selected, unless literally nothing
+# scraped from any source is within this window (checked in publish-date
+# order of priority: Deadikace + listed artist, then Deadikace, then
+# other sources + listed artist, then other sources).
+MAX_ARTICLE_AGE_DAYS = 8
+
 # Target vertical canvas for Facebook feed images (3:4 portrait)
 IMG_TARGET_W = 1080
 IMG_TARGET_H = 1440
@@ -83,8 +91,8 @@ BRAND_BG_COLOR = (8, 8, 8)        # near-black, matches logo background
 ACCENT_COLOR = (200, 30, 34)      # red accent (matches logo's red band)
 CORE_COLOR = (255, 140, 120)      # hot bright core of the lightning bolt
 LOGO_PATH = os.environ.get("LOGO_PATH", "assets/logo.png")
-LOGO_BAR_HEIGHT = 220             # bottom bar reserved for the logo
-ACCENT_LINE_THICKNESS = 2         # thin straight accent line, fades at edges
+LOGO_BAR_HEIGHT = 220             # bottom bar reserved for the logo (template only)
+ACCENT_LINE_THICKNESS = 2         # thin straight accent line, fades at edges (template only)
 ZOOM_CROP_FRACTION = 0.18         # fraction of photo width trimmed to shrink black bars
 LIGHTNING_SEED = 11               # fixed seed keeps the bolt shape consistent across posts
 
@@ -296,14 +304,38 @@ def scrape_articles():
     return articles
 
 
-def fetch_article_text(url, max_chars=1500):
+def fetch_article_details(url, max_chars=1500):
     """
-    Fetches an article page and extracts its main body text so the model
-    has real content (not just the headline) to summarize from.
+    Single fetch per article that returns both its real publish date (as
+    a datetime, or None if it can't be determined) and a plain-text
+    excerpt of its body (for the Gemini prompt / fallback caption).
+    Doing both from one request avoids fetching the same page twice.
     """
+    pub_date = None
+    excerpt = ""
     try:
         r = requests.get(url, headers=SCRAPE_HEADERS, timeout=15)
         soup = BeautifulSoup(r.text, "html.parser")
+
+        date_candidates = []
+        for prop in ["article:published_time", "og:published_time", "article:modified_time"]:
+            tag = soup.find("meta", property=prop) or soup.find("meta", attrs={"name": prop})
+            if tag and tag.get("content"):
+                date_candidates.append(tag["content"])
+        time_tag = soup.find("time", attrs={"datetime": True})
+        if time_tag and time_tag.get("datetime"):
+            date_candidates.append(time_tag["datetime"])
+        ld_match = re.search(r'"datePublished"\s*:\s*"([^"]+)"', r.text)
+        if ld_match:
+            date_candidates.append(ld_match.group(1))
+
+        for raw in date_candidates:
+            try:
+                pub_date = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+                break
+            except ValueError:
+                continue
+
         container = (
             soup.select_one(".entry-content")
             or soup.select_one("article")
@@ -312,14 +344,21 @@ def fetch_article_text(url, max_chars=1500):
         )
         if container:
             paragraphs = [p.get_text(" ", strip=True) for p in container.find_all("p")]
-            text = " ".join(p for p in paragraphs if p)
+            excerpt = " ".join(p for p in paragraphs if p)
         else:
-            text = soup.get_text(" ", strip=True)
-        text = re.sub(r"\s+", " ", text).strip()
-        return text[:max_chars]
+            excerpt = soup.get_text(" ", strip=True)
+        excerpt = re.sub(r"\s+", " ", excerpt).strip()[:max_chars]
     except Exception as e:
-        print(f"[scraper] Could not fetch article text ({url[:60]}...): {e}")
-        return ""
+        print(f"[scraper] Could not fetch article details ({url[:60]}...): {e}")
+
+    return pub_date, excerpt
+
+
+def _article_age_days(pub_date):
+    if not pub_date:
+        return None
+    now = datetime.now(pub_date.tzinfo) if pub_date.tzinfo else datetime.now()
+    return (now - pub_date).total_seconds() / 86400
 
 
 # ── Story scoring ──────────────────────────────────────────────────────────
@@ -348,6 +387,49 @@ def rank_articles(articles):
         a["score"] = score_story(a["title"]) + SOURCE_PRIORITY.get(a["source"], 0)
     articles.sort(key=lambda x: x["score"], reverse=True)
     return articles
+
+
+def select_recent_top_candidates(candidates, need=6, scan_limit=20, max_days=MAX_ARTICLE_AGE_DAYS):
+    """
+    Walks the score-sorted candidate list (Deadikace priority + legendary-
+    artist bonus already baked into the score, so this scan naturally
+    checks Deadikace + listed-artist candidates first, then Deadikace
+    generally, then other sources with a listed artist, then everything
+    else).
+
+    For each candidate (in that order) it fetches the real article page
+    once to get both its publish date and body excerpt, and keeps it
+    only if it was published within max_days. Stops once need recent
+    candidates are found or scan_limit articles have been checked, to
+    avoid hammering every source with requests.
+
+    If nothing recent turns up anywhere after the scan, the recency rule
+    is relaxed so the agent can still post something rather than fail.
+    """
+    recent = []
+    checked = 0
+    for a in candidates:
+        if checked >= scan_limit or len(recent) >= need:
+            break
+        pub_date, excerpt = fetch_article_details(a["url"])
+        checked += 1
+        a["excerpt"] = excerpt
+        a["_age_days"] = _article_age_days(pub_date)
+        if a["_age_days"] is not None and a["_age_days"] <= max_days:
+            recent.append(a)
+
+    if recent:
+        print(f"[agent] {len(recent)} candidate(s) within {max_days}-day recency window "
+              f"(checked {checked} articles, highest priority first)")
+        return recent
+
+    print(f"[agent] WARNING: no article within {max_days} days after checking {checked} — "
+          f"relaxing the recency rule for this run so a post can still go out")
+    fallback = candidates[:need]
+    for a in fallback:
+        if "excerpt" not in a:
+            _, a["excerpt"] = fetch_article_details(a["url"])
+    return fallback
 
 
 # ── Gemini ─────────────────────────────────────────────────────────────────
@@ -419,18 +501,36 @@ def select_candidate_pool(articles, posted):
     return articles_sorted[:5], True
 
 
+def build_fallback_caption(article):
+    """
+    Used only when every Gemini attempt fails. Builds a real short
+    summary directly from the article's own fetched excerpt instead of
+    just repeating the bare headline, so a Gemini outage doesn't result
+    in a near-empty post.
+    """
+    title = article["title"]
+    excerpt = article.get("excerpt", "") or ""
+    sentences = re.split(r"(?<=[.!?])\s+", excerpt)
+    summary = " ".join(s for s in sentences[:4] if s).strip()
+    if summary and summary.lower() not in title.lower():
+        body = f"{title}.\n\n{summary}"
+    else:
+        body = f"{title}."
+    words = body.split()
+    if len(words) > 220:
+        body = " ".join(words[:220])
+    return f"{body}\n\n{random.choice(FALLBACK_CTAS)}"
+
+
 def generate_caption(articles, posted):
     fresh, is_forced_repeat = select_candidate_pool(articles, posted)
 
     fresh.sort(key=lambda x: x["score"], reverse=True)
-    top = fresh[:6]
-
-    for a in top:
-        a["excerpt"] = fetch_article_text(a["url"])
+    top = select_recent_top_candidates(fresh)
 
     headline_blocks = []
     for a in top:
-        excerpt = a["excerpt"] if a["excerpt"] else "(excerpt unavailable — use title only)"
+        excerpt = a["excerpt"] if a.get("excerpt") else "(excerpt unavailable — use title only)"
         headline_blocks.append(
             f"[{a['source']}] {a['title']}\nURL: {a['url']}\nExcerpt: {excerpt}"
         )
@@ -463,20 +563,32 @@ ARTICLE_URL:
     }
 
     url_to_source = {a["url"]: a["source"] for a in top}
+    max_attempts = 4
 
-    for attempt in range(3):
+    for attempt in range(max_attempts):
         try:
             if attempt > 0:
-                wait = 30 * attempt
+                wait = 20 * (2 ** (attempt - 1))  # 20s, 40s, 80s
                 print(f"[gemini] Waiting {wait}s before retry...")
                 import time; time.sleep(wait)
-            print(f"[gemini] Attempt {attempt + 1}...")
+            print(f"[gemini] Attempt {attempt + 1}/{max_attempts}...")
             r = requests.post(
                 GEMINI_URL,
                 headers={"Content-Type": "application/json"},
                 data=json.dumps(payload),
                 timeout=60,
             )
+
+            if r.status_code == 429:
+                retry_after = r.headers.get("Retry-After")
+                print(f"[gemini] Rate limited (429). Retry-After header: {retry_after}")
+                if retry_after:
+                    try:
+                        import time; time.sleep(min(float(retry_after), 90))
+                    except ValueError:
+                        pass
+                continue
+
             r.raise_for_status()
             data = r.json()
 
@@ -521,10 +633,11 @@ ARTICLE_URL:
         except Exception as e:
             print(f"[gemini] Error on attempt {attempt + 1}: {e}")
 
-    # Fallback to top candidate
-    print("[gemini] All attempts failed — using fallback caption")
+    # Fallback: build a real (if shorter) summary from the scraped excerpt
+    # instead of just the bare headline, since Gemini is unavailable.
+    print("[gemini] All attempts failed — using excerpt-based fallback caption")
     best = top[0]
-    caption = f"{best['title']}.\n\n{random.choice(FALLBACK_CTAS)}"
+    caption = build_fallback_caption(best)
     return caption, best["url"], best["source"]
 
 
@@ -650,12 +763,13 @@ def _cover_fit(img, w, h):
     return resized.crop((left, top, left + w, top + h))
 
 
-def _compose_canvas(photo_layer_rgb):
+def _compose_template_canvas(photo_layer_rgb):
     """
-    Takes a (IMG_TARGET_W x photo_area_h) RGB image already containing
-    whatever should fill the photo area (a single photo, a collage, or
-    the zoom-crop+lightning template) and adds the accent line + logo
-    bar that appear on every post for consistent branding.
+    Used ONLY by the single-horizontal template (make_vertical). Takes a
+    (IMG_TARGET_W x photo_area_h) RGB image already containing the
+    zoom-crop + lightning-bolt layer and adds the logo bar + accent line
+    at the bottom. The vertical/square-fill and collage layouts do NOT
+    use this — they fill the full canvas with no logo/accent branding.
     """
     target_w, target_h = IMG_TARGET_W, IMG_TARGET_H
     photo_area_h = target_h - LOGO_BAR_HEIGHT
@@ -698,7 +812,7 @@ def make_vertical(image_bytes, target_w=IMG_TARGET_W, target_h=IMG_TARGET_H):
     The original template: used only when the article has exactly one
     usable image and it's horizontal. Zoom-crops the source photo and
     fills the remaining letterboxed space with a dramatic red lightning
-    bolt design instead of flat black.
+    bolt design, then adds the logo bar + accent line.
     """
     img = Image.open(BytesIO(image_bytes)).convert("RGB")
     photo_area_h = target_h - LOGO_BAR_HEIGHT
@@ -726,43 +840,47 @@ def make_vertical(image_bytes, target_w=IMG_TARGET_W, target_h=IMG_TARGET_H):
     paste_y = (photo_area_h - new_h) // 2
     layer.paste(fg, (paste_x, paste_y))
 
-    return _compose_canvas(layer)
+    return _compose_template_canvas(layer)
 
 
 def make_vertical_fill(image_bytes, target_w=IMG_TARGET_W, target_h=IMG_TARGET_H):
     """
     Used when the article has a usable vertical or square image: fills
-    the whole photo area with that single image (cover-fit crop, no
-    lightning-bolt filler needed since there's no letterbox gap).
+    the ENTIRE canvas with that single image (cover-fit crop). No logo
+    bar or accent line — those are reserved for the single-horizontal
+    template only.
     """
     img = Image.open(BytesIO(image_bytes)).convert("RGB")
-    photo_area_h = target_h - LOGO_BAR_HEIGHT
-    layer = _cover_fit(img, target_w, photo_area_h)
-    return _compose_canvas(layer)
+    canvas = _cover_fit(img, target_w, target_h)
+    buf = BytesIO()
+    canvas.save(buf, format="JPEG", quality=92)
+    return buf.getvalue()
 
 
 def make_vertical_collage(image_bytes_1, image_bytes_2, target_w=IMG_TARGET_W, target_h=IMG_TARGET_H):
     """
     Used when the article has two usable horizontal images and no
     vertical/square one: stacks both images (top / bottom) to fill the
-    photo area as a collage, no lightning-bolt filler needed.
+    ENTIRE canvas as a collage. No logo bar or accent line — those are
+    reserved for the single-horizontal template only. A thin divider
+    line between the two halves is kept purely as a collage seam.
     """
-    photo_area_h = target_h - LOGO_BAR_HEIGHT
-    half_h = photo_area_h // 2
+    half_h = target_h // 2
     img1 = Image.open(BytesIO(image_bytes_1)).convert("RGB")
     img2 = Image.open(BytesIO(image_bytes_2)).convert("RGB")
     top = _cover_fit(img1, target_w, half_h)
-    bottom = _cover_fit(img2, target_w, photo_area_h - half_h)
+    bottom = _cover_fit(img2, target_w, target_h - half_h)
 
-    layer = Image.new("RGB", (target_w, photo_area_h), BRAND_BG_COLOR)
-    layer.paste(top, (0, 0))
-    layer.paste(bottom, (0, half_h))
+    canvas = Image.new("RGB", (target_w, target_h), BRAND_BG_COLOR)
+    canvas.paste(top, (0, 0))
+    canvas.paste(bottom, (0, half_h))
 
-    # Thin divider line between the two collage halves for a clean seam
-    draw = ImageDraw.Draw(layer)
+    draw = ImageDraw.Draw(canvas)
     draw.rectangle([0, half_h - 1, target_w, half_h + 1], fill=ACCENT_COLOR)
 
-    return _compose_canvas(layer)
+    buf = BytesIO()
+    canvas.save(buf, format="JPEG", quality=92)
+    return buf.getvalue()
 
 
 def select_post_image(article_url):
@@ -770,11 +888,14 @@ def select_post_image(article_url):
     Decides how to build the Facebook post image based on what images the
     article actually has:
       - Any vertical or square image available -> use the FIRST such
-        image (in article order) as-is, cropped to fill the canvas.
+        image (in article order) as-is, cropped to fill the canvas. No
+        logo/accent branding.
       - No vertical/square image, but 2+ horizontal images -> build a
-        top/bottom collage from the first two horizontal images.
+        top/bottom collage from the first two horizontal images. No
+        logo/accent branding.
       - No vertical/square image, exactly 1 horizontal image -> use the
-        original zoom-crop + lightning-bolt template.
+        original zoom-crop + lightning-bolt template, WITH the logo bar
+        + accent line.
       - No usable images at all -> caller falls back to a placeholder.
     """
     if not article_url:
@@ -791,15 +912,15 @@ def select_post_image(article_url):
     if vertical_or_square:
         chosen = vertical_or_square[0]
         print(f"[image] Using {chosen['orientation']} image as-is "
-              f"({chosen['width']}x{chosen['height']}) — no template")
+              f"({chosen['width']}x{chosen['height']}) — no template, no logo bar")
         return make_vertical_fill(chosen["bytes"])
 
     if len(horizontals) >= 2:
-        print(f"[image] {len(horizontals)} horizontal images found — building collage")
+        print(f"[image] {len(horizontals)} horizontal images found — building collage, no logo bar")
         return make_vertical_collage(horizontals[0]["bytes"], horizontals[1]["bytes"])
 
     if len(horizontals) == 1:
-        print(f"[image] Single horizontal image — using lightning template")
+        print(f"[image] Single horizontal image — using lightning template with logo bar")
         return make_vertical(horizontals[0]["bytes"])
 
     print("[image] No usable images found")
