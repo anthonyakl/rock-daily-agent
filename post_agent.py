@@ -694,12 +694,39 @@ def _looks_like_content_image(src):
     return not any(m in low for m in bad_markers)
 
 
+
+UNRELATED_BLOCK_MARKERS = [
+    "related", "latest-grid", "also-like", "also-read", "recommend",
+    "trending", "more-from", "you-might", "widget", "sidebar",
+    "read-next", "up-next", "yarpp", "jp-relatedposts", "post-list",
+]
+
+def _in_unrelated_block(img_tag, container):
+    """
+    Walks up from an <img> tag (stopping at the article container) and
+    returns True if any ancestor's class looks like a related-articles /
+    latest-posts / recommended-reading widget embedded inside the
+    article body, rather than the article's own content. Images inside
+    such widgets belong to OTHER articles and must never be used.
+    """
+    el = img_tag
+    while el is not None and el is not container:
+        classes = " ".join(el.get("class", []) or []).lower()
+        if any(marker in classes for marker in UNRELATED_BLOCK_MARKERS):
+            return True
+        el = el.parent
+    return False
+
 def collect_article_images(article_url, max_candidates=6):
     """
     Gathers candidate image URLs from the article page (the og:image tag
-    plus images embedded in the article body, in document order),
-    downloads them, and classifies each by orientation so select_post_image
-    can decide which layout rule to apply.
+    plus images embedded in the article's OWN body content, in document
+    order), downloads them, and classifies each by orientation so
+    select_post_image can decide which layout rule to apply.
+
+    Images that live inside "related articles" / "latest posts" widgets
+    embedded within the article body are skipped -- those belong to
+    other articles and must never end up in this article's post image.
     """
     candidates = []
     try:
@@ -717,6 +744,8 @@ def collect_article_images(article_url, max_candidates=6):
             or soup
         )
         for img in container.find_all("img"):
+            if _in_unrelated_block(img, container):
+                continue
             src = img.get("src") or img.get("data-src")
             if src and _looks_like_content_image(src) and src not in candidates:
                 candidates.append(src)
