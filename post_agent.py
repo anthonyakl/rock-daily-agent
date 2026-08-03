@@ -871,16 +871,41 @@ def make_vertical(image_bytes, target_w=IMG_TARGET_W, target_h=IMG_TARGET_H):
 
     return _compose_template_canvas(layer)
 
+# Small corner watermark logo used on layouts that fill the entire
+# canvas with photo content and therefore have no dedicated logo bar
+# (vertical/square fill + 2-image collage). Sized as a small badge in
+# the top-left corner, matching the reference example -- NOT the
+# larger logo used in the single-horizontal template's bottom bar.
+WATERMARK_LOGO_SIZE = int(IMG_TARGET_W * 0.14)
+WATERMARK_MARGIN = int(IMG_TARGET_W * 0.03)
+
+def _add_watermark_logo(canvas_rgb):
+    """
+    Pastes the brand logo as a small badge in the top-left corner of an
+    already-composed RGB canvas. Used only by make_vertical_fill and
+    make_vertical_collage, which fill the whole canvas with photo
+    content and so have no dedicated logo bar. make_vertical (the
+    single-horizontal template) already adds its own, larger logo via
+    _compose_template_canvas and must NOT also get this watermark.
+    """
+    logo = _get_logo()
+    logo_resized = logo.resize((WATERMARK_LOGO_SIZE, WATERMARK_LOGO_SIZE), Image.LANCZOS)
+    canvas = canvas_rgb.convert("RGBA")
+    canvas.paste(logo_resized, (WATERMARK_MARGIN, WATERMARK_MARGIN), logo_resized)
+    return canvas.convert("RGB")
+
+
 
 def make_vertical_fill(image_bytes, target_w=IMG_TARGET_W, target_h=IMG_TARGET_H):
     """
     Used when the article has a usable vertical or square image: fills
-    the ENTIRE canvas with that single image (cover-fit crop). No logo
-    bar or accent line — those are reserved for the single-horizontal
-    template only.
+    the ENTIRE canvas with that single image (cover-fit crop), then adds
+    the small top-left watermark logo. No full logo bar or accent line
+    -- those are reserved for the single-horizontal template only.
     """
     img = Image.open(BytesIO(image_bytes)).convert("RGB")
     canvas = _cover_fit(img, target_w, target_h)
+    canvas = _add_watermark_logo(canvas)
     buf = BytesIO()
     canvas.save(buf, format="JPEG", quality=92)
     return buf.getvalue()
@@ -890,9 +915,10 @@ def make_vertical_collage(image_bytes_1, image_bytes_2, target_w=IMG_TARGET_W, t
     """
     Used when the article has two usable horizontal images and no
     vertical/square one: stacks both images (top / bottom) to fill the
-    ENTIRE canvas as a collage. No logo bar or accent line — those are
-    reserved for the single-horizontal template only. A thin divider
-    line between the two halves is kept purely as a collage seam.
+    ENTIRE canvas as a collage, then adds the small top-left watermark
+    logo. No full logo bar or accent line -- those are reserved for the
+    single-horizontal template only. A thin divider line between the
+    two halves is kept purely as a collage seam.
     """
     half_h = target_h // 2
     img1 = Image.open(BytesIO(image_bytes_1)).convert("RGB")
@@ -907,6 +933,8 @@ def make_vertical_collage(image_bytes_1, image_bytes_2, target_w=IMG_TARGET_W, t
     draw = ImageDraw.Draw(canvas)
     draw.rectangle([0, half_h - 1, target_w, half_h + 1], fill=ACCENT_COLOR)
 
+    canvas = _add_watermark_logo(canvas)
+
     buf = BytesIO()
     canvas.save(buf, format="JPEG", quality=92)
     return buf.getvalue()
@@ -917,11 +945,11 @@ def select_post_image(article_url):
     Decides how to build the Facebook post image based on what images the
     article actually has:
       - Any vertical or square image available -> use the FIRST such
-        image (in article order) as-is, cropped to fill the canvas. No
-        logo/accent branding.
+      image (in article order) as-is, cropped to fill the canvas. Adds
+      the small top-left watermark logo (no full logo bar/accent line).
       - No vertical/square image, but 2+ horizontal images -> build a
-        top/bottom collage from the first two horizontal images. No
-        logo/accent branding.
+      top/bottom collage from the first two horizontal images. Adds
+      the small top-left watermark logo (no full logo bar/accent line).
       - No vertical/square image, exactly 1 horizontal image -> use the
         original zoom-crop + lightning-bolt template, WITH the logo bar
         + accent line.
