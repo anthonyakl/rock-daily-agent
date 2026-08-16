@@ -113,8 +113,14 @@ GEMINI_FALLBACK_CANDIDATES = [
 GEMINI_MAX_PROBES = 8
 GEMINI_PROBE_TIMEOUT = 30
 
-# Models that exist but cannot write a caption.
-GEMINI_MODEL_EXCLUDE = ("embedding", "aqa", "imagen", "veo", "tts", "vision")
+# Models that exist but cannot write a caption. "image" must be here as well
+# as "imagen": gemini-2.5-flash-image is an IMAGE generation model, and it was
+# selected once because it partially matches the "gemini-2.5-flash" preference
+# and answered a probe with 429.
+GEMINI_MODEL_EXCLUDE = (
+    "embedding", "aqa", "imagen", "image", "veo", "video", "tts", "audio",
+    "vision", "live", "computer-use", "robotics", "customtools", "dialog",
+)
 
 _gemini_endpoint_cache = None
 
@@ -307,8 +313,16 @@ def _redact(text):
     return s.replace(GEMINI_API_KEY, "***") if GEMINI_API_KEY else s
 
 
+def _is_excluded_model(name):
+    return any(bad in name for bad in GEMINI_MODEL_EXCLUDE)
+
+
 def _list_gemini_models(api_version):
-    """Model names on this API version that can actually generate content."""
+    """Candidate text model names advertised on this API version.
+
+    NOTE: this is Google's public catalogue. It does NOT mean the current key
+    may call them — that is what _gemini_probe is for.
+    """
     r = requests.get(f"{GEMINI_HOST}/{api_version}/models",
                      params={"key": GEMINI_API_KEY}, timeout=30)
     r.raise_for_status()
@@ -317,7 +331,7 @@ def _list_gemini_models(api_version):
         if "generateContent" not in (m.get("supportedGenerationMethods") or []):
             continue
         short = m.get("name", "").split("/")[-1]
-        if not short or any(bad in short for bad in GEMINI_MODEL_EXCLUDE):
+        if not short or _is_excluded_model(short):
             continue
         usable.append(short)
     return usable
@@ -340,7 +354,7 @@ def _gemini_probe(api_version, model):
     """
     payload = {
         "contents": [{"parts": [{"text": "ping"}]}],
-        "generationConfig": {"maxOutputTokens": 1},
+        "generationConfig": {"maxOutputTokens": 16},
     }
     try:
         r = requests.post(
@@ -351,14 +365,24 @@ def _gemini_probe(api_version, model):
             timeout=GEMINI_PROBE_TIMEOUT,
         )
     except Exception as e:
-        return False, _redact(e)
+        return "no", _redact(e)
 
     if r.status_code == 200:
-        return True, "ok"
+        try:
+            if "candidates" not in r.json():
+                return "no", "HTTP 200 but no candidates in response"
+        except Exception:
+            return "no", "HTTP 200 but unparseable response"
+        return "ok", "answered a real request"
+
     if r.status_code == 429:
-        # Rate limited proves the model exists and this key may call it.
-        return True, "rate limited (model exists and is callable)"
-    return False, f"HTTP {r.status_code}"
+        # The model exists, but this key has no quota for it right now. That
+        # is NOT good enough: gemini-2.5-flash-image answered 429 on every
+        # single call, so selecting it meant the run could never produce a
+        # caption. Only used if nothing returns a genuine 200.
+        return "quota", "HTTP 429 (exists but no quota)"
+
+    return "no", f"HTTP {r.status_code}"
 
 
 def _ordered_candidates(available):
@@ -385,8 +409,8 @@ def resolve_gemini_endpoint():
 
     if GEMINI_MODEL_OVERRIDE:
         for api_version in GEMINI_API_VERSIONS:
-            ok, detail = _gemini_probe(api_version, GEMINI_MODEL_OVERRIDE)
-            if ok:
+            state, detail = _gemini_probe(api_version, GEMINI_MODEL_OVERRIDE)
+            if state in ("ok", "quota"):
                 print(f"[gemini] Pinned model {GEMINI_MODEL_OVERRIDE} verified on "
                       f"{api_version} — {detail}")
                 _gemini_endpoint_cache = (api_version, GEMINI_MODEL_OVERRIDE,
@@ -401,6 +425,8 @@ def resolve_gemini_endpoint():
         )
 
     tried = []
+    out_of_quota = None  # best model that exists but is currently 429-ing
+
     for api_version in GEMINI_API_VERSIONS:
         try:
             available = _list_gemini_models(api_version)
@@ -417,22 +443,35 @@ def resolve_gemini_endpoint():
         # Always probe the known-good names too, in case listing is empty,
         # incomplete, or (as seen) advertises models the key cannot call.
         for extra in GEMINI_FALLBACK_CANDIDATES:
-            if extra not in candidates:
+            if extra not in candidates and not _is_excluded_model(extra):
                 candidates.append(extra)
 
         for model in candidates[:GEMINI_MAX_PROBES]:
-            ok, detail = _gemini_probe(api_version, model)
+            state, detail = _gemini_probe(api_version, model)
             tried.append(f"{api_version}/{model} -> {detail}")
-            if ok:
+
+            if state == "ok":
                 print(f"[gemini] VERIFIED model: {model} (API {api_version}) — {detail}")
                 _gemini_endpoint_cache = (api_version, model, _gemini_url(api_version, model))
                 return _gemini_endpoint_cache
+
+            if state == "quota" and out_of_quota is None:
+                out_of_quota = (api_version, model, detail)
+
             print(f"[gemini] {model} on {api_version} not usable ({detail}) — trying next")
+
+    if out_of_quota:
+        api_version, model, detail = out_of_quota
+        print(f"[gemini] WARNING: no model returned a clean 200. Falling back to "
+              f"{model} ({api_version}), which exists but reported {detail}. "
+              f"The run will likely fail — check your Gemini API quota.")
+        _gemini_endpoint_cache = (api_version, model, _gemini_url(api_version, model))
+        return _gemini_endpoint_cache
 
     raise RuntimeError(
         "No Gemini model answered a real generateContent call with this API key. "
-        "The key may be from a project without Gemini API access, or restricted. "
-        "Attempts: " + "; ".join(tried[:20])
+        "The key may be from a project without Gemini API access, out of quota, "
+        "or restricted. Attempts: " + "; ".join(tried[:20])
     )
 
 
@@ -1361,6 +1400,7 @@ Return only the caption text.
 
             if r.status_code == 429:
                 retry_after = r.headers.get("Retry-After")
+                last_reason = f"HTTP 429 rate limited ({model})"
                 print(f"[gemini] Rate limited (429). Retry-After header: {retry_after}")
                 if retry_after:
                     try:
