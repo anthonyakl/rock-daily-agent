@@ -34,6 +34,25 @@ Changes on top of v18:
    different wording, while still allowing genuinely new developments
    about the same artist.
 
+5. FIXES FROM THE FIRST LIVE RUN (see the run log for 2026-08-16)
+   - Gemini was returning 404 for the hardcoded gemini-2.5-flash endpoint on
+     every attempt, so EVERY caption was coming from the fallback path, not
+     from the model. The model is now resolved at runtime by asking the API
+     which models the key can use (resolve_gemini_endpoint), with GEMINI_MODEL
+     available to pin one manually.
+   - The caption fallback is GONE. It published the raw scraped title, which
+     on some sites is the headline and standfirst glued together with no
+     punctuation. A Gemini failure now aborts the run and posts nothing.
+   - Listing-page link text often contains headline + standfirst with no
+     separator. Titles are now split (split_headline_from_standfirst) and then
+     replaced outright by the article page's own og:title/h1.
+   - Source listing pages are retried (SOURCE_FETCH_ATTEMPTS) and an
+     unreachable Deadikace now ABORTS the run instead of silently handing the
+     post to an external publisher (assert_priority_source_usable). "Deadikace
+     had nothing recent" and "Deadikace never answered" are no longer the same
+     thing.
+   - git pull --rebase --autostash, which was failing every run.
+
 4. IMAGE SELECTION RULES
    The image pipeline itself is unchanged. Only the layout decision rules
    in select_post_image were adjusted, plus one new layout function
@@ -54,10 +73,32 @@ FB_PAGE_ID_DEADIKACE = os.environ["FB_PAGE_ID_DEADIKACE"]
 FB_PAGE_TOKEN_DEADIKACE = os.environ["FB_PAGE_TOKEN_DEADIKACE"]
 TARGET_PAGE = os.environ.get("TARGET_PAGE", "A")
 
-GEMINI_URL = (
-    "https://generativelanguage.googleapis.com/v1beta/models/"
-    "gemini-2.5-flash:generateContent?key=" + GEMINI_API_KEY
-)
+# ── Gemini endpoint resolution ─────────────────────────────────────────────
+# The hardcoded gemini-2.5-flash endpoint began returning 404 (Google retires
+# model aliases over time), and because the agent had a caption fallback, that
+# failure was silent: every run quietly published a fallback caption instead
+# of a generated one. Rather than hardcode another name that can rot the same
+# way, ask the API which models this key can actually use and pick the best
+# available one. Set the GEMINI_MODEL env var to pin a specific model.
+GEMINI_HOST = "https://generativelanguage.googleapis.com"
+GEMINI_API_VERSIONS = ["v1beta", "v1"]
+GEMINI_MODEL_OVERRIDE = os.environ.get("GEMINI_MODEL", "").strip()
+
+# Ordered preference — the first pattern that matches an available model wins.
+GEMINI_MODEL_PREFERENCE = [
+    "gemini-2.5-flash",
+    "gemini-flash-latest",
+    "gemini-2.0-flash",
+    "gemini-2.5-pro",
+    "gemini-pro-latest",
+    "flash",
+    "gemini",
+]
+
+# Models that exist but cannot write a caption.
+GEMINI_MODEL_EXCLUDE = ("embedding", "aqa", "imagen", "veo", "tts", "vision")
+
+_gemini_endpoint_cache = None
 
 SCRAPE_HEADERS = {
     "User-Agent": "Mozilla/5.0",
@@ -109,6 +150,13 @@ STORY_MIN_SHARED_TOKENS = 4
 # while looking for an eligible article in each pool.
 DEADIKACE_SCAN_LIMIT = 12
 EXTERNAL_SCAN_LIMIT = 15
+
+# Source listing pages are retried before a source is declared unreachable.
+# One 15s attempt was previously enough for a single connect timeout to
+# empty the Deadikace pool and silently hand the post to another publisher.
+SOURCE_FETCH_ATTEMPTS = 3
+SOURCE_FETCH_TIMEOUTS = [(10, 20), (15, 30), (20, 45)]  # (connect, read)
+SOURCE_RETRY_WAITS = [5, 15]
 
 # Target vertical canvas for Facebook feed images (3:4 portrait)
 IMG_TARGET_W = 1080
@@ -230,7 +278,121 @@ LEGENDARY_ARTISTS = [
 ]
 
 
+# ── Gemini endpoint resolution ─────────────────────────────────────────────
+def _redact(text):
+    """Keeps the API key out of logs even when it appears inside an error."""
+    s = str(text)
+    return s.replace(GEMINI_API_KEY, "***") if GEMINI_API_KEY else s
+
+
+def _list_gemini_models(api_version):
+    """Model names on this API version that can actually generate content."""
+    r = requests.get(f"{GEMINI_HOST}/{api_version}/models",
+                     params={"key": GEMINI_API_KEY}, timeout=30)
+    r.raise_for_status()
+    usable = []
+    for m in r.json().get("models", []):
+        if "generateContent" not in (m.get("supportedGenerationMethods") or []):
+            continue
+        short = m.get("name", "").split("/")[-1]
+        if not short or any(bad in short for bad in GEMINI_MODEL_EXCLUDE):
+            continue
+        usable.append(short)
+    return usable
+
+
+def resolve_gemini_endpoint():
+    """
+    Returns (api_version, model, url) for a model this API key can really
+    use. Raises if none is available, so the run aborts loudly instead of
+    silently publishing a degraded caption — which is exactly how the
+    previous 404 went unnoticed.
+    """
+    global _gemini_endpoint_cache
+    if _gemini_endpoint_cache:
+        return _gemini_endpoint_cache
+
+    if GEMINI_MODEL_OVERRIDE:
+        api_version = GEMINI_API_VERSIONS[0]
+        url = f"{GEMINI_HOST}/{api_version}/models/{GEMINI_MODEL_OVERRIDE}:generateContent"
+        print(f"[gemini] Using model pinned by GEMINI_MODEL: {GEMINI_MODEL_OVERRIDE}")
+        _gemini_endpoint_cache = (api_version, GEMINI_MODEL_OVERRIDE, url)
+        return _gemini_endpoint_cache
+
+    errors = []
+    for api_version in GEMINI_API_VERSIONS:
+        try:
+            available = _list_gemini_models(api_version)
+        except Exception as e:
+            errors.append(f"{api_version}: {_redact(e)}")
+            continue
+        if not available:
+            errors.append(f"{api_version}: no generateContent models offered")
+            continue
+
+        shown = ", ".join(available[:12])
+        print(f"[gemini] {api_version} offers {len(available)} usable model(s): {shown}"
+              f"{' ...' if len(available) > 12 else ''}")
+
+        for pattern in GEMINI_MODEL_PREFERENCE:
+            exact = [m for m in available if m == pattern]
+            partial = sorted(m for m in available if pattern in m and m != pattern)
+            for model in exact + partial:
+                url = f"{GEMINI_HOST}/{api_version}/models/{model}:generateContent"
+                print(f"[gemini] Selected model: {model} (API {api_version})")
+                _gemini_endpoint_cache = (api_version, model, url)
+                return _gemini_endpoint_cache
+
+    raise RuntimeError(
+        "Could not resolve a usable Gemini model — aborting rather than "
+        "publishing a degraded caption. Attempts: " + "; ".join(errors)
+    )
+
+
 # ── Title cleaning ─────────────────────────────────────────────────────────
+# Site names that may legitimately be appended to an <title>/og:title.
+KNOWN_SITE_SUFFIXES = {
+    "deadikace", "loudwire", "rolling stone", "rollingstone", "louder",
+    "loudersound", "louder sound", "classic rock", "ultimate classic rock",
+    "metal hammer", "prog", "guitar world", "kerrang",
+}
+
+
+def strip_site_suffix(title):
+    """Removes a trailing ' | Louder' / ' - Rolling Stone' style site name."""
+    if not title:
+        return ""
+    t = title.strip()
+    for sep in ("|", "–", "—", " - "):
+        if sep in t:
+            head, _, tail = t.rpartition(sep)
+            if tail.strip().lower() in KNOWN_SITE_SUFFIXES and len(head.split()) >= 4:
+                t = head.strip()
+    return t
+
+
+def split_headline_from_standfirst(text):
+    """
+    Several listing pages wrap the headline AND the standfirst in the same
+    <a>, so scraping the link text returns them glued together with no
+    separator ("...releasing new musicThe former Genesis man..."). That
+    produced captions that were literally the headline plus the article's
+    first line, with no punctuation between them.
+
+    Splits at a lowercase/digit -> uppercase boundary that has no space,
+    which only happens when two separate blocks of text were concatenated,
+    and keeps the headline half.
+    """
+    if not text:
+        return text
+    for m in re.finditer(r"(?<=[a-z0-9])(?=[A-Z])", text):
+        head = text[:m.start()].strip()
+        tail = text[m.start():].strip()
+        if len(head.split()) >= 4 and len(tail.split()) >= 6:
+            return head
+    return text
+
+
 def clean_title(title):
     title = re.sub(r"By\s+[A-Za-z\s]+published.*", "", title, flags=re.I)
     title = re.sub(r"\d{1,2}\s+[A-Za-z]+\s+\d{2,4}", "", title)
@@ -372,8 +534,11 @@ def commit_posted_history(target_page):
         subprocess.run(["git", "config", "user.name", "GitHub Actions"], check=True)
 
         # Pull any changes made by a concurrent/previous run before pushing,
-        # to avoid non-fast-forward rejections.
-        subprocess.run(["git", "pull", "--rebase"], check=False)
+        # to avoid non-fast-forward rejections. --autostash is required
+        # because the history file is already modified at this point, which
+        # made every previous run fail with "cannot pull with rebase: You
+        # have unstaged changes".
+        subprocess.run(["git", "pull", "--rebase", "--autostash"], check=False)
 
         subprocess.run(["git", "add", filename], check=True)
         result = subprocess.run(["git", "diff", "--cached", "--quiet"], capture_output=True)
@@ -511,49 +676,138 @@ def is_duplicate_story(title, posted, within_days=STORY_DEDUP_DAYS):
 
 
 # ── Scraper ────────────────────────────────────────────────────────────────
+def _fetch_source_html(name, url):
+    """
+    Fetches a source listing page with retries and widening timeouts.
+
+    A single 15s attempt used to be enough for one connect timeout to wipe
+    out the whole Deadikace pool, which silently demoted the post to an
+    external publisher. Returns (html, error).
+    """
+    last_error = None
+    for attempt in range(SOURCE_FETCH_ATTEMPTS):
+        timeout = SOURCE_FETCH_TIMEOUTS[min(attempt, len(SOURCE_FETCH_TIMEOUTS) - 1)]
+        try:
+            r = requests.get(url, headers=SCRAPE_HEADERS, timeout=timeout)
+            r.raise_for_status()
+            return r.text, None
+        except Exception as e:
+            last_error = e
+            if attempt < SOURCE_FETCH_ATTEMPTS - 1:
+                wait = SOURCE_RETRY_WAITS[min(attempt, len(SOURCE_RETRY_WAITS) - 1)]
+                print(f"[scraper] {name} attempt {attempt + 1}/{SOURCE_FETCH_ATTEMPTS} "
+                      f"failed ({e}) — retrying in {wait}s")
+                import time; time.sleep(wait)
+    return None, last_error
+
+
 def scrape_articles():
+    """
+    Returns (articles, status) where status[name] records whether the source
+    actually answered and how many articles were parsed. main() uses that to
+    tell "Deadikace has nothing recent" apart from "Deadikace never replied".
+    """
     articles = []
+    status = {}
     seen_urls = set()
     for name, url, selector in SOURCES:
+        print(f"[scraper] Fetching {name}...")
+        html, error = _fetch_source_html(name, url)
+        if html is None:
+            print(f"[scraper] {name}: UNREACHABLE after {SOURCE_FETCH_ATTEMPTS} attempts — {error}")
+            status[name] = {"reachable": False, "count": 0, "error": str(error)}
+            continue
+
+        soup = BeautifulSoup(html, "html.parser")
+        count = 0
         try:
-            print(f"[scraper] Fetching {name}...")
-            r = requests.get(url, headers=SCRAPE_HEADERS, timeout=15)
-            soup = BeautifulSoup(r.text, "html.parser")
-            count = 0
-            for a in soup.select(selector)[:30]:
-                title = a.get_text(strip=True)
-                link = a.get("href", "")
-                if len(title) < 20 or not link.startswith("http"):
-                    continue
-                if link in seen_urls:
-                    continue
-                seen_urls.add(link)
-                title = clean_title(title)
-                articles.append({"title": title, "url": link, "source": name})
-                count += 1
-            print(f"[scraper] {name}: {count} articles found")
+            selected = soup.select(selector)[:30]
         except Exception as e:
-            print(f"[scraper] {name} error: {e}")
+            print(f"[scraper] {name}: bad selector ({e})")
+            selected = []
+
+        for a in selected:
+            title = a.get_text(strip=True)
+            link = a.get("href", "")
+            if len(title) < 20 or not link.startswith("http"):
+                continue
+            if link in seen_urls:
+                continue
+            seen_urls.add(link)
+            # Split before clean_title: the glue point disappears once
+            # clean_title inserts a space at the lowercase/uppercase boundary.
+            title = clean_title(split_headline_from_standfirst(title))
+            articles.append({"title": title, "url": link, "source": name})
+            count += 1
+
+        status[name] = {"reachable": True, "count": count, "error": None}
+        if count == 0:
+            print(f"[scraper] {name}: 0 articles found — the CSS selector is probably out of date")
+        else:
+            print(f"[scraper] {name}: {count} articles found")
+
     print(f"[scraper] Total: {len(articles)} articles")
-    return articles
+    return articles, status
+
+
+def assert_priority_source_usable(status):
+    """
+    Enforces the distinction the previous version missed: an unreachable
+    priority source is NOT the same as a priority source with nothing
+    eligible. Only the latter may fall through to external publishers.
+    """
+    st = status.get(PRIORITY_SOURCE)
+    if st is None:
+        raise RuntimeError(f"{PRIORITY_SOURCE} was never attempted — check the SOURCES list.")
+
+    if not st["reachable"]:
+        raise RuntimeError(
+            f"{PRIORITY_SOURCE} could not be reached after {SOURCE_FETCH_ATTEMPTS} attempts "
+            f"({st['error']}). Skipping today's post rather than publishing from a "
+            f"non-priority source. Nothing was posted to Facebook."
+        )
+
+    if st["count"] == 0:
+        raise RuntimeError(
+            f"{PRIORITY_SOURCE} responded but no articles matched its CSS selector, so its "
+            f"pool cannot be trusted to be genuinely empty. Skipping today's post rather "
+            f"than silently falling back to external sources. Check the selector in SOURCES."
+        )
+
+    print(f"[agent] {PRIORITY_SOURCE} reachable with {st['count']} article(s) — "
+          f"priority pool is valid")
 
 
 def fetch_article_details(url, max_chars=1500):
     """
-    Single fetch per article that returns both its real publish date (as
-    a datetime, or None if it can't be determined) and a plain-text
-    excerpt of its body. Doing both from one request avoids fetching the
-    same page twice.
+    Single fetch per article returning (publish_date, excerpt, headline).
 
-    The excerpt is now boilerplate-filtered at paragraph level (affiliate
+    The headline is taken from the article page itself (og:title, then h1,
+    then <title>) because listing-page link text is unreliable — on some
+    sites the <a> wraps the headline and the standfirst together, which is
+    what produced the unpunctuated "headline + first line" captions.
+
+    The excerpt is boilerplate-filtered at paragraph level (affiliate
     notices, newsletter blurbs, "related articles", nav text, etc.) so
     that scraped page furniture never reaches the caption prompt.
     """
     pub_date = None
     excerpt = ""
+    page_title = ""
     try:
-        r = requests.get(url, headers=SCRAPE_HEADERS, timeout=15)
+        r = requests.get(url, headers=SCRAPE_HEADERS, timeout=(10, 30))
         soup = BeautifulSoup(r.text, "html.parser")
+
+        og_title = soup.find("meta", property="og:title")
+        if og_title and og_title.get("content"):
+            page_title = og_title["content"]
+        if not page_title:
+            h1 = soup.find("h1")
+            if h1:
+                page_title = h1.get_text(" ", strip=True)
+        if not page_title and soup.title:
+            page_title = soup.title.get_text(strip=True)
+        page_title = clean_title(strip_site_suffix(page_title))
 
         date_candidates = []
         for prop in ["article:published_time", "og:published_time", "article:modified_time"]:
@@ -592,7 +846,7 @@ def fetch_article_details(url, max_chars=1500):
     except Exception as e:
         print(f"[scraper] Could not fetch article details ({url[:60]}...): {e}")
 
-    return pub_date, excerpt
+    return pub_date, excerpt, page_title
 
 
 def _article_age_days(pub_date):
@@ -686,9 +940,15 @@ def _scan_pool(pool, posted, scan_limit, max_days, label, enforce_recency=True):
         if checked >= scan_limit:
             break
         if "excerpt" not in a:
-            pub_date, excerpt = fetch_article_details(a["url"])
+            pub_date, excerpt, page_title = fetch_article_details(a["url"])
             a["excerpt"] = excerpt
             a["_age_days"] = _article_age_days(pub_date)
+            # The article page's own headline beats listing-link text, which
+            # on some sites glues the headline and standfirst together.
+            if page_title and len(page_title.split()) >= 4:
+                if page_title != a["title"]:
+                    print(f"[scraper] Headline corrected from page: '{page_title[:70]}'")
+                a["title"] = page_title
         checked += 1
 
         age = a.get("_age_days")
@@ -938,24 +1198,6 @@ def _validate_caption(caption, article):
     return None
 
 
-def build_safe_fallback_caption(article):
-    """
-    Used ONLY when every Gemini attempt fails.
-
-    Deliberately built from the cleaned HEADLINE alone — never from the
-    scraped article body — so a Gemini outage can never publish affiliate
-    notices, navigation text or other page furniture. Returns None if even
-    the headline is unusable, in which case the run aborts rather than
-    posting something bad.
-    """
-    title = clean_title(article.get("title", "") or "").strip().rstrip(".")
-    if len(title.split()) < 5:
-        return None
-    if _is_boilerplate(title):
-        return None
-    return f"{title}."
-
-
 def generate_caption(article):
     """
     Writes the Facebook caption for ONE already-chosen article.
@@ -987,6 +1229,7 @@ Return only the caption text.
         "generationConfig": {"maxOutputTokens": 700, "temperature": 0.85},
     }
 
+    _, model, gemini_url = resolve_gemini_endpoint()
     max_attempts = 4
     last_reason = None
 
@@ -996,9 +1239,10 @@ Return only the caption text.
                 wait = 20 * (2 ** (attempt - 1))  # 20s, 40s, 80s
                 print(f"[gemini] Waiting {wait}s before retry...")
                 import time; time.sleep(wait)
-            print(f"[gemini] Attempt {attempt + 1}/{max_attempts}...")
+            print(f"[gemini] Attempt {attempt + 1}/{max_attempts} ({model})...")
             r = requests.post(
-                GEMINI_URL,
+                gemini_url,
+                params={"key": GEMINI_API_KEY},
                 headers={"Content-Type": "application/json"},
                 data=json.dumps(payload),
                 timeout=60,
@@ -1041,16 +1285,15 @@ Return only the caption text.
             return caption
 
         except Exception as e:
-            last_reason = str(e)
-            print(f"[gemini] Error on attempt {attempt + 1}: {e}")
+            last_reason = _redact(e)
+            print(f"[gemini] Error on attempt {attempt + 1}: {_redact(e)}")
 
-    print(f"[gemini] All attempts failed (last reason: {last_reason})")
-    fallback = build_safe_fallback_caption(article)
-    if fallback:
-        print("[gemini] Using safe headline-only fallback caption "
-              "(scraped article text is never used as a fallback)")
-        return fallback
-
+    # No caption fallback of any kind. The previous headline-only fallback
+    # looked safe but published the raw scraped title, which on some sites
+    # is the headline and standfirst glued together — exactly the kind of
+    # copy-paste caption this agent must never post. A Gemini failure now
+    # aborts the run instead.
+    print(f"[gemini] All {max_attempts} attempts failed (last reason: {last_reason})")
     return None
 
 
@@ -1514,8 +1757,14 @@ def main():
     print(f"[agent] Starting — {datetime.now().strftime('%Y-%m-%d %H:%M UTC')}")
     print(f"[agent] Target page: {TARGET_PAGE}")
 
+    # Resolve the Gemini model up front. If captions cannot be generated
+    # there is no point scraping or posting — and failing here is loud,
+    # which is what the silent 404 needed to be.
+    resolve_gemini_endpoint()
+
     posted = load_posted(TARGET_PAGE)
-    articles = scrape_articles()
+    articles, source_status = scrape_articles()
+    assert_priority_source_usable(source_status)
     articles = rank_articles(articles)
 
     article, forced_repeat = choose_article(articles, posted)
@@ -1531,8 +1780,9 @@ def main():
     caption = generate_caption(article)
     if not caption:
         raise RuntimeError(
-            "Caption generation failed and no safe fallback could be built — "
-            "aborting rather than publishing raw scraped article text."
+            "Caption generation failed on every attempt — aborting. Nothing was "
+            "posted to Facebook. There is deliberately no caption fallback: the "
+            "previous one published the raw scraped headline."
         )
 
     caption = finalise_caption(caption, source_name)
