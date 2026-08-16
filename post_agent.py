@@ -89,11 +89,29 @@ GEMINI_MODEL_PREFERENCE = [
     "gemini-2.5-flash",
     "gemini-flash-latest",
     "gemini-2.0-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-flash-lite-latest",
     "gemini-2.5-pro",
     "gemini-pro-latest",
     "flash",
     "gemini",
 ]
+
+# Probed even when the catalogue is empty or lists models the key cannot call.
+GEMINI_FALLBACK_CANDIDATES = [
+    "gemini-2.5-flash",
+    "gemini-flash-latest",
+    "gemini-2.0-flash",
+    "gemini-2.0-flash-001",
+    "gemini-2.5-flash-lite",
+    "gemini-flash-lite-latest",
+    "gemini-1.5-flash",
+    "gemini-pro-latest",
+]
+
+# Each probe is one tiny HTTP call, so cap how many we make per API version.
+GEMINI_MAX_PROBES = 8
+GEMINI_PROBE_TIMEOUT = 30
 
 # Models that exist but cannot write a caption.
 GEMINI_MODEL_EXCLUDE = ("embedding", "aqa", "imagen", "veo", "tts", "vision")
@@ -305,51 +323,116 @@ def _list_gemini_models(api_version):
     return usable
 
 
+def _gemini_url(api_version, model):
+    return f"{GEMINI_HOST}/{api_version}/models/{model}:generateContent"
+
+
+def _gemini_probe(api_version, model):
+    """
+    Actually calls generateContent with a one-token request.
+
+    ListModels returns Google's public catalogue, NOT what a given API key is
+    entitled to call — a model can be listed and still 404 on use, which is
+    exactly what happened with gemini-2.5-flash. Listing is therefore only
+    used to discover candidate names; this probe is what proves one works.
+
+    Returns (usable, detail).
+    """
+    payload = {
+        "contents": [{"parts": [{"text": "ping"}]}],
+        "generationConfig": {"maxOutputTokens": 1},
+    }
+    try:
+        r = requests.post(
+            _gemini_url(api_version, model),
+            params={"key": GEMINI_API_KEY},
+            headers={"Content-Type": "application/json"},
+            data=json.dumps(payload),
+            timeout=GEMINI_PROBE_TIMEOUT,
+        )
+    except Exception as e:
+        return False, _redact(e)
+
+    if r.status_code == 200:
+        return True, "ok"
+    if r.status_code == 429:
+        # Rate limited proves the model exists and this key may call it.
+        return True, "rate limited (model exists and is callable)"
+    return False, f"HTTP {r.status_code}"
+
+
+def _ordered_candidates(available):
+    """Available model names sorted by GEMINI_MODEL_PREFERENCE."""
+    ordered = []
+    for pattern in GEMINI_MODEL_PREFERENCE:
+        exact = [m for m in available if m == pattern]
+        partial = sorted(m for m in available if pattern in m and m != pattern)
+        for m in exact + partial:
+            if m not in ordered:
+                ordered.append(m)
+    return ordered
+
+
 def resolve_gemini_endpoint():
     """
-    Returns (api_version, model, url) for a model this API key can really
-    use. Raises if none is available, so the run aborts loudly instead of
-    silently publishing a degraded caption — which is exactly how the
-    previous 404 went unnoticed.
+    Returns (api_version, model, url) for a model that has been VERIFIED to
+    answer a real generateContent call with this key. Raises if none does,
+    so the run aborts loudly instead of publishing a degraded caption.
     """
     global _gemini_endpoint_cache
     if _gemini_endpoint_cache:
         return _gemini_endpoint_cache
 
     if GEMINI_MODEL_OVERRIDE:
-        api_version = GEMINI_API_VERSIONS[0]
-        url = f"{GEMINI_HOST}/{api_version}/models/{GEMINI_MODEL_OVERRIDE}:generateContent"
-        print(f"[gemini] Using model pinned by GEMINI_MODEL: {GEMINI_MODEL_OVERRIDE}")
-        _gemini_endpoint_cache = (api_version, GEMINI_MODEL_OVERRIDE, url)
-        return _gemini_endpoint_cache
+        for api_version in GEMINI_API_VERSIONS:
+            ok, detail = _gemini_probe(api_version, GEMINI_MODEL_OVERRIDE)
+            if ok:
+                print(f"[gemini] Pinned model {GEMINI_MODEL_OVERRIDE} verified on "
+                      f"{api_version} — {detail}")
+                _gemini_endpoint_cache = (api_version, GEMINI_MODEL_OVERRIDE,
+                                          _gemini_url(api_version, GEMINI_MODEL_OVERRIDE))
+                return _gemini_endpoint_cache
+            print(f"[gemini] Pinned model {GEMINI_MODEL_OVERRIDE} failed on "
+                  f"{api_version} ({detail})")
+        raise RuntimeError(
+            f"GEMINI_MODEL is pinned to '{GEMINI_MODEL_OVERRIDE}' but that model "
+            f"does not answer generateContent with this key. Unset the secret to "
+            f"let the agent auto-detect a working model."
+        )
 
-    errors = []
+    tried = []
     for api_version in GEMINI_API_VERSIONS:
         try:
             available = _list_gemini_models(api_version)
         except Exception as e:
-            errors.append(f"{api_version}: {_redact(e)}")
-            continue
-        if not available:
-            errors.append(f"{api_version}: no generateContent models offered")
-            continue
+            available = []
+            print(f"[gemini] Could not list {api_version} models: {_redact(e)}")
 
-        shown = ", ".join(available[:12])
-        print(f"[gemini] {api_version} offers {len(available)} usable model(s): {shown}"
-              f"{' ...' if len(available) > 12 else ''}")
+        if available:
+            shown = ", ".join(available[:12])
+            print(f"[gemini] {api_version} catalogue lists {len(available)} candidate(s): "
+                  f"{shown}{' ...' if len(available) > 12 else ''}")
 
-        for pattern in GEMINI_MODEL_PREFERENCE:
-            exact = [m for m in available if m == pattern]
-            partial = sorted(m for m in available if pattern in m and m != pattern)
-            for model in exact + partial:
-                url = f"{GEMINI_HOST}/{api_version}/models/{model}:generateContent"
-                print(f"[gemini] Selected model: {model} (API {api_version})")
-                _gemini_endpoint_cache = (api_version, model, url)
+        candidates = _ordered_candidates(available)
+        # Always probe the known-good names too, in case listing is empty,
+        # incomplete, or (as seen) advertises models the key cannot call.
+        for extra in GEMINI_FALLBACK_CANDIDATES:
+            if extra not in candidates:
+                candidates.append(extra)
+
+        for model in candidates[:GEMINI_MAX_PROBES]:
+            ok, detail = _gemini_probe(api_version, model)
+            tried.append(f"{api_version}/{model} -> {detail}")
+            if ok:
+                print(f"[gemini] VERIFIED model: {model} (API {api_version}) — {detail}")
+                _gemini_endpoint_cache = (api_version, model, _gemini_url(api_version, model))
                 return _gemini_endpoint_cache
+            print(f"[gemini] {model} on {api_version} not usable ({detail}) — trying next")
 
     raise RuntimeError(
-        "Could not resolve a usable Gemini model — aborting rather than "
-        "publishing a degraded caption. Attempts: " + "; ".join(errors)
+        "No Gemini model answered a real generateContent call with this API key. "
+        "The key may be from a project without Gemini API access, or restricted. "
+        "Attempts: " + "; ".join(tried[:20])
     )
 
 
@@ -367,7 +450,7 @@ def strip_site_suffix(title):
     if not title:
         return ""
     t = title.strip()
-    for sep in ("|", "–", "—", " - "):
+    for sep in ("|", "–", "—", "•", "·", "›", "»", "❘", " - "):
         if sep in t:
             head, _, tail = t.rpartition(sep)
             if tail.strip().lower() in KNOWN_SITE_SUFFIXES and len(head.split()) >= 4:
@@ -824,6 +907,10 @@ def fetch_article_details(url, max_chars=1500):
                 page_title = h1.get_text(" ", strip=True)
         if not page_title and soup.title:
             page_title = soup.title.get_text(strip=True)
+        if page_title:
+            # Logged raw so a site-name suffix that survives stripping (e.g.
+            # "... Classic Rock") is visible in the run log.
+            print(f"[scraper] Raw page headline: {page_title[:110]!r}")
         page_title = clean_title(strip_site_suffix(page_title))
 
         date_candidates = []
@@ -1264,6 +1351,13 @@ Return only the caption text.
                 data=json.dumps(payload),
                 timeout=60,
             )
+
+            if r.status_code == 404:
+                # Not transient — retrying wastes over two minutes of sleeps.
+                print(f"[gemini] {model} returned 404 mid-run (model withdrawn?) — "
+                      f"not retrying")
+                last_reason = f"HTTP 404 for {model}"
+                break
 
             if r.status_code == 429:
                 retry_after = r.headers.get("Retry-After")
