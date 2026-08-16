@@ -1219,6 +1219,18 @@ GENERIC_QUESTION_PATTERNS = [
 ]
 _GENERIC_RE = [re.compile(p, re.I) for p in GENERIC_QUESTION_PATTERNS]
 
+# Newer flash models think before answering, and thinking tokens are charged
+# against maxOutputTokens. The old 700 left almost nothing for the caption
+# itself, so the model returned one truncated sentence.
+CAPTION_MAX_OUTPUT_TOKENS = 2048
+
+# Rejected-caption retries and Google-side outage retries are tracked
+# separately: a bad caption should not eat the budget reserved for 503s.
+CAPTION_QUALITY_RETRIES = 3
+CAPTION_TRANSIENT_RETRIES = 5
+TRANSIENT_RETRY_WAITS = [5, 10, 20, 30, 45]
+TRANSIENT_HTTP_STATUSES = {429, 500, 502, 503, 504}
+
 CAPTION_MIN_WORDS = 60
 CAPTION_MAX_WORDS = 130
 CAPTION_HARD_MAX_WORDS = 145
@@ -1366,23 +1378,43 @@ no reader questions, no call-to-action, no hashtags, no links, no emoji.
 Return only the caption text.
 """
 
-    payload = {
-        "system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]},
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"maxOutputTokens": 700, "temperature": 0.85},
-    }
+    import time
 
     _, model, gemini_url = resolve_gemini_endpoint()
-    max_attempts = 4
+
+    # Two SEPARATE budgets. Previously a single budget of 4 was shared, so one
+    # rejected caption plus three transient 503s exhausted everything and the
+    # run aborted even though the model was working fine.
+    quality_left = CAPTION_QUALITY_RETRIES
+    transient_left = CAPTION_TRANSIENT_RETRIES
+    transient_used = 0
+    send_thinking_config = True
+    corrective = ""
     last_reason = None
 
-    for attempt in range(max_attempts):
+    while quality_left > 0 and transient_left > 0:
+        generation_config = {
+            # 700 was the bug. gemini-flash-latest is a THINKING model and its
+            # internal reasoning tokens are billed against maxOutputTokens, so
+            # the budget was spent thinking and the caption was truncated to a
+            # single sentence, which validation then rejected as "too short".
+            "maxOutputTokens": CAPTION_MAX_OUTPUT_TOKENS,
+            "temperature": 0.85,
+        }
+        if send_thinking_config:
+            # Belt and braces: ask for no thinking at all. Silently dropped by
+            # models that don't support it; a 400 is handled below.
+            generation_config["thinkingConfig"] = {"thinkingBudget": 0}
+
+        payload = {
+            "system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+            "contents": [{"parts": [{"text": prompt + corrective}]}],
+            "generationConfig": generation_config,
+        }
+
         try:
-            if attempt > 0:
-                wait = 20 * (2 ** (attempt - 1))  # 20s, 40s, 80s
-                print(f"[gemini] Waiting {wait}s before retry...")
-                import time; time.sleep(wait)
-            print(f"[gemini] Attempt {attempt + 1}/{max_attempts} ({model})...")
+            print(f"[gemini] Requesting caption from {model} "
+                  f"(quality tries left {quality_left}, transient left {transient_left})...")
             r = requests.post(
                 gemini_url,
                 params={"key": GEMINI_API_KEY},
@@ -1391,43 +1423,75 @@ Return only the caption text.
                 timeout=60,
             )
 
+            if r.status_code == 400 and send_thinking_config:
+                # This model rejects thinkingConfig. Drop it and retry without
+                # consuming either budget.
+                print("[gemini] Model rejected thinkingConfig — retrying without it")
+                send_thinking_config = False
+                continue
+
             if r.status_code == 404:
-                # Not transient — retrying wastes over two minutes of sleeps.
-                print(f"[gemini] {model} returned 404 mid-run (model withdrawn?) — "
-                      f"not retrying")
+                print(f"[gemini] {model} returned 404 mid-run — not retrying")
                 last_reason = f"HTTP 404 for {model}"
                 break
 
-            if r.status_code == 429:
+            if r.status_code in TRANSIENT_HTTP_STATUSES:
+                transient_left -= 1
+                last_reason = f"HTTP {r.status_code} from {model}"
+                wait = TRANSIENT_RETRY_WAITS[min(transient_used, len(TRANSIENT_RETRY_WAITS) - 1)]
+                transient_used += 1
                 retry_after = r.headers.get("Retry-After")
-                last_reason = f"HTTP 429 rate limited ({model})"
-                print(f"[gemini] Rate limited (429). Retry-After header: {retry_after}")
                 if retry_after:
                     try:
-                        import time; time.sleep(min(float(retry_after), 90))
+                        wait = max(wait, min(float(retry_after), 90))
                     except ValueError:
                         pass
+                print(f"[gemini] Transient {r.status_code} (Google-side) — "
+                      f"waiting {wait}s, {transient_left} transient tries left")
+                if transient_left > 0:
+                    time.sleep(wait)
                 continue
 
             r.raise_for_status()
             data = r.json()
 
-            if "candidates" not in data:
-                print(f"[gemini] Bad response: {data}")
+            if "candidates" not in data or not data["candidates"]:
+                quality_left -= 1
+                last_reason = "response contained no candidates"
+                print(f"[gemini] Bad response: {str(data)[:300]}")
                 continue
+
+            candidate = data["candidates"][0]
+            finish = candidate.get("finishReason")
+            if finish and finish != "STOP":
+                # This is the line that would have made the truncation obvious.
+                print(f"[gemini] finishReason={finish}")
 
             raw = "".join(
                 p.get("text", "")
-                for p in data["candidates"][0]["content"]["parts"]
+                for p in candidate.get("content", {}).get("parts", [])
             ).strip()
 
-            print(f"[gemini] Raw output:\n{raw}\n")
+            print(f"[gemini] Raw output ({len(raw.split())} words):\n{raw}\n")
 
             caption = clean_caption(raw)
             reason = _validate_caption(caption, article)
             if reason:
+                quality_left -= 1
                 last_reason = reason
-                print(f"[gemini] Caption rejected ({reason}) — retrying")
+                print(f"[gemini] Caption rejected ({reason}) — "
+                      f"{quality_left} quality tries left")
+                # Tell the model exactly what was wrong instead of just
+                # resending an identical prompt and hoping for a different roll.
+                corrective = (
+                    f"\n\nIMPORTANT: your previous attempt was rejected because it was "
+                    f"{reason}. Write 3 to 5 COMPLETE sentences totalling 70 to 130 words. "
+                    f"Do not stop after one sentence."
+                )
+                if finish == "MAX_TOKENS":
+                    corrective += " Your previous answer was cut off — be more concise."
+                if quality_left > 0:
+                    time.sleep(2)
                 continue
 
             n_sentences = len([s for s in re.split(r"(?<=[.!?])\s+", caption) if s.strip()])
@@ -1436,15 +1500,22 @@ Return only the caption text.
             return caption
 
         except Exception as e:
+            transient_left -= 1
             last_reason = _redact(e)
-            print(f"[gemini] Error on attempt {attempt + 1}: {_redact(e)}")
+            wait = TRANSIENT_RETRY_WAITS[min(transient_used, len(TRANSIENT_RETRY_WAITS) - 1)]
+            transient_used += 1
+            print(f"[gemini] Request error: {_redact(e)} — "
+                  f"{transient_left} transient tries left")
+            if transient_left > 0:
+                time.sleep(wait)
 
     # No caption fallback of any kind. The previous headline-only fallback
     # looked safe but published the raw scraped title, which on some sites
     # is the headline and standfirst glued together — exactly the kind of
     # copy-paste caption this agent must never post. A Gemini failure now
     # aborts the run instead.
-    print(f"[gemini] All {max_attempts} attempts failed (last reason: {last_reason})")
+    print(f"[gemini] Gave up — quality tries left {quality_left}, transient tries left "
+          f"{transient_left} (last reason: {last_reason})")
     return None
 
 
