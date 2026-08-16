@@ -109,7 +109,11 @@ SCRAPE_HEADERS = {
 # Deadikace is listed first and is now enforced as a hard priority in
 # choose_article() -- not merely as a score bonus.
 SOURCES = [
-    ("Deadikace", "https://deadikace.com/", "h1.wp-block-post-title a, h2.wp-block-post-title a, h3.wp-block-post-title a"),
+    # Deadikace runs a custom theme, not stock WordPress block markup, so the
+    # old wp-block-post-title selector matched nothing at all. Its news links
+    # carry dk-* classes. dk-birthday and dk-history__row are deliberately
+    # excluded — those are "on this day" widgets, not news articles.
+    ("Deadikace", "https://deadikace.com/", "a.dk-news__card, a.dk-feature, a.dk-hero__slide"),
     ("Loudwire", "https://loudwire.com/category/news/", "em a, article a[href*='loudwire.com']"),
     ("RollingStone", "https://www.rollingstone.com/music/music-news/", "h2 a, h3 a, article a"),
     ("LouderSound", "https://www.loudersound.com/classic-rock", "h2 a, h3 a, article a"),
@@ -393,7 +397,20 @@ def split_headline_from_standfirst(text):
     return text
 
 
+# Card labels some themes render inside the link, before the headline
+# (e.g. Deadikace's hero carousel prefixes every slide with "Trending Now").
+# Kept deliberately narrow. Bare words like "new", "latest" or "breaking" are
+# NOT stripped: "New album from Deep Purple" and "Breaking Benjamin announce
+# a tour" are real headlines, and an over-eager rule mangles them.
+CARD_LABEL_RE = re.compile(
+    r"^\s*(?:trending now|latest news|most popular|editor'?s pick"
+    r"|(?:breaking|exclusive|featured|opinion|review)\s*:)\s+",
+    re.I,
+)
+
+
 def clean_title(title):
+    title = CARD_LABEL_RE.sub("", title or "")
     title = re.sub(r"By\s+[A-Za-z\s]+published.*", "", title, flags=re.I)
     title = re.sub(r"\d{1,2}\s+[A-Za-z]+\s+\d{2,4}", "", title)
     title = re.sub(r"([a-z])([A-Z])", r"\1 \2", title)
