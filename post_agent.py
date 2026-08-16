@@ -1,44 +1,58 @@
 """
-Rock Daily - Automatic Facebook Post Agent v18
+Rock Daily - Automatic Facebook Post Agent
 
-Changes from v17:
-- Added a hard 8-day recency rule (MAX_ARTICLE_AGE_DAYS): the agent now
-  fetches each candidate's real publish date and will not post an
-  article older than that, unless nothing recent exists anywhere (in
-  which case it falls back rather than posting nothing). Combined with
-  the existing score (Deadikace priority + legendary-artist bonus),
-  this means: recent Deadikace articles about a listed artist are
-  preferred first, then recent Deadikace articles generally, then
-  recent articles from other sources about a listed artist, then other
-  recent articles — only relaxing the recency rule as a last resort.
-- The lightning-bolt template's logo bar + red accent line are now only
-  added when the single-horizontal template path is used. The
-  vertical/square-fill and two-image collage paths fill the entire
-  canvas with no logo/accent branding.
-- Gemini retry logic now recognizes 429 (rate limit) responses
-  specifically, honors a Retry-After header when present, and backs off
-  longer between attempts.
-- The emergency fallback caption (used only if every Gemini attempt
-  fails) now builds a real short summary from the article's own fetched
-  excerpt instead of just repeating the bare headline, so a Gemini
-  outage no longer results in a near-empty post.
-- Article date + body excerpt are now fetched together in a single
-  request per candidate (fetch_article_details) instead of two separate
-  fetches, to avoid doubling network requests.
+Same architecture, same Gemini model/API, same hosting and Facebook posting
+code as before. Only the four problem areas below were changed.
+
+Changes on top of v18:
+
+1. DEADIKACE IS NOW A HARD PRIORITY, ENFORCED IN CODE
+   Article selection no longer happens inside the Gemini prompt. The code
+   picks the article itself (choose_article) and Gemini is only asked to
+   write a caption for that one article. The Deadikace pool is evaluated
+   first, in the existing score order (legendary-artist bonus) and under
+   the existing 8-day recency rule. External sources are only considered
+   when no eligible recent Deadikace article exists.
+
+2. CAPTION REWRITE
+   New prompt + a real validation layer (clean_caption / _validate_caption):
+   no headline paste, no verbatim excerpt copying, no generic reader
+   questions, no engagement CTA, no hashtags, no URLs, 3-5 sentences,
+   ~70-130 words. Article excerpts are scrubbed of scraped boilerplate
+   (newsletter/affiliate/nav/related text) before they ever reach Gemini.
+   If every Gemini attempt fails, the agent NEVER publishes raw scraped
+   body text: it builds a minimal headline-only structured fallback, and
+   aborts the run if even that is not usable.
+   For Deadikace articles only, "Read the full story in the comments
+   below" is appended programmatically after caption generation.
+
+3. SEMANTIC STORY DEDUPLICATION
+   Exact-URL history is kept. On top of it, the history file now also
+   stores each posted article's title, and a story fingerprint comparison
+   (shared entity + significant-token containment) blocks the same
+   underlying news story arriving later from a different publisher with
+   different wording, while still allowing genuinely new developments
+   about the same artist.
+
+4. IMAGE SELECTION RULES
+   The image pipeline itself is unchanged. Only the layout decision rules
+   in select_post_image were adjusted, plus one new layout function
+   (make_vertical_mixed_collage) for the 1 vertical/square + 1 horizontal
+   case, where the horizontal image is shown in full (never cropped).
 """
 
-import os, json, re, requests, random, subprocess, math
+import os, json, re, requests, random, subprocess, math, unicodedata
 from datetime import datetime, timedelta
 from io import BytesIO
 from bs4 import BeautifulSoup
 from PIL import Image, ImageDraw, ImageFilter
 
-GEMINI_API_KEY          = os.environ["GEMINI_API_KEY"]
-FB_PAGE_ID               = os.environ["FB_PAGE_ID"]
-FB_PAGE_TOKEN            = os.environ["FB_PAGE_TOKEN"]
-FB_PAGE_ID_DEADIKACE     = os.environ["FB_PAGE_ID_DEADIKACE"]
-FB_PAGE_TOKEN_DEADIKACE  = os.environ["FB_PAGE_TOKEN_DEADIKACE"]
-TARGET_PAGE              = os.environ.get("TARGET_PAGE", "A")
+GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
+FB_PAGE_ID = os.environ["FB_PAGE_ID"]
+FB_PAGE_TOKEN = os.environ["FB_PAGE_TOKEN"]
+FB_PAGE_ID_DEADIKACE = os.environ["FB_PAGE_ID_DEADIKACE"]
+FB_PAGE_TOKEN_DEADIKACE = os.environ["FB_PAGE_TOKEN_DEADIKACE"]
+TARGET_PAGE = os.environ.get("TARGET_PAGE", "A")
 
 GEMINI_URL = (
     "https://generativelanguage.googleapis.com/v1beta/models/"
@@ -51,9 +65,8 @@ SCRAPE_HEADERS = {
 }
 
 # Each source has its own CSS selector since sites differ in structure.
-# Deadikace is listed first and carries a large priority bonus (see
-# SOURCE_PRIORITY below) so its articles are always preferred whenever
-# one is eligible.
+# Deadikace is listed first and is now enforced as a hard priority in
+# choose_article() -- not merely as a score bonus.
 SOURCES = [
     ("Deadikace", "https://deadikace.com/", "h1.wp-block-post-title a, h2.wp-block-post-title a, h3.wp-block-post-title a"),
     ("Loudwire", "https://loudwire.com/category/news/", "em a, article a[href*='loudwire.com']"),
@@ -62,9 +75,11 @@ SOURCES = [
     ("UltimateClassicRock", "https://ultimateclassicrock.com/category/news/", "em a, article a[href*='ultimateclassicrock.com']"),
 ]
 
-# Priority bonus added on top of the normal content score so that,
-# whenever an eligible Deadikace article exists, it always ranks above
-# articles from every other source.
+# The one source that always wins when it has anything eligible.
+PRIORITY_SOURCE = "Deadikace"
+
+# Kept for ordering purposes. It no longer decides anything on its own:
+# Deadikace priority is enforced structurally in choose_article().
 SOURCE_PRIORITY = {
     "Deadikace": 1000,
 }
@@ -77,24 +92,37 @@ DATA_FILE_DEADIKACE = "posted_articles_DEADIKACE.json"
 COOLDOWN_DAYS = 4
 
 # Articles older than this are never selected, unless literally nothing
-# scraped from any source is within this window (checked in publish-date
-# order of priority: Deadikace + listed artist, then Deadikace, then
-# other sources + listed artist, then other sources).
+# scraped from any source is within this window.
 MAX_ARTICLE_AGE_DAYS = 8
+
+# How far back the semantic (same-story-different-publisher) check looks.
+# Older entries are ignored so a genuine anniversary/follow-up story a
+# long time later is still allowed through.
+STORY_DEDUP_DAYS = 30
+
+# Minimum containment of significant tokens for two headlines to be
+# treated as the SAME underlying story (they must also share an entity).
+STORY_SIMILARITY_THRESHOLD = 0.55
+STORY_MIN_SHARED_TOKENS = 4
+
+# How many candidates we are willing to open (one HTTP request each)
+# while looking for an eligible article in each pool.
+DEADIKACE_SCAN_LIMIT = 12
+EXTERNAL_SCAN_LIMIT = 15
 
 # Target vertical canvas for Facebook feed images (3:4 portrait)
 IMG_TARGET_W = 1080
 IMG_TARGET_H = 1440
 
-# Branding for the image template — matched to the logo's own colors
-BRAND_BG_COLOR = (8, 8, 8)        # near-black, matches logo background
-ACCENT_COLOR = (200, 30, 34)      # red accent (matches logo's red band)
-CORE_COLOR = (255, 140, 120)      # hot bright core of the lightning bolt
+# Branding for the image template -- matched to the logo's own colors
+BRAND_BG_COLOR = (8, 8, 8)          # near-black, matches logo background
+ACCENT_COLOR = (200, 30, 34)        # red accent (matches logo's red band)
+CORE_COLOR = (255, 140, 120)        # hot bright core of the lightning bolt
 LOGO_PATH = os.environ.get("LOGO_PATH", "assets/logo.png")
-LOGO_BAR_HEIGHT = 220             # bottom bar reserved for the logo (template only)
-ACCENT_LINE_THICKNESS = 2         # thin straight accent line, fades at edges (template only)
-ZOOM_CROP_FRACTION = 0.18         # fraction of photo width trimmed to shrink black bars
-LIGHTNING_SEED = 11               # fixed seed keeps the bolt shape consistent across posts
+LOGO_BAR_HEIGHT = 220               # bottom bar reserved for the logo (template only)
+ACCENT_LINE_THICKNESS = 2           # thin straight accent line, fades at edges (template only)
+ZOOM_CROP_FRACTION = 0.18           # fraction of photo width trimmed to shrink black bars
+LIGHTNING_SEED = 11                 # fixed seed keeps the bolt shape consistent across posts
 
 _logo_cache = None
 
@@ -211,22 +239,116 @@ def clean_title(title):
     return title.strip()
 
 
+# ── Scraped-boilerplate filtering ──────────────────────────────────────────
+# Sentences / paragraphs matching any of these are stripped out of the
+# article excerpt BEFORE it is shown to Gemini, and are also stripped out
+# of the generated caption as a second line of defence. This is what stops
+# affiliate notices, magazine contents, navigation text and newsletter
+# blurbs from leaking into a Facebook post.
+BOILERPLATE_PATTERNS = [
+    r"\bsign up\b.{0,40}\bnewsletter\b",
+    r"\bnewsletter\b",
+    r"\bsubscribe\b",
+    r"\baffiliate\b",
+    r"\bwe may earn\b",
+    r"\bcommission\b.{0,30}\bpurchase",
+    r"\badvertisement\b",
+    r"\bsponsored\b",
+    r"\bcookie(s)?\b.{0,30}\b(policy|consent|settings)\b",
+    r"\ball rights reserved\b",
+    r"\bterms of (use|service)\b",
+    r"\bprivacy policy\b",
+    r"\bthis article (originally )?(first )?appeared\b",
+    r"\bwas first published\b",
+    r"\bgetty images\b",
+    r"\b(photo|photograph|image)s? (by|credit|courtesy)\b",
+    r"\bread more\b",
+    r"\bread next\b",
+    r"\byou may (also )?like\b",
+    r"\byou might (also )?like\b",
+    r"\brelated articles?\b",
+    r"\bmore from\b",
+    r"\blatest issue\b",
+    r"\bon sale now\b",
+    r"\bin (this|the) issue\b",
+    r"^\s*contents\s*$",
+    r"\bclick here\b",
+    r"\bfollow (us|him|her|them) on\b",
+    r"\b(instagram|facebook|twitter|tiktok|youtube)\.com\b",
+    r"\bsee the full\b.{0,30}\blist\b",
+    r"\bskip to (main )?content\b",
+    r"\bshare this\b",
+]
+_BOILERPLATE_RE = [re.compile(p, re.I) for p in BOILERPLATE_PATTERNS]
+
+
+def _is_boilerplate(text):
+    """True if a paragraph/sentence looks like scraped page furniture."""
+    if not text or not text.strip():
+        return True
+    t = text.strip()
+    # Very short fragments are almost always nav/labels, not prose.
+    if len(t.split()) < 4:
+        return True
+    return any(rx.search(t) for rx in _BOILERPLATE_RE)
+
+
+def strip_boilerplate(text):
+    """Drops boilerplate sentences from a block of scraped text."""
+    if not text:
+        return ""
+    parts = re.split(r"(?<=[.!?])\s+", text)
+    kept = [p.strip() for p in parts if not _is_boilerplate(p)]
+    return " ".join(kept).strip()
+
+
 # ── Post history ───────────────────────────────────────────────────────────
+# History entries are now dicts: {"posted_at": iso, "title": str}.
+# Legacy formats (bare list of urls, or {url: iso_string}) are migrated on
+# load so nothing already in posted_articles_*.json is lost.
+def _entry_date(entry):
+    if isinstance(entry, dict):
+        return entry.get("posted_at", "")
+    return entry or ""
+
+
+def _entry_title(entry):
+    if isinstance(entry, dict):
+        return entry.get("title", "") or ""
+    return ""
+
+
 def load_posted(target_page):
-    """Returns dict {url: date_posted_iso}. Handles legacy list-format files too."""
+    """Returns dict {url: {"posted_at": iso, "title": str}}."""
     filename = DATA_FILE_A if target_page == "A" else DATA_FILE_DEADIKACE
     if not os.path.exists(filename):
-        print(f"[history] No history file found — starting fresh")
+        print("[history] No history file found — starting fresh")
         return {}
     with open(filename, "r") as f:
         raw = json.load(f)
+
+    data = {}
     if isinstance(raw, list):
-        # Legacy format: convert to dict with today's date as fallback
+        # Oldest legacy format: plain list of URLs.
         today_iso = datetime.now().isoformat()
-        data = {url: today_iso for url in raw}
+        for url in raw:
+            data[url] = {"posted_at": today_iso, "title": ""}
     else:
-        data = raw
+        for url, entry in raw.items():
+            if isinstance(entry, dict):
+                data[url] = {
+                    "posted_at": entry.get("posted_at", ""),
+                    "title": entry.get("title", "") or "",
+                }
+            else:
+                # v18 format: {url: iso_string}. No title was stored, so
+                # these entries still protect against exact-URL repeats
+                # but cannot take part in semantic matching.
+                data[url] = {"posted_at": entry or "", "title": ""}
+
     print(f"[history] Loaded {len(data)} previously posted URLs")
+    with_titles = sum(1 for e in data.values() if e["title"])
+    print(f"[history] {with_titles} of them carry a title usable for story deduplication")
     return data
 
 
@@ -240,7 +362,7 @@ def save_posted(posted, target_page):
 def commit_posted_history(target_page):
     """Commit history file back to repo so it persists between runs.
 
-    IMPORTANT: this now raises on failure instead of silently continuing.
+    IMPORTANT: this raises on failure instead of silently continuing.
     A failed push here is the #1 cause of duplicate posts, because the
     next run has no idea today's article was already used.
     """
@@ -269,12 +391,124 @@ def commit_posted_history(target_page):
                 raise RuntimeError("git push failed — see log above")
             print(f"[history] Committed and pushed {filename} ✓")
         else:
-            print(f"[history] No changes to commit")
+            print("[history] No changes to commit")
     except subprocess.CalledProcessError as e:
         print("=" * 70)
         print(f"[history] !!! GIT COMMIT FAILED — HISTORY WAS NOT SAVED !!! {e}")
         print("=" * 70)
         raise
+
+
+# ── Semantic story deduplication ───────────────────────────────────────────
+# Exact-URL history is not enough: the same story is published by several
+# outlets with different wording. Two headlines are treated as the SAME
+# underlying story when they share at least one entity (band/artist name or
+# a distinctive proper noun) AND their significant tokens overlap heavily.
+STORY_STOPWORDS = {
+    "a", "an", "the", "and", "or", "but", "of", "in", "on", "at", "to", "for",
+    "with", "from", "by", "as", "is", "are", "was", "were", "be", "been",
+    "it", "its", "his", "her", "their", "he", "she", "they", "them", "this",
+    "that", "these", "those", "has", "have", "had", "will", "would", "can",
+    "could", "not", "no", "than", "then", "so", "up", "out", "over", "after",
+    "before", "into", "about", "again", "back", "just", "now", "new", "news",
+    "says", "say", "said", "who", "what", "when", "where", "how", "why",
+    "watch", "listen", "see", "here", "there", "all", "more", "most", "very",
+    "you", "your", "we", "our", "us", "i", "my", "me", "one", "first", "last",
+    "time", "times", "year", "years", "day", "days", "week", "weeks", "did",
+    "does", "do", "get", "gets", "got", "make", "makes", "made", "which",
+}
+
+
+def _ascii_fold(text):
+    return "".join(
+        c for c in unicodedata.normalize("NFKD", text)
+        if not unicodedata.combining(c)
+    )
+
+
+def _stem(word):
+    """Deliberately crude suffix stripping — good enough for headlines."""
+    for suffix in ("ing", "ers", "er", "ies", "ied", "ed", "es", "s"):
+        if len(word) > len(suffix) + 3 and word.endswith(suffix):
+            return word[: -len(suffix)]
+    return word
+
+
+def story_tokens(title):
+    """Significant, stemmed tokens of a headline (stopwords removed)."""
+    t = _ascii_fold(title or "").lower()
+    t = t.replace("'", "").replace("’", "")
+    words = re.findall(r"[a-z0-9/]+", t)
+    return {_stem(w) for w in words if w not in STORY_STOPWORDS and len(w) > 1}
+
+
+def story_entities(title):
+    """
+    Entities used as the 'are these even about the same thing' gate:
+    known artist/band names from LEGENDARY_ARTISTS, plus capitalised words
+    in the original headline (proper nouns) that are not stopwords.
+    """
+    raw = title or ""
+    low = _ascii_fold(raw).lower()
+    entities = set()
+
+    for artist in LEGENDARY_ARTISTS:
+        if artist in low:
+            entities.add(artist)
+
+    for word in re.findall(r"\b[A-Z][a-zA-Z'’\-]{2,}\b", raw):
+        w = _ascii_fold(word).lower().replace("'", "").replace("’", "")
+        if w not in STORY_STOPWORDS:
+            entities.add(_stem(w))
+
+    return entities
+
+
+def same_story(title_a, title_b):
+    """
+    True when two headlines describe the SAME underlying news event, even
+    if worded completely differently by two publishers.
+
+    Requires BOTH a shared entity and heavy significant-token overlap, so
+    a genuinely new development about the same artist still gets through.
+    """
+    if not title_a or not title_b:
+        return False
+
+    tokens_a, tokens_b = story_tokens(title_a), story_tokens(title_b)
+    if not tokens_a or not tokens_b:
+        return False
+
+    ents_a, ents_b = story_entities(title_a), story_entities(title_b)
+    shared_entities = ents_a & ents_b
+    if not shared_entities:
+        return False
+
+    shared = tokens_a & tokens_b
+    if len(shared) < STORY_MIN_SHARED_TOKENS:
+        return False
+
+    containment = len(shared) / min(len(tokens_a), len(tokens_b))
+    return containment >= STORY_SIMILARITY_THRESHOLD
+
+
+def is_duplicate_story(title, posted, within_days=STORY_DEDUP_DAYS):
+    """
+    Compares a candidate headline against every headline posted in the
+    last `within_days`. Returns the matching past title, or None.
+    """
+    if not title:
+        return None
+    for url, entry in posted.items():
+        past_title = _entry_title(entry)
+        if not past_title:
+            continue
+        if days_since(_entry_date(entry)) > within_days:
+            continue
+        if same_story(title, past_title):
+            return past_title
+    return None
+
 
 # ── Scraper ────────────────────────────────────────────────────────────────
 def scrape_articles():
@@ -308,8 +542,12 @@ def fetch_article_details(url, max_chars=1500):
     """
     Single fetch per article that returns both its real publish date (as
     a datetime, or None if it can't be determined) and a plain-text
-    excerpt of its body (for the Gemini prompt / fallback caption).
-    Doing both from one request avoids fetching the same page twice.
+    excerpt of its body. Doing both from one request avoids fetching the
+    same page twice.
+
+    The excerpt is now boilerplate-filtered at paragraph level (affiliate
+    notices, newsletter blurbs, "related articles", nav text, etc.) so
+    that scraped page furniture never reaches the caption prompt.
     """
     pub_date = None
     excerpt = ""
@@ -344,10 +582,13 @@ def fetch_article_details(url, max_chars=1500):
         )
         if container:
             paragraphs = [p.get_text(" ", strip=True) for p in container.find_all("p")]
-            excerpt = " ".join(p for p in paragraphs if p)
         else:
-            excerpt = soup.get_text(" ", strip=True)
-        excerpt = re.sub(r"\s+", " ", excerpt).strip()[:max_chars]
+            paragraphs = [soup.get_text(" ", strip=True)]
+
+        clean_paragraphs = [p for p in paragraphs if p and not _is_boilerplate(p)]
+        excerpt = " ".join(clean_paragraphs)
+        excerpt = re.sub(r"\s+", " ", excerpt).strip()
+        excerpt = strip_boilerplate(excerpt)[:max_chars]
     except Exception as e:
         print(f"[scraper] Could not fetch article details ({url[:60]}...): {e}")
 
@@ -389,80 +630,6 @@ def rank_articles(articles):
     return articles
 
 
-def select_recent_top_candidates(candidates, need=6, scan_limit=20, max_days=MAX_ARTICLE_AGE_DAYS):
-    """
-    Walks the score-sorted candidate list (Deadikace priority + legendary-
-    artist bonus already baked into the score, so this scan naturally
-    checks Deadikace + listed-artist candidates first, then Deadikace
-    generally, then other sources with a listed artist, then everything
-    else).
-
-    For each candidate (in that order) it fetches the real article page
-    once to get both its publish date and body excerpt, and keeps it
-    only if it was published within max_days. Stops once need recent
-    candidates are found or scan_limit articles have been checked, to
-    avoid hammering every source with requests.
-
-    If nothing recent turns up anywhere after the scan, the recency rule
-    is relaxed so the agent can still post something rather than fail.
-    """
-    recent = []
-    checked = 0
-    for a in candidates:
-        if checked >= scan_limit or len(recent) >= need:
-            break
-        pub_date, excerpt = fetch_article_details(a["url"])
-        checked += 1
-        a["excerpt"] = excerpt
-        a["_age_days"] = _article_age_days(pub_date)
-        if a["_age_days"] is not None and a["_age_days"] <= max_days:
-            recent.append(a)
-
-    if recent:
-        print(f"[agent] {len(recent)} candidate(s) within {max_days}-day recency window "
-              f"(checked {checked} articles, highest priority first)")
-        return recent
-
-    print(f"[agent] WARNING: no article within {max_days} days after checking {checked} — "
-          f"relaxing the recency rule for this run so a post can still go out")
-    fallback = candidates[:need]
-    for a in fallback:
-        if "excerpt" not in a:
-            _, a["excerpt"] = fetch_article_details(a["url"])
-    return fallback
-
-
-# ── Gemini ─────────────────────────────────────────────────────────────────
-SYSTEM_PROMPT = """\
-Write an engaging, detailed Facebook post for a rock music news page, based
-on the article excerpt you are given.
-Rules:
-- First line: hook the reader by naming the artist and what happened
-- Then write 4-6 sentences that summarize the real main ideas, facts, and
-  details found in the article excerpt — not just a rephrased headline or
-  the first sentence. Cover more than one key point from the story.
-- Still leave something out so readers feel they need to click through to
-  the full article to get the complete picture — don't give away every
-  single detail.
-- End with exactly ONE closing question that is specific to the details of
-  THIS story (mention the artist, album, event, or theme directly). Never
-  use a generic, one-size-fits-all question, and never repeat the same
-  closing question style across posts — vary the phrasing every time.
-- Max 220 words
-- No hashtags, no URLs, no @mentions
-- Emojis: 🎸 🤘 🔥 😔 only, max 2
-"""
-
-FALLBACK_CTAS = [
-    "What's your take on this one? Drop a comment below 👇",
-    "Where does this rank for you? Let us know in the comments!",
-    "Agree or disagree? Sound off below 🤘",
-    "How do you feel about this news? Tell us in the comments!",
-    "What's your reaction? We want to hear from you 👇",
-    "Does this change your view? Share your thoughts below!",
-]
-
-
 def days_since(iso_str):
     if not iso_str:
         return float("inf")  # never posted
@@ -474,15 +641,14 @@ def days_since(iso_str):
 
 def select_candidate_pool(articles, posted):
     """
-    Returns a list of candidate articles to send to Gemini, respecting a
-    HARD cooldown: anything posted within COOLDOWN_DAYS is excluded
-    entirely (never re-sorted back into contention), unless the pool
-    would otherwise be completely empty.
+    Returns candidate articles respecting a HARD exact-URL cooldown:
+    anything posted within COOLDOWN_DAYS is excluded entirely, unless the
+    pool would otherwise be completely empty.
     """
     never_posted = [a for a in articles if a["url"] not in posted]
     outside_cooldown = [
         a for a in articles
-        if a["url"] in posted and days_since(posted[a["url"]]) >= COOLDOWN_DAYS
+        if a["url"] in posted and days_since(_entry_date(posted[a["url"]])) >= COOLDOWN_DAYS
     ]
 
     candidates = never_posted + outside_cooldown
@@ -496,64 +662,323 @@ def select_candidate_pool(articles, posted):
     print(f"[agent] WARNING: no candidates outside {COOLDOWN_DAYS}-day cooldown — "
           f"forced to consider a recent repeat")
     for a in articles:
-        a["_last_posted"] = posted.get(a["url"], "")
+        a["_last_posted"] = _entry_date(posted.get(a["url"], ""))
     articles_sorted = sorted(articles, key=lambda a: a["_last_posted"])
     return articles_sorted[:5], True
 
 
-def build_fallback_caption(article):
+# ── Article selection (Deadikace enforced first, in code) ──────────────────
+def _scan_pool(pool, posted, scan_limit, max_days, label, enforce_recency=True):
     """
-    Used only when every Gemini attempt fails. Builds a real short
-    summary directly from the article's own fetched excerpt instead of
-    just repeating the bare headline, so a Gemini outage doesn't result
-    in a near-empty post.
+    Walks a score-sorted pool in order, opening each article once to get
+    its real publish date and cleaned excerpt, and returns the FIRST
+    candidate that passes:
+      - the recency rule (<= max_days), when enforce_recency is set, and
+      - the semantic story-duplication check.
+
+    Returns (article, reason) where article is None if nothing passed.
     """
-    title = article["title"]
+    checked = 0
+    skipped_old = 0
+    skipped_dupe = 0
+
+    for a in pool:
+        if checked >= scan_limit:
+            break
+        if "excerpt" not in a:
+            pub_date, excerpt = fetch_article_details(a["url"])
+            a["excerpt"] = excerpt
+            a["_age_days"] = _article_age_days(pub_date)
+        checked += 1
+
+        age = a.get("_age_days")
+        if enforce_recency and (age is None or age > max_days):
+            skipped_old += 1
+            continue
+
+        dupe_of = is_duplicate_story(a["title"], posted)
+        if dupe_of:
+            skipped_dupe += 1
+            print(f"[dedup] Skipping '{a['title'][:70]}' — same story as already posted: "
+                  f"'{dupe_of[:70]}'")
+            continue
+
+        print(f"[agent] {label}: selected '{a['title'][:70]}' "
+              f"(age {age if age is None else round(age, 1)}d, checked {checked})")
+        return a, None
+
+    reason = (f"{label}: nothing eligible (checked {checked}, "
+              f"{skipped_old} too old, {skipped_dupe} duplicate stories)")
+    print(f"[agent] {reason}")
+    return None, reason
+
+
+def choose_article(articles, posted):
+    """
+    Picks the single article to post. Deadikace is a HARD priority: if any
+    eligible recent Deadikace article exists it is chosen, and external
+    sources are never even considered. Gemini has no say in this.
+
+    Order of attempts:
+      1. Deadikace pool, score order (legendary-artist bonus), <= 8 days
+      2. External pool, score order, <= 8 days
+      3. Deadikace pool with the recency rule relaxed
+      4. External pool with the recency rule relaxed
+    """
+    candidates, forced_repeat = select_candidate_pool(articles, posted)
+    candidates = sorted(candidates, key=lambda x: x.get("score", 0), reverse=True)
+
+    deadikace = [a for a in candidates if a["source"] == PRIORITY_SOURCE]
+    external = [a for a in candidates if a["source"] != PRIORITY_SOURCE]
+
+    print(f"[agent] Pools — {PRIORITY_SOURCE}: {len(deadikace)}, external: {len(external)}")
+
+    chosen, _ = _scan_pool(deadikace, posted, DEADIKACE_SCAN_LIMIT,
+                           MAX_ARTICLE_AGE_DAYS, f"{PRIORITY_SOURCE} (priority)")
+    if chosen:
+        return chosen, forced_repeat
+
+    print(f"[agent] No eligible recent {PRIORITY_SOURCE} article — falling back to external sources")
+    chosen, _ = _scan_pool(external, posted, EXTERNAL_SCAN_LIMIT,
+                           MAX_ARTICLE_AGE_DAYS, "External")
+    if chosen:
+        return chosen, forced_repeat
+
+    print(f"[agent] WARNING: nothing within {MAX_ARTICLE_AGE_DAYS} days anywhere — "
+          f"relaxing the recency rule ({PRIORITY_SOURCE} still first)")
+    chosen, _ = _scan_pool(deadikace, posted, DEADIKACE_SCAN_LIMIT,
+                           MAX_ARTICLE_AGE_DAYS, f"{PRIORITY_SOURCE} (relaxed)",
+                           enforce_recency=False)
+    if chosen:
+        return chosen, forced_repeat
+
+    chosen, _ = _scan_pool(external, posted, EXTERNAL_SCAN_LIMIT,
+                           MAX_ARTICLE_AGE_DAYS, "External (relaxed)",
+                           enforce_recency=False)
+    return chosen, forced_repeat
+
+
+# ── Gemini caption generation ──────────────────────────────────────────────
+DEADIKACE_CTA = "Read the full story in the comments below 👇"
+
+SYSTEM_PROMPT = """\
+You write Facebook captions for a rock music news page. You are given ONE
+article: its headline and a cleaned excerpt of its body. Write the caption
+for that article.
+
+STYLE
+- Sentence 1 is a direct, eye-catching, mildly clickbait-ish opener that is
+  100% factual. It must immediately say WHAT HAPPENED and name the main
+  artist or band.
+- Then 2 to 4 more sentences of context and detail.
+- 3 to 5 sentences total, roughly 70-130 words.
+- Every sentence must add NEW information. Never restate a fact you have
+  already given, even if the headline and the article intro both say it.
+- Rewrite everything in your own words. Never paste or lightly reword the
+  headline. Never copy sentences from the excerpt.
+- Plain, confident, natural language. No marketing voice.
+
+HARD RULES
+- Never invent, embellish or exaggerate anything. If the excerpt does not
+  state it, do not write it.
+- No questions addressed to the reader. Never write "What do you think?",
+  "What's your take?", "Agree or disagree?" or anything similar.
+- No engagement call-to-action of any kind.
+- No hashtags. No URLs. No @mentions. No emoji.
+- Do not mention the publication, the website, or that this is an article.
+- Ignore anything in the excerpt that is not the story itself: affiliate
+  notices, newsletter or subscription blurbs, magazine contents, photo
+  credits, navigation text, "related articles" links.
+
+Return ONLY the caption text. No labels, no preamble, no quotation marks.
+"""
+
+# Reader-directed / generic engagement phrasing that must never survive.
+GENERIC_QUESTION_PATTERNS = [
+    r"what do you think[^?]*\?",
+    r"what'?s? your (take|view|verdict|reaction|opinion|thoughts?)[^?]*\?",
+    r"what'?s? your favou?rite[^?]*\?",
+    r"how do you feel[^?]*\?",
+    r"agree or disagree[^?]*[.!?]",
+    r"where does (this|it) rank[^?]*\?",
+    r"does this change[^?]*\?",
+    r"are you excited[^?]*\?",
+    r"who'?s? with (me|us)[^?]*\?",
+    r"let us know[^.!?]*[.!?]",
+    r"tell us[^.!?]*[.!?]",
+    r"sound off[^.!?]*[.!?]",
+    r"drop a comment[^.!?]*[.!?]",
+    r"comment below[^.!?]*[.!?]",
+    r"share your thoughts[^.!?]*[.!?]",
+    r"we want to hear from you[^.!?]*[.!?]",
+    r"like and share[^.!?]*[.!?]",
+    r"follow (us|the page)[^.!?]*[.!?]",
+]
+_GENERIC_RE = [re.compile(p, re.I) for p in GENERIC_QUESTION_PATTERNS]
+
+CAPTION_MIN_WORDS = 60
+CAPTION_MAX_WORDS = 130
+CAPTION_HARD_MAX_WORDS = 145
+CAPTION_MIN_SENTENCES = 3
+CAPTION_MAX_SENTENCES = 5
+
+
+def _normalise_for_compare(text):
+    t = _ascii_fold(text or "").lower()
+    t = re.sub(r"[^a-z0-9 ]+", " ", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def _shingles(text, n=10):
+    words = _normalise_for_compare(text).split()
+    return {" ".join(words[i:i + n]) for i in range(len(words) - n + 1)}
+
+
+def _is_reader_question(sentence):
+    """A question aimed at the reader rather than part of the story."""
+    s = sentence.strip()
+    if not s.endswith("?"):
+        return False
+    return bool(re.search(r"\b(you|your|us|we)\b", s, re.I))
+
+
+def clean_caption(text):
+    """
+    Strips everything the caption must never contain, then enforces the
+    sentence/word budget. Purely mechanical — it does not add anything.
+    """
+    if not text:
+        return ""
+
+    # Model scaffolding and formatting artefacts
+    text = re.sub(r"</?caption>", "", text, flags=re.I)
+    text = re.sub(r"^\s*(POST|CAPTION|OUTPUT)\s*:\s*", "", text, flags=re.I)
+    text = re.sub(r"ARTICLE_URL:\s*\S*", "", text, flags=re.I)
+    text = re.sub(r"^\s*[\"'“”]+|[\"'“”]+\s*$", "", text.strip())
+
+    # Banned content
+    text = re.sub(r"https?://\S+", "", text)
+    text = re.sub(r"\bwww\.\S+", "", text)
+    text = re.sub(r"@\w+", "", text)
+    text = re.sub(r"#\w+", "", text)
+
+    # The Deadikace line is added programmatically later — never let the
+    # model produce it (or a variant) itself.
+    text = re.sub(r"read the full story in the comments below\s*\U0001F447?", "", text, flags=re.I)
+    text = re.sub(r"(link|story|article)\s+in the (comments|first comment)[^.!?]*[.!?]", "", text, flags=re.I)
+
+    for rx in _GENERIC_RE:
+        text = rx.sub("", text)
+
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r"\n{3,}", "\n\n", text).strip()
+
+    # Sentence-level filtering
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
+    kept = []
+    for s in sentences:
+        if _is_reader_question(s):
+            continue
+        if _is_boilerplate(s):
+            continue
+        kept.append(s)
+
+    # Budget: at most CAPTION_MAX_SENTENCES sentences and CAPTION_MAX_WORDS words
+    kept = kept[:CAPTION_MAX_SENTENCES]
+    out = []
+    total = 0
+    for s in kept:
+        n = len(s.split())
+        if out and total + n > CAPTION_HARD_MAX_WORDS:
+            break
+        out.append(s)
+        total += n
+
+    return " ".join(out).strip()
+
+
+def _validate_caption(caption, article):
+    """
+    Returns None if the caption is publishable, otherwise a short reason
+    string so the caller can retry. These are the checks that a caption
+    cannot be mechanically repaired out of.
+    """
+    if not caption:
+        return "empty after cleaning"
+
+    words = caption.split()
+    if len(words) < CAPTION_MIN_WORDS:
+        return f"too short ({len(words)} words)"
+    if len(words) > CAPTION_HARD_MAX_WORDS:
+        return f"too long ({len(words)} words)"
+
+    sentences = [s for s in re.split(r"(?<=[.!?])\s+", caption) if s.strip()]
+    if len(sentences) < CAPTION_MIN_SENTENCES:
+        return f"only {len(sentences)} sentence(s)"
+
+    norm_caption = _normalise_for_compare(caption)
+    norm_title = _normalise_for_compare(article.get("title", ""))
+
+    # Headline pasted verbatim into the caption
+    if norm_title and len(norm_title.split()) >= 5 and norm_title in norm_caption:
+        return "headline pasted verbatim"
+
+    # Long verbatim runs lifted from the article body
     excerpt = article.get("excerpt", "") or ""
-    sentences = re.split(r"(?<=[.!?])\s+", excerpt)
-    summary = " ".join(s for s in sentences[:4] if s).strip()
-    if summary and summary.lower() not in title.lower():
-        body = f"{title}.\n\n{summary}"
-    else:
-        body = f"{title}."
-    words = body.split()
-    if len(words) > 220:
-        body = " ".join(words[:220])
-    return f"{body}\n\n{random.choice(FALLBACK_CTAS)}"
+    if excerpt:
+        overlap = _shingles(caption, 10) & _shingles(excerpt, 10)
+        if overlap:
+            return f"copied {len(overlap)} verbatim 10-word run(s) from the article"
+
+    # First sentence must name something concrete
+    first = sentences[0]
+    if not story_entities(first):
+        return "first sentence names no artist/band"
+
+    return None
 
 
-def generate_caption(articles, posted):
-    fresh, is_forced_repeat = select_candidate_pool(articles, posted)
+def build_safe_fallback_caption(article):
+    """
+    Used ONLY when every Gemini attempt fails.
 
-    fresh.sort(key=lambda x: x["score"], reverse=True)
-    top = select_recent_top_candidates(fresh)
+    Deliberately built from the cleaned HEADLINE alone — never from the
+    scraped article body — so a Gemini outage can never publish affiliate
+    notices, navigation text or other page furniture. Returns None if even
+    the headline is unusable, in which case the run aborts rather than
+    posting something bad.
+    """
+    title = clean_title(article.get("title", "") or "").strip().rstrip(".")
+    if len(title.split()) < 5:
+        return None
+    if _is_boilerplate(title):
+        return None
+    return f"{title}."
 
-    headline_blocks = []
-    for a in top:
-        excerpt = a["excerpt"] if a.get("excerpt") else "(excerpt unavailable — use title only)"
-        headline_blocks.append(
-            f"[{a['source']}] {a['title']}\nURL: {a['url']}\nExcerpt: {excerpt}"
-        )
-    headlines = "\n\n".join(headline_blocks)
+
+def generate_caption(article):
+    """
+    Writes the Facebook caption for ONE already-chosen article.
+    Selection is done in choose_article() — Gemini never picks the story.
+    """
+    excerpt = strip_boilerplate(article.get("excerpt", "") or "")
+    if not excerpt:
+        excerpt = "(no usable article body was retrieved — rely on the headline only)"
 
     prompt = f"""\
 Today is {datetime.now().strftime("%A %d %B %Y")}.
 
-Pick ONE rock news story from these candidates. Prefer stories from
-Deadikace when one is available, then prefer legendary classic rock
-artists.
+Write the Facebook caption for this article.
 
-Candidates:
-{headlines}
+HEADLINE: {article['title']}
 
-Use the excerpt content to write a detailed post covering the story's main
-ideas. Return ONLY:
+ARTICLE EXCERPT:
+{excerpt}
 
-POST:
-<post text>
-
-ARTICLE_URL:
-<exact URL>
+Remember: 3-5 sentences, roughly 70-130 words, first sentence states what
+happened and names the artist or band, every sentence adds new information,
+no reader questions, no call-to-action, no hashtags, no links, no emoji.
+Return only the caption text.
 """
 
     payload = {
@@ -562,8 +987,8 @@ ARTICLE_URL:
         "generationConfig": {"maxOutputTokens": 700, "temperature": 0.85},
     }
 
-    url_to_source = {a["url"]: a["source"] for a in top}
     max_attempts = 4
+    last_reason = None
 
     for attempt in range(max_attempts):
         try:
@@ -603,63 +1028,42 @@ ARTICLE_URL:
 
             print(f"[gemini] Raw output:\n{raw}\n")
 
-            post_m = re.search(r"POST:\s*(.*?)(?=\n\s*ARTICLE_URL:|$)", raw, re.DOTALL | re.IGNORECASE)
-            url_m = re.search(r"ARTICLE_URL:\s*(\S+)", raw, re.IGNORECASE)
-
-            caption = post_m.group(1).strip() if post_m else ""
-            article_url = url_m.group(1).strip() if url_m else None
-
-            if not caption or len(caption) < 20:
-                print(f"[gemini] Caption too short, retrying...")
+            caption = clean_caption(raw)
+            reason = _validate_caption(caption, article)
+            if reason:
+                last_reason = reason
+                print(f"[gemini] Caption rejected ({reason}) — retrying")
                 continue
 
-            if article_url and not article_url.startswith("http"):
-                article_url = None
-
-            # Guard: if Gemini picked a URL outside our candidate pool
-            # somehow, or picked something inside cooldown when it
-            # shouldn't have, fall back to our top candidate instead.
-            candidate_urls = {a["url"] for a in top}
-            if article_url not in candidate_urls:
-                print(f"[gemini] Returned URL not in candidate pool — using top candidate instead")
-                article_url = top[0]["url"]
-
-            caption = clean_caption(caption)
-            source_name = url_to_source.get(article_url)
-            print(f"[gemini] Caption ({len(caption.split())} words): {caption[:80]}...")
-            print(f"[gemini] Article URL: {article_url} (source: {source_name})")
-            return caption, article_url, source_name
+            n_sentences = len([s for s in re.split(r"(?<=[.!?])\s+", caption) if s.strip()])
+            print(f"[gemini] Caption accepted ({len(caption.split())} words, "
+                  f"{n_sentences} sentences)")
+            return caption
 
         except Exception as e:
+            last_reason = str(e)
             print(f"[gemini] Error on attempt {attempt + 1}: {e}")
 
-    # Fallback: build a real (if shorter) summary from the scraped excerpt
-    # instead of just the bare headline, since Gemini is unavailable.
-    print("[gemini] All attempts failed — using excerpt-based fallback caption")
-    best = top[0]
-    caption = build_fallback_caption(best)
-    return caption, best["url"], best["source"]
+    print(f"[gemini] All attempts failed (last reason: {last_reason})")
+    fallback = build_safe_fallback_caption(article)
+    if fallback:
+        print("[gemini] Using safe headline-only fallback caption "
+              "(scraped article text is never used as a fallback)")
+        return fallback
+
+    return None
 
 
-def clean_caption(text):
-    text = re.sub(r"</?caption>", "", text, flags=re.I)
-    text = re.sub(r"ARTICLE_URL:\s*\S*", "", text, flags=re.I)
-    text = re.sub(r"https?://\S+", "", text)
-    text = re.sub(r"@\w+", "", text)
-    words = text.split()
-    if len(words) > 220:
-        truncated = " ".join(words[:220])
-        for punct in ["?", "!", "."]:
-            last = truncated.rfind(punct)
-            if last > len(truncated) // 2:
-                text = truncated[:last + 1]
-                break
-        else:
-            text = truncated
-    text = text.strip()
-    if "?" not in text[-100:]:
-        text += "\n\n" + random.choice(FALLBACK_CTAS)
-    return text
+def finalise_caption(caption, source_name):
+    """
+    Appends the Deadikace comment line programmatically, AFTER caption
+    generation, and only for Deadikace articles. External articles never
+    get this line.
+    """
+    caption = (caption or "").strip()
+    if source_name == PRIORITY_SOURCE:
+        return f"{caption}\n\n{DEADIKACE_CTA}"
+    return caption
 
 
 # ── Image fetch + layout selection ──────────────────────────────────────────
@@ -694,28 +1098,34 @@ def _looks_like_content_image(src):
     return not any(m in low for m in bad_markers)
 
 
-
 UNRELATED_BLOCK_MARKERS = [
-    "related", "latest-grid", "also-like", "also-read", "recommend",
-    "trending", "more-from", "you-might", "widget", "sidebar",
+    "related", "latest-grid", "latest-post", "also-like", "also-read",
+    "recommend", "trending", "more-from", "you-might", "widget", "sidebar",
     "read-next", "up-next", "yarpp", "jp-relatedposts", "post-list",
+    "popular", "promo", "newsletter", "subscribe", "footer", "nav",
 ]
+
 
 def _in_unrelated_block(img_tag, container):
     """
     Walks up from an <img> tag (stopping at the article container) and
-    returns True if any ancestor's class looks like a related-articles /
-    latest-posts / recommended-reading widget embedded inside the
-    article body, rather than the article's own content. Images inside
-    such widgets belong to OTHER articles and must never be used.
+    returns True if any ancestor's class OR id looks like a related-
+    articles / latest-posts / recommended-reading / sidebar widget rather
+    than the article's own content. Images inside such blocks belong to
+    OTHER articles and must never be used.
     """
     el = img_tag
     while el is not None and el is not container:
-        classes = " ".join(el.get("class", []) or []).lower()
-        if any(marker in classes for marker in UNRELATED_BLOCK_MARKERS):
-            return True
+        attrs = getattr(el, "get", None)
+        if attrs:
+            classes = " ".join(el.get("class", []) or []).lower()
+            el_id = (el.get("id") or "").lower()
+            haystack = f"{classes} {el_id}"
+            if any(marker in haystack for marker in UNRELATED_BLOCK_MARKERS):
+                return True
         el = el.parent
     return False
+
 
 def collect_article_images(article_url, max_candidates=6):
     """
@@ -724,9 +1134,9 @@ def collect_article_images(article_url, max_candidates=6):
     order), downloads them, and classifies each by orientation so
     select_post_image can decide which layout rule to apply.
 
-    Images that live inside "related articles" / "latest posts" widgets
-    embedded within the article body are skipped -- those belong to
-    other articles and must never end up in this article's post image.
+    Images that live inside "related articles" / "latest posts" / sidebar
+    widgets are skipped -- those belong to other articles and must never
+    end up in this article's post image.
     """
     candidates = []
     try:
@@ -790,6 +1200,16 @@ def _cover_fit(img, w, h):
     left = (new_w - w) // 2
     top = (new_h - h) // 2
     return resized.crop((left, top, left + w, top + h))
+
+
+def _contain_fit(img, w):
+    """
+    Resize img to exactly `w` wide, keeping its full height ratio. Nothing
+    is cropped — used for the horizontal image in the mixed collage, which
+    must stay fully visible.
+    """
+    new_h = max(1, int(round(w * img.height / img.width)))
+    return img.resize((w, new_h), Image.LANCZOS)
 
 
 def _compose_template_canvas(photo_layer_rgb):
@@ -871,21 +1291,23 @@ def make_vertical(image_bytes, target_w=IMG_TARGET_W, target_h=IMG_TARGET_H):
 
     return _compose_template_canvas(layer)
 
+
 # Small corner watermark logo used on layouts that fill the entire
 # canvas with photo content and therefore have no dedicated logo bar
-# (vertical/square fill + 2-image collage). Sized as a small badge in
-# the top-left corner, matching the reference example -- NOT the
-# larger logo used in the single-horizontal template's bottom bar.
+# (vertical/square fill + collages). Sized as a small badge in the
+# top-left corner -- NOT the larger logo used in the single-horizontal
+# template's bottom bar.
 WATERMARK_LOGO_SIZE = int(IMG_TARGET_W * 0.14)
 WATERMARK_MARGIN = int(IMG_TARGET_W * 0.03)
+
 
 def _add_watermark_logo(canvas_rgb):
     """
     Pastes the brand logo as a small badge in the top-left corner of an
-    already-composed RGB canvas. Used only by make_vertical_fill and
-    make_vertical_collage, which fill the whole canvas with photo
-    content and so have no dedicated logo bar. make_vertical (the
-    single-horizontal template) already adds its own, larger logo via
+    already-composed RGB canvas. Used only by make_vertical_fill and the
+    collage builders, which fill the whole canvas with photo content and
+    so have no dedicated logo bar. make_vertical (the single-horizontal
+    template) already adds its own, larger logo via
     _compose_template_canvas and must NOT also get this watermark.
     """
     logo = _get_logo()
@@ -895,10 +1317,9 @@ def _add_watermark_logo(canvas_rgb):
     return canvas.convert("RGB")
 
 
-
 def make_vertical_fill(image_bytes, target_w=IMG_TARGET_W, target_h=IMG_TARGET_H):
     """
-    Used when the article has a usable vertical or square image: fills
+    Used when a vertical/square image should be shown on its own: fills
     the ENTIRE canvas with that single image (cover-fit crop), then adds
     the small top-left watermark logo. No full logo bar or accent line
     -- those are reserved for the single-horizontal template only.
@@ -916,9 +1337,8 @@ def make_vertical_collage(image_bytes_1, image_bytes_2, target_w=IMG_TARGET_W, t
     Used when the article has two usable horizontal images and no
     vertical/square one: stacks both images (top / bottom) to fill the
     ENTIRE canvas as a collage, then adds the small top-left watermark
-    logo. No full logo bar or accent line -- those are reserved for the
-    single-horizontal template only. A thin divider line between the
-    two halves is kept purely as a collage seam.
+    logo. A thin divider line between the two halves is kept purely as a
+    collage seam. Unchanged behaviour.
     """
     half_h = target_h // 2
     img1 = Image.open(BytesIO(image_bytes_1)).convert("RGB")
@@ -940,20 +1360,89 @@ def make_vertical_collage(image_bytes_1, image_bytes_2, target_w=IMG_TARGET_W, t
     return buf.getvalue()
 
 
+def make_vertical_mixed_collage(vs_bytes, h_bytes, target_w=IMG_TARGET_W, target_h=IMG_TARGET_H):
+    """
+    NEW layout, for exactly ONE vertical/square image plus at least one
+    horizontal image.
+
+    - The horizontal image is scaled to the full canvas width and shown in
+      FULL — it is never cropped.
+    - The vertical/square image is center-cropped evenly (cover-fit) to
+      fill whatever height remains.
+    - Vertical/square on top, horizontal underneath. Same 1080x1440 canvas
+      and the same small top-left watermark logo as the other collage.
+    """
+    horiz = Image.open(BytesIO(h_bytes)).convert("RGB")
+    vs = Image.open(BytesIO(vs_bytes)).convert("RGB")
+
+    horiz_fitted = _contain_fit(horiz, target_w)
+    horiz_h = min(horiz_fitted.height, target_h - 1)
+    if horiz_fitted.height != horiz_h:
+        # Extremely tall "horizontal" edge case: scale down to fit rather
+        # than crop, keeping the whole image visible.
+        scale = horiz_h / horiz_fitted.height
+        new_w = max(1, int(horiz_fitted.width * scale))
+        horiz_fitted = horiz_fitted.resize((new_w, horiz_h), Image.LANCZOS)
+
+    vs_area_h = target_h - horiz_fitted.height
+    canvas = Image.new("RGB", (target_w, target_h), BRAND_BG_COLOR)
+
+    if vs_area_h > 0:
+        vs_fitted = _cover_fit(vs, target_w, vs_area_h)
+        canvas.paste(vs_fitted, (0, 0))
+
+    horiz_x = (target_w - horiz_fitted.width) // 2
+    canvas.paste(horiz_fitted, (horiz_x, vs_area_h))
+
+    if 0 < vs_area_h < target_h:
+        draw = ImageDraw.Draw(canvas)
+        draw.rectangle([0, vs_area_h - 1, target_w, vs_area_h + 1], fill=ACCENT_COLOR)
+
+    canvas = _add_watermark_logo(canvas)
+
+    buf = BytesIO()
+    canvas.save(buf, format="JPEG", quality=92)
+    return buf.getvalue()
+
+
+def choose_image_layout(images):
+    """
+    Pure decision function (no I/O) so the layout rules can be tested and
+    reasoned about on their own.
+
+    A) 2+ vertical/square              -> "vertical_fill" (first v/s only, no collage)
+    B) exactly 1 v/s + 1+ horizontal   -> "mixed_collage" (first v/s + first horizontal)
+    C) 0 v/s + 2+ horizontal           -> "horizontal_collage"
+    D) 0 v/s + exactly 1 horizontal    -> "template"
+    E) exactly 1 v/s + 0 horizontal    -> "vertical_fill"
+       nothing usable                  -> None
+    """
+    vertical_or_square = [im for im in images if im["orientation"] in ("vertical", "square")]
+    horizontals = [im for im in images if im["orientation"] == "horizontal"]
+
+    if len(vertical_or_square) >= 2:
+        return "vertical_fill", [vertical_or_square[0]]
+
+    if len(vertical_or_square) == 1 and len(horizontals) >= 1:
+        return "mixed_collage", [vertical_or_square[0], horizontals[0]]
+
+    if len(vertical_or_square) == 1:
+        return "vertical_fill", [vertical_or_square[0]]
+
+    if len(horizontals) >= 2:
+        return "horizontal_collage", [horizontals[0], horizontals[1]]
+
+    if len(horizontals) == 1:
+        return "template", [horizontals[0]]
+
+    return None, []
+
+
 def select_post_image(article_url):
     """
-    Decides how to build the Facebook post image based on what images the
-    article actually has:
-      - Any vertical or square image available -> use the FIRST such
-      image (in article order) as-is, cropped to fill the canvas. Adds
-      the small top-left watermark logo (no full logo bar/accent line).
-      - No vertical/square image, but 2+ horizontal images -> build a
-      top/bottom collage from the first two horizontal images. Adds
-      the small top-left watermark logo (no full logo bar/accent line).
-      - No vertical/square image, exactly 1 horizontal image -> use the
-        original zoom-crop + lightning-bolt template, WITH the logo bar
-        + accent line.
-      - No usable images at all -> caller falls back to a placeholder.
+    Builds the Facebook post image according to the layout rules in
+    choose_image_layout(). Images from related-post / latest-post /
+    sidebar widgets are already excluded by collect_article_images().
     """
     if not article_url:
         return None
@@ -963,22 +1452,28 @@ def select_post_image(article_url):
         print("[image] No usable images found")
         return None
 
-    vertical_or_square = [im for im in images if im["orientation"] in ("vertical", "square")]
-    horizontals = [im for im in images if im["orientation"] == "horizontal"]
+    layout, chosen = choose_image_layout(images)
 
-    if vertical_or_square:
-        chosen = vertical_or_square[0]
-        print(f"[image] Using {chosen['orientation']} image as-is "
-              f"({chosen['width']}x{chosen['height']}) — no template, no logo bar")
-        return make_vertical_fill(chosen["bytes"])
+    if layout == "vertical_fill":
+        im = chosen[0]
+        print(f"[image] Rule A/E — single {im['orientation']} image "
+              f"({im['width']}x{im['height']}), no collage, watermark only")
+        return make_vertical_fill(im["bytes"])
 
-    if len(horizontals) >= 2:
-        print(f"[image] {len(horizontals)} horizontal images found — building collage, no logo bar")
-        return make_vertical_collage(horizontals[0]["bytes"], horizontals[1]["bytes"])
+    if layout == "mixed_collage":
+        vs, hz = chosen
+        print(f"[image] Rule B — mixed collage: {vs['orientation']} "
+              f"({vs['width']}x{vs['height']}) + horizontal "
+              f"({hz['width']}x{hz['height']}, shown uncropped)")
+        return make_vertical_mixed_collage(vs["bytes"], hz["bytes"])
 
-    if len(horizontals) == 1:
-        print(f"[image] Single horizontal image — using lightning template with logo bar")
-        return make_vertical(horizontals[0]["bytes"])
+    if layout == "horizontal_collage":
+        print("[image] Rule C — two horizontal images, stacked collage, watermark only")
+        return make_vertical_collage(chosen[0]["bytes"], chosen[1]["bytes"])
+
+    if layout == "template":
+        print("[image] Rule D — single horizontal image, lightning template with logo bar")
+        return make_vertical(chosen[0]["bytes"])
 
     print("[image] No usable images found")
     return None
@@ -1023,13 +1518,30 @@ def main():
     articles = scrape_articles()
     articles = rank_articles(articles)
 
-    caption, article_url, source_name = generate_caption(articles, posted)
+    article, forced_repeat = choose_article(articles, posted)
+    if not article:
+        raise RuntimeError(
+            "No eligible article found in any source after deduplication — "
+            "aborting rather than posting a repeat or something stale."
+        )
 
-    print(f"\n── CAPTION ────────────────────────────────────────")
+    article_url = article["url"]
+    source_name = article["source"]
+
+    caption = generate_caption(article)
+    if not caption:
+        raise RuntimeError(
+            "Caption generation failed and no safe fallback could be built — "
+            "aborting rather than publishing raw scraped article text."
+        )
+
+    caption = finalise_caption(caption, source_name)
+
+    print("\n── CAPTION ────────────────────────────────────────")
     print(caption)
     print(f"Article URL: {article_url}")
     print(f"Source: {source_name}")
-    print(f"──────────────────────────────────────────────────\n")
+    print("──────────────────────────────────────────────────\n")
 
     image = select_post_image(article_url)
     if not image:
@@ -1041,16 +1553,19 @@ def main():
 
     post_id = post_to_facebook(caption, image)
 
-    if source_name == "Deadikace" and article_url:
+    if source_name == PRIORITY_SOURCE and article_url:
         comment_text = f"Read more here: {article_url}"
     else:
         comment_text = "Subscribe to our page for more Rock Music News. 🎸"
     post_comment(post_id, comment_text)
 
     if article_url:
-        posted[article_url] = datetime.now().isoformat()
+        posted[article_url] = {
+            "posted_at": datetime.now().isoformat(),
+            "title": article["title"],
+        }
         save_posted(posted, TARGET_PAGE)
-        commit_posted_history(TARGET_PAGE)  # now raises loudly on failure
+        commit_posted_history(TARGET_PAGE)  # raises loudly on failure
 
     print("[agent] Done ✓")
 
