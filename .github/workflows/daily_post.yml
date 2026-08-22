@@ -32,3 +32,5 @@ jobs:
           FB_PAGE_TOKEN_DEADIKACE: ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
           TARGET_PAGE: "A"
           LASTFM_API_KEY:          ${{ secrets.LASTFM_API_KEY }}
+          WP_API_BASE_URL:          ${{ secrets.WP_API_BASE_URL }}
+          WP_PROXY_TOKEN:           ${{ secrets.WP_PROXY_TOKEN }}
