@@ -72,6 +72,8 @@ FB_PAGE_TOKEN = os.environ["FB_PAGE_TOKEN"]
 FB_PAGE_ID_DEADIKACE = os.environ["FB_PAGE_ID_DEADIKACE"]
 FB_PAGE_TOKEN_DEADIKACE = os.environ["FB_PAGE_TOKEN_DEADIKACE"]
 TARGET_PAGE = os.environ.get("TARGET_PAGE", "A")
+WP_API_BASE_URL = os.environ.get("WP_API_BASE_URL", "").rstrip("/")
+WP_PROXY_TOKEN = os.environ.get("WP_PROXY_TOKEN", "")
 
 # ── Gemini endpoint resolution ─────────────────────────────────────────────
 # The hardcoded gemini-2.5-flash endpoint began returning 404 (Google retires
@@ -152,6 +154,8 @@ PRIORITY_SOURCE = "Deadikace"
 SOURCE_PRIORITY = {
     "Deadikace": 1000,
 }
+
+_deadikace_post_cache = {}
 
 DATA_FILE_A = "posted_articles_A.json"
 DATA_FILE_DEADIKACE = "posted_articles_DEADIKACE.json"
@@ -815,6 +819,52 @@ def is_duplicate_story(title, posted, within_days=STORY_DEDUP_DAYS):
 
 
 # ── Scraper ────────────────────────────────────────────────────────────────
+def _deadikace_proxy_headers():
+    return {
+        **SCRAPE_HEADERS,
+        **({"X-Deadikace-Proxy-Token": WP_PROXY_TOKEN} if WP_PROXY_TOKEN else {}),
+        "Accept": "application/json",
+    }
+
+
+def _fetch_deadikace_posts():
+    """Reads published Deadikace posts through the restricted Worker.
+
+    Returned article links remain the canonical deadikace.com URLs. The REST
+    response is cached for later headline/excerpt/date extraction so selected
+    Deadikace articles do not need a second public-HTML request.
+    """
+    if not WP_API_BASE_URL or not WP_PROXY_TOKEN:
+        return None, "WP_API_BASE_URL or WP_PROXY_TOKEN is not configured"
+
+    endpoint = f"{WP_API_BASE_URL}/wp-json/wp/v2/posts"
+    params = {
+        "per_page": 30,
+        "_fields": "link,title,date,excerpt,content,slug",
+    }
+    try:
+        r = requests.get(
+            endpoint,
+            params=params,
+            headers=_deadikace_proxy_headers(),
+            timeout=(12, 30),
+        )
+        r.raise_for_status()
+        posts = r.json()
+        articles = []
+        for post in posts:
+            link = (post.get("link") or "").strip()
+            title_html = (post.get("title") or {}).get("rendered", "")
+            title = clean_title(BeautifulSoup(title_html, "html.parser").get_text(" ", strip=True))
+            if not link or len(title) < 20:
+                continue
+            _deadikace_post_cache[link] = post
+            articles.append({"title": title, "url": link, "source": PRIORITY_SOURCE})
+        return articles, None
+    except Exception as e:
+        return None, e
+
+
 def _fetch_source_html(name, url):
     """
     Fetches a source listing page with retries and widening timeouts.
@@ -851,6 +901,25 @@ def scrape_articles():
     seen_urls = set()
     for name, url, selector in SOURCES:
         print(f"[scraper] Fetching {name}...")
+
+        if name == PRIORITY_SOURCE and WP_API_BASE_URL and WP_PROXY_TOKEN:
+            proxy_articles, error = _fetch_deadikace_posts()
+            if proxy_articles is None:
+                print(f"[scraper] {name}: proxy REST request failed — {error}")
+                status[name] = {"reachable": False, "count": 0, "error": str(error)}
+            else:
+                for article in proxy_articles:
+                    if article["url"] not in seen_urls:
+                        seen_urls.add(article["url"])
+                        articles.append(article)
+                status[name] = {
+                    "reachable": True,
+                    "count": len(proxy_articles),
+                    "error": None,
+                }
+                print(f"[scraper] {name}: {len(proxy_articles)} articles found via protected REST proxy")
+            continue
+
         html, error = _fetch_source_html(name, url)
         if html is None:
             print(f"[scraper] {name}: UNREACHABLE after {SOURCE_FETCH_ATTEMPTS} attempts — {error}")
@@ -933,6 +1002,37 @@ def fetch_article_details(url, max_chars=1500):
     pub_date = None
     excerpt = ""
     page_title = ""
+
+    cached_post = _deadikace_post_cache.get(url)
+    if cached_post:
+        page_title = clean_title(
+            BeautifulSoup(
+                (cached_post.get("title") or {}).get("rendered", ""),
+                "html.parser",
+            ).get_text(" ", strip=True)
+        )
+        raw_date = cached_post.get("date")
+        if raw_date:
+            try:
+                pub_date = datetime.fromisoformat(raw_date.replace("Z", "+00:00"))
+            except ValueError:
+                pass
+        rendered = (
+            (cached_post.get("content") or {}).get("rendered")
+            or (cached_post.get("excerpt") or {}).get("rendered", "")
+        )
+        soup = BeautifulSoup(rendered, "html.parser")
+        paragraphs = [p.get_text(" ", strip=True) for p in soup.find_all("p")]
+        if not paragraphs:
+            paragraphs = [soup.get_text(" ", strip=True)]
+        clean_paragraphs = [p for p in paragraphs if p and not _is_boilerplate(p)]
+        excerpt = strip_boilerplate(
+            re.sub(r"\s+", " ", " ".join(clean_paragraphs)).strip()
+        )[:max_chars]
+        if page_title:
+            print(f"[scraper] Raw REST headline: {page_title[:110]!r}")
+        return pub_date, excerpt, page_title
+
     try:
         r = requests.get(url, headers=SCRAPE_HEADERS, timeout=(10, 30))
         soup = BeautifulSoup(r.text, "html.parser")
