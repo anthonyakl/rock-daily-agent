@@ -60,7 +60,7 @@ Changes on top of v18:
    case, where the horizontal image is shown in full (never cropped).
 """
 
-import os, json, re, requests, random, subprocess, math, unicodedata
+import os, json, re, requests, random, subprocess, math, unicodedata, time
 from datetime import datetime, timedelta
 from io import BytesIO
 from bs4 import BeautifulSoup
@@ -1271,8 +1271,15 @@ for that article.
 
 STYLE
 - Sentence 1 is a direct, eye-catching, mildly clickbait-ish opener that is
-  100% factual. It must immediately say WHAT HAPPENED and name the main
-  artist or band.
+  100% factual and completely understandable without seeing the headline.
+  It must immediately say WHAT HAPPENED and name the main artist or band,
+  using the full name on first mention.
+- Never begin with an unexplained reference such as "the record", "the
+  project", "the musician", "the band", "he", "she" or "they". Name the
+  subject first, then explain the story.
+- Clearly identify the central people and bands named in the headline. For a
+  collaboration, relationship or meeting story, name both sides and explain
+  their connection before moving into background details.
 - Then 2 to 4 more sentences of context and detail.
 - 3 to 5 sentences total, roughly 70-130 words.
 - Every sentence must add NEW information. Never restate a fact you have
@@ -1336,6 +1343,22 @@ CAPTION_MAX_WORDS = 130
 CAPTION_HARD_MAX_WORDS = 145
 CAPTION_MIN_SENTENCES = 3
 CAPTION_MAX_SENTENCES = 5
+
+# The opening should anchor readers immediately. Checking only whether the
+# first sentence contained *some* proper noun let locations such as "Spanish"
+# or "Mallorca" satisfy the old gate while the actual headline subjects were
+# missing. The lead window now has to overlap with the headline itself.
+CAPTION_LEAD_WORDS = 12
+CAPTION_MIN_HEADLINE_ENTITY_COVERAGE = 0.30
+CAPTION_VAGUE_LEAD_RE = re.compile(
+    r"^(?:(?:the|this|that|an?)\s+(?:record|album|project|song|track|musician"
+    r"|artist|band|singer|guitarist|bassist|drummer|duo|pair|group|release"
+    r"|collaboration)|he|she|they|it)\b",
+    re.I,
+)
+
+# The comment is deliberately posted after the photo post, not alongside it.
+COMMENT_DELAY_SECONDS = 5 * 60
 
 
 def _normalise_for_compare(text):
@@ -1445,10 +1468,29 @@ def _validate_caption(caption, article):
         if overlap:
             return f"copied {len(overlap)} verbatim 10-word run(s) from the article"
 
-    # First sentence must name something concrete
+    # First sentence must anchor the reader to the headline subject, not just
+    # contain an unrelated proper noun such as a place or producer.
     first = sentences[0]
-    if not story_entities(first):
-        return "first sentence names no artist/band"
+    if CAPTION_VAGUE_LEAD_RE.search(first):
+        return "opening begins with an unexplained subject instead of naming it"
+    title_entities = story_entities(article.get("title", ""))
+    lead = " ".join(first.split()[:CAPTION_LEAD_WORDS])
+    lead_entities = story_entities(lead)
+    if title_entities and not (title_entities & lead_entities):
+        return "opening does not promptly name a person or band from the headline"
+
+    # Require reasonable headline-subject coverage across the full caption.
+    # This catches captions that mention only a surname while omitting the
+    # other central person/band, without forcing the headline to be copied.
+    if title_entities:
+        caption_entities = story_entities(caption)
+        shared = title_entities & caption_entities
+        required = max(1, math.ceil(
+            len(title_entities) * CAPTION_MIN_HEADLINE_ENTITY_COVERAGE
+        ))
+        if len(shared) < required:
+            return (f"caption identifies too little of the headline subject "
+                    f"({len(shared)}/{len(title_entities)} key name words)")
 
     return None
 
@@ -1472,13 +1514,13 @@ HEADLINE: {article['title']}
 ARTICLE EXCERPT:
 {excerpt}
 
-Remember: 3-5 sentences, roughly 70-130 words, first sentence states what
-happened and names the artist or band, every sentence adds new information,
-no reader questions, no call-to-action, no hashtags, no links, no emoji.
+Remember: 3-5 sentences, roughly 70-130 words. The first sentence must make
+sense on its own, state what happened, and promptly use the full name of a
+central person or band from the headline. Clearly identify the headline's
+other central people/bands too. Every sentence adds new information; no
+reader questions, call-to-action, hashtags, links or emoji.
 Return only the caption text.
 """
-
-    import time
 
     _, model, gemini_url = resolve_gemini_endpoint()
 
@@ -1619,16 +1661,45 @@ Return only the caption text.
     return None
 
 
-def finalise_caption(caption, source_name):
+def _format_caption_paragraphs(caption):
+    """Makes the caption scannable without changing its wording or order."""
+    sentences = [
+        s.strip()
+        for s in re.split(r"(?<=[.!?])\s+", (caption or "").strip())
+        if s.strip()
+    ]
+    if len(sentences) <= 1:
+        return (caption or "").strip()
+    return f"{sentences[0]}\n\n{' '.join(sentences[1:])}"
+
+
+def _relevant_caption_emoji(article):
+    """Returns at most one restrained, headline-led emoji when appropriate."""
+    title = (article or {}).get("title", "").lower()
+    rules = [
+        (r"\b(dies|died|dead|death|passed away|passes away)\b", "🕯️"),
+        (r"\b(birthday|turns \d{1,3})\b", "🎂"),
+        (r"\b(reunion|reunites?|reunited)\b", "🤘"),
+        (r"\b(album|single|song|tour|concert)\b", "🎸"),
+    ]
+    for pattern, emoji in rules:
+        if re.search(pattern, title, re.I):
+            return emoji
+    return ""
+
+
+def finalise_caption(caption, source_name, article=None):
     """
-    Appends the Deadikace comment line programmatically, AFTER caption
-    generation, and only for Deadikace articles. External articles never
-    get this line.
+    Adds paragraph spacing, at most one relevant emoji, and the exact CTA.
+    The CTA is programmatic so every post ends with precisely the same line.
     """
-    caption = (caption or "").strip()
-    if source_name == PRIORITY_SOURCE:
-        return f"{caption}\n\n{DEADIKACE_CTA}"
-    return caption
+    caption = _format_caption_paragraphs(caption)
+    emoji = _relevant_caption_emoji(article)
+    if emoji:
+        first, separator, rest = caption.partition("\n\n")
+        first = f"{first.rstrip()} {emoji}"
+        caption = first + (separator + rest if separator else "")
+    return f"{caption.strip()}\n\n{DEADIKACE_CTA}"
 
 
 # ── Image fetch + layout selection ──────────────────────────────────────────
@@ -2107,7 +2178,7 @@ def main():
             "previous one published the raw scraped headline."
         )
 
-    caption = finalise_caption(caption, source_name)
+    caption = finalise_caption(caption, source_name, article)
 
     print("\n── CAPTION ────────────────────────────────────────")
     print(caption)
@@ -2125,11 +2196,11 @@ def main():
 
     post_id = post_to_facebook(caption, image)
 
-    if source_name == PRIORITY_SOURCE and article_url:
-        comment_text = f"Read more here: {article_url}"
-    else:
-        comment_text = "Subscribe to our page for more Rock Music News. 🎸"
-    post_comment(post_id, comment_text)
+    if article_url:
+        print(f"[facebook] Waiting {COMMENT_DELAY_SECONDS // 60} minutes before "
+              f"posting the article link comment...")
+        time.sleep(COMMENT_DELAY_SECONDS)
+        post_comment(post_id, f"Read more here: {article_url}")
 
     if article_url:
         posted[article_url] = {
