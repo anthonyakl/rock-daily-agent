@@ -1,0 +1,170 @@
+import os
+import sys
+import types
+import unittest
+from datetime import datetime, timedelta
+from io import BytesIO
+from pathlib import Path
+from unittest import mock
+
+from PIL import Image
+
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+os.environ.setdefault("GEMINI_API_KEY", "test")
+os.environ.setdefault("FB_PAGE_ID", "1")
+os.environ.setdefault("FB_PAGE_TOKEN", "test")
+os.environ.setdefault("FB_PAGE_ID_DEADIKACE", "2")
+os.environ.setdefault("FB_PAGE_TOKEN_DEADIKACE", "test")
+
+# The tests exercise pure selection/image helpers; CI installs the real
+# network dependencies before running the agent, so lightweight import stubs
+# keep this local unit suite offline.
+if "requests" not in sys.modules:
+    sys.modules["requests"] = types.ModuleType("requests")
+if "bs4" not in sys.modules:
+    bs4_stub = types.ModuleType("bs4")
+    bs4_stub.BeautifulSoup = mock.Mock()
+    sys.modules["bs4"] = bs4_stub
+
+import post_agent as agent
+
+
+def article(title, age, url, source="Deadikace"):
+    return {
+        "title": title,
+        "url": url,
+        "source": source,
+        "excerpt": "Clean story context.",
+        "_age_days": age,
+        "_published_at": datetime.now() - timedelta(days=age),
+    }
+
+
+class DeadikaceSelectionTests(unittest.TestCase):
+    def test_added_artists_are_eligible(self):
+        for artist_name in (
+            "Eric Gales",
+            "Jerry Garcia",
+            "Bob Weir",
+            "Guthrie Govan",
+            "Andy Timmons",
+        ):
+            with self.subTest(artist_name=artist_name):
+                self.assertTrue(
+                    agent.matches_deadikace_artist(
+                        f"{artist_name} announces a special performance"
+                    )
+                )
+
+    def test_artist_matching_uses_word_boundaries(self):
+        self.assertFalse(
+            agent.matches_deadikace_artist(
+                "Major awards announced for this year's modern rock releases"
+            )
+        )
+
+    def test_last_two_days_are_newest_first(self):
+        candidates = [
+            article("Bob Dylan announces an archival release", 1.5, "https://d/older"),
+            article("Unlisted New Artist announces an album", 0.1, "https://d/unlisted"),
+            article("Eric Gales announces a new live album", 0.4, "https://d/newer"),
+            article("David Gilmour shares studio update", 2.4, "https://d/third"),
+        ]
+        selected, forced = agent.choose_deadikace_page_article(candidates, {}, {})
+        self.assertEqual("https://d/newer", selected["url"])
+        self.assertFalse(forced)
+
+    def test_third_day_is_used_only_when_primary_tier_is_blocked(self):
+        candidates = [
+            article("Jerry Garcia archive announces rare release", 1.0, "https://d/used"),
+            article("Bob Weir announces a special concert", 2.6, "https://d/fallback"),
+        ]
+        rmn_history = {
+            "https://d/used": {
+                "posted_at": datetime.now().isoformat(),
+                "title": "Jerry Garcia archive announces rare release",
+            }
+        }
+        selected, _ = agent.choose_deadikace_page_article(
+            candidates, {}, rmn_history
+        )
+        self.assertEqual("https://d/fallback", selected["url"])
+
+    def test_external_sources_and_articles_older_than_three_days_are_rejected(self):
+        candidates = [
+            article(
+                "Eric Gales announces a new tour",
+                0.2,
+                "https://external/story",
+                source="Loudwire",
+            ),
+            article("Bob Weir announces a special concert", 3.1, "https://d/old"),
+        ]
+        selected, _ = agent.choose_deadikace_page_article(candidates, {}, {})
+        self.assertIsNone(selected)
+
+
+class ImageRuleTests(unittest.TestCase):
+    def test_all_other_layout_rules_are_shared(self):
+        cases = (
+            (
+                [{"orientation": "vertical"}, {"orientation": "square"}],
+                "vertical_fill",
+            ),
+            (
+                [{"orientation": "vertical"}, {"orientation": "horizontal"}],
+                "mixed_collage",
+            ),
+            (
+                [{"orientation": "horizontal"}, {"orientation": "horizontal"}],
+                "horizontal_collage",
+            ),
+            ([{"orientation": "square"}], "vertical_fill"),
+        )
+        for images, expected in cases:
+            for target_page in ("A", "DEADIKACE"):
+                with self.subTest(expected=expected, target_page=target_page):
+                    layout, _ = agent.choose_image_layout(
+                        images, target_page=target_page
+                    )
+                    self.assertEqual(expected, layout)
+
+    def test_page_a_single_horizontal_rule_is_unchanged(self):
+        images = [{"orientation": "horizontal", "bytes": b"x"}]
+        layout, _ = agent.choose_image_layout(images, target_page="A")
+        self.assertEqual("template", layout)
+
+    def test_deadikace_single_horizontal_skips_template(self):
+        images = [{"orientation": "horizontal", "bytes": b"x"}]
+        layout, _ = agent.choose_image_layout(images, target_page="DEADIKACE")
+        self.assertEqual("deadikace_horizontal", layout)
+
+    def test_large_deadikace_horizontal_is_1080_by_566(self):
+        source = Image.new("RGB", (1600, 900), (20, 30, 40))
+        source_bytes = BytesIO()
+        source.save(source_bytes, format="JPEG")
+        logo = Image.new("RGBA", (100, 100), (220, 0, 0, 255))
+
+        with mock.patch.object(agent, "_get_logo", return_value=logo):
+            result = agent.make_deadikace_horizontal(source_bytes.getvalue())
+
+        rendered = Image.open(BytesIO(result))
+        self.assertEqual((1080, 566), rendered.size)
+
+    def test_small_deadikace_horizontal_is_not_upscaled(self):
+        source = Image.new("RGB", (800, 400), (20, 30, 40))
+        source_bytes = BytesIO()
+        source.save(source_bytes, format="JPEG")
+        logo = Image.new("RGBA", (100, 100), (220, 0, 0, 255))
+
+        with mock.patch.object(agent, "_get_logo", return_value=logo):
+            result = agent.make_deadikace_horizontal(source_bytes.getvalue())
+
+        rendered = Image.open(BytesIO(result))
+        self.assertEqual((800, 400), rendered.size)
+
+
+if __name__ == "__main__":
+    unittest.main()
