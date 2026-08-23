@@ -65,6 +65,22 @@ class DeadikaceSelectionTests(unittest.TestCase):
             )
         )
 
+    def test_allowlisted_band_relationship_can_come_from_article_context(self):
+        self.assertTrue(
+            agent.matches_deadikace_artist(
+                "When Keith Emerson Tried to Get a Free Moog Synth",
+                "Keith Emerson was forming Emerson, Lake and Palmer in 1970.",
+            )
+        )
+
+    def test_generic_one_word_artist_name_does_not_match_article_context(self):
+        self.assertFalse(
+            agent.matches_deadikace_artist(
+                "Festival organizers announce a ticket giveaway",
+                "Fans can enter for free tickets before the band returns.",
+            )
+        )
+
     def test_last_two_days_are_newest_first(self):
         candidates = [
             article("Bob Dylan announces an archival release", 1.5, "https://d/older"),
@@ -91,6 +107,18 @@ class DeadikaceSelectionTests(unittest.TestCase):
             candidates, {}, rmn_history
         )
         self.assertEqual("https://d/fallback", selected["url"])
+
+    def test_third_day_band_member_story_uses_article_context(self):
+        candidate = article(
+            "When Keith Emerson Tried to Get a Free Moog Synth",
+            2.45,
+            "https://d/keith-emerson",
+        )
+        candidate["excerpt"] = (
+            "Keith Emerson was forming Emerson, Lake and Palmer in 1970."
+        )
+        selected, _ = agent.choose_deadikace_page_article([candidate], {}, {})
+        self.assertEqual("https://d/keith-emerson", selected["url"])
 
     def test_external_sources_and_articles_older_than_three_days_are_rejected(self):
         candidates = [
