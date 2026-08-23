@@ -841,11 +841,28 @@ DEADIKACE_ARTIST_MATCH_KEYS = frozenset(
     alias for artist in DEADIKACE_PAGE_ARTISTS for alias in _artist_aliases(artist)
 )
 
+# Article excerpts may establish a relationship that is not spelled out in
+# the headline (for example, a Keith Emerson headline whose opening paragraph
+# names Emerson, Lake & Palmer). Limit excerpt matching to multi-word names so
+# ordinary prose cannot accidentally match ambiguous artists such as War,
+# Free, Yes, Rush, Kiss, or Queen.
+DEADIKACE_CONTEXT_ARTIST_MATCH_KEYS = frozenset(
+    artist
+    for artist in DEADIKACE_ARTIST_MATCH_KEYS
+    if " " in artist and artist not in {"the band"}
+)
 
-def matches_deadikace_artist(title):
-    """True only when a supplied artist/band name occurs in the headline."""
+
+def matches_deadikace_artist(title, excerpt=""):
+    """Matches the headline, plus unambiguous band/artist names in context."""
     headline = f" {_artist_match_key(title)} "
-    return any(f" {artist} " in headline for artist in DEADIKACE_ARTIST_MATCH_KEYS)
+    if any(f" {artist} " in headline for artist in DEADIKACE_ARTIST_MATCH_KEYS):
+        return True
+
+    context = f" {_artist_match_key(excerpt)} "
+    return any(
+        f" {artist} " in context for artist in DEADIKACE_CONTEXT_ARTIST_MATCH_KEYS
+    )
 
 
 def _stem(word):
@@ -1421,7 +1438,9 @@ def choose_deadikace_page_article(articles, page_posted, rmn_posted):
             skipped_age += 1
             continue
 
-        if not matches_deadikace_artist(article.get("title", "")):
+        if not matches_deadikace_artist(
+            article.get("title", ""), article.get("excerpt", "")
+        ):
             skipped_artist += 1
             continue
 
