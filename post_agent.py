@@ -75,6 +75,14 @@ TARGET_PAGE = os.environ.get("TARGET_PAGE", "A")
 WP_API_BASE_URL = os.environ.get("WP_API_BASE_URL", "").rstrip("/")
 WP_PROXY_TOKEN = os.environ.get("WP_PROXY_TOKEN", "")
 
+PAGE_A = "A"
+PAGE_DEADIKACE = "DEADIKACE"
+
+
+def is_deadikace_target(target_page=None):
+    """Keeps the legacy "anything except A" page routing compatible."""
+    return (TARGET_PAGE if target_page is None else target_page) != PAGE_A
+
 # ── Gemini endpoint resolution ─────────────────────────────────────────────
 # The hardcoded gemini-2.5-flash endpoint began returning 404 (Google retires
 # model aliases over time), and because the agent had a caption fallback, that
@@ -160,6 +168,12 @@ _deadikace_post_cache = {}
 DATA_FILE_A = "posted_articles_A.json"
 DATA_FILE_DEADIKACE = "posted_articles_DEADIKACE.json"
 
+# Deadikace's Facebook feed is deliberately narrower than Page A. It only
+# considers whitelisted artists from Deadikace.com's latest-news pool: first
+# the rolling last two days, then the third day as a fallback.
+DEADIKACE_PRIMARY_AGE_DAYS = 2
+DEADIKACE_FALLBACK_AGE_DAYS = 3
+
 # Minimum number of days that must pass before an article can be
 # re-selected. This is a HARD exclusion, not just a tiebreaker.
 COOLDOWN_DAYS = 4
@@ -198,7 +212,11 @@ IMG_TARGET_H = 1440
 BRAND_BG_COLOR = (8, 8, 8)          # near-black, matches logo background
 ACCENT_COLOR = (200, 30, 34)        # red accent (matches logo's red band)
 CORE_COLOR = (255, 140, 120)        # hot bright core of the lightning bolt
-LOGO_PATH = os.environ.get("LOGO_PATH", "assets/logo.png")
+RMN_LOGO_PATH = os.environ.get("LOGO_PATH", "assets/logo.png")
+DEADIKACE_LOGO_PATH = os.environ.get("DEADIKACE_LOGO_PATH", "brand_logo.png")
+# Page A resolves to the exact same logo path it used before. The separate
+# target selects the existing Deadikace mark without changing RMN rendering.
+LOGO_PATH = DEADIKACE_LOGO_PATH if is_deadikace_target() else RMN_LOGO_PATH
 LOGO_BAR_HEIGHT = 220               # bottom bar reserved for the logo (template only)
 ACCENT_LINE_THICKNESS = 2           # thin straight accent line, fades at edges (template only)
 ZOOM_CROP_FRACTION = 0.18           # fraction of photo width trimmed to shrink black bars
@@ -308,6 +326,74 @@ LEGENDARY_ARTISTS = [
     "thin lizzy", "gary moore", "joe bonamassa", "jeff beck", "tina turner",
     "the kinks", "the animals", "grateful dead", "steely dan", "zz top",
 ]
+
+# Dedicated Deadikace Facebook-page allowlist supplied by the page owner.
+# It is intentionally separate from LEGENDARY_ARTISTS so Page A's scoring
+# and selection rules remain byte-for-byte equivalent.
+DEADIKACE_PAGE_ARTISTS = (
+    "the beatles", "the rolling stones", "led zeppelin", "pink floyd",
+    "the who", "the doors", "the eagles", "fleetwood mac",
+    "creedence clearwater revival", "the kinks", "the byrds", "the animals",
+    "the yardbirds", "jefferson airplane", "jefferson starship", "the band",
+    "grateful dead", "lynyrd skynyrd", "steppenwolf", "the allman brothers band",
+    "crosby, stills, nash & young", "the doobie brothers", "steve miller band", "zz top",
+    "santana", "boston", "foreigner", "kansas",
+    "styx", "reo speedwagon", "blue öyster cult", "bad company",
+    "grand funk railroad", "little feat", "electric light orchestra", "three dog night",
+    "blood, sweat & tears", "chicago", "traffic", "procol harum",
+    "jethro tull", "bob dylan", "bruce springsteen", "tom petty",
+    "neil young", "billy joel", "paul mccartney", "john lennon",
+    "george harrison", "ringo starr", "rod stewart", "elton john",
+    "eric clapton", "david bowie", "neil diamond", "bob seger",
+    "joe walsh", "peter frampton", "don henley", "stevie nicks",
+    "lindsey buckingham", "jackson browne", "warren zevon", "john mellencamp",
+    "billy squier", "yes", "genesis", "king crimson",
+    "rush", "emerson, lake & palmer", "gentle giant", "van der graaf generator",
+    "camel", "the moody blues", "supertramp", "renaissance",
+    "marillion", "uriah heep", "soft machine", "gong",
+    "focus", "peter gabriel", "phil collins", "steve hackett",
+    "david gilmour", "roger waters", "rick wakeman", "jon anderson",
+    "robert fripp", "ian anderson", "the jimi hendrix experience", "cream",
+    "13th floor elevators", "big brother and the holding company", "quicksilver messenger service", "country joe and the fish",
+    "blue cheer", "the electric prunes", "the seeds", "love",
+    "iron butterfly", "vanilla fudge", "the pretty things", "strawberry alarm clock",
+    "moby grape", "jimi hendrix", "janis joplin", "arthur lee",
+    "roky erickson", "grace slick", "country joe mcdonald", "b.b. king",
+    "muddy waters", "howlin' wolf", "john lee hooker", "buddy guy",
+    "albert king", "freddie king", "robert johnson", "son house",
+    "lightnin' hopkins", "t-bone walker", "elmore james", "junior wells",
+    "sonny boy williamson", "willie dixon", "etta james", "koko taylor",
+    "big mama thornton", "memphis slim", "taj mahal", "keb' mo'",
+    "bonnie raitt", "stevie ray vaughan", "johnny winter", "rory gallagher",
+    "gary moore", "canned heat", "the fabulous thunderbirds", "bluesbreakers",
+    "savoy brown", "ten years after", "foghat", "the j. geils band",
+    "humble pie", "free", "gov't mule", "the black crowes",
+    "derek and the dominos", "jeff beck", "jimmy page", "joe bonamassa",
+    "peter green", "paul kossoff", "robin trower", "elvis presley",
+    "chuck berry", "little richard", "buddy holly", "jerry lee lewis",
+    "carl perkins", "eddie cochran", "gene vincent", "roy orbison",
+    "fats domino", "bo diddley", "ritchie valens", "bill haley",
+    "dion", "ricky nelson", "johnny cash", "sam cooke",
+    "everly brothers", "the everly brothers", "bill haley & his comets", "the crickets",
+    "the coasters", "the drifters", "the platters", "james brown",
+    "parliament", "funkadelic", "sly & the family stone", "earth, wind & fire",
+    "the isley brothers", "kool & the gang", "tower of power", "war",
+    "commodores", "average white band", "ohio players", "cameo",
+    "the meters", "rufus", "graham central station", "con funk shun",
+    "rick james", "george clinton", "bootsy collins", "curtis mayfield",
+    "stevie wonder", "prince", "joan baez", "joni mitchell",
+    "leonard cohen", "cat stevens", "gordon lightfoot", "james taylor",
+    "jim croce", "john denver", "harry chapin", "don mclean",
+    "arlo guthrie", "woody guthrie", "pete seeger", "townes van zandt",
+    "simon & garfunkel", "crosby, stills & nash", "the mamas & the papas", "america",
+    "peter, paul and mary", "fairport convention", "t. rex", "marc bolan",
+    "roxy music", "mott the hoople", "sweet", "slade",
+    "gary glitter", "alice cooper", "new york dolls", "lou reed",
+    "jobriath", "suzi quatro", "mud", "the glitter band",
+    "sparks", "queen", "kiss", "aerosmith",
+    "eric gales", "jerry garcia", "bob weir", "guthrie govan",
+    "andy timmons",
+)
 
 
 # ── Gemini endpoint resolution ─────────────────────────────────────────────
@@ -732,6 +818,34 @@ def _ascii_fold(text):
         c for c in unicodedata.normalize("NFKD", text)
         if not unicodedata.combining(c)
     )
+
+
+def _artist_match_key(text):
+    text = _ascii_fold(text or "").lower()
+    text = text.replace("&", " and ").replace("'", "").replace("’", "")
+    return re.sub(r"[^a-z0-9]+", " ", text).strip()
+
+
+def _artist_aliases(artist):
+    key = _artist_match_key(artist)
+    if key:
+        yield key
+    without_article = key[4:] if key.startswith("the ") else ""
+    # Accept common headline forms such as "Eagles" for "The Eagles", but
+    # never turn "The Who" or "The Band" into generic-word matches.
+    if len(without_article) >= 5 and without_article not in STORY_STOPWORDS:
+        yield without_article
+
+
+DEADIKACE_ARTIST_MATCH_KEYS = frozenset(
+    alias for artist in DEADIKACE_PAGE_ARTISTS for alias in _artist_aliases(artist)
+)
+
+
+def matches_deadikace_artist(title):
+    """True only when a supplied artist/band name occurs in the headline."""
+    headline = f" {_artist_match_key(title)} "
+    return any(f" {artist} " in headline for artist in DEADIKACE_ARTIST_MATCH_KEYS)
 
 
 def _stem(word):
@@ -1259,6 +1373,92 @@ def choose_article(articles, posted):
                            MAX_ARTICLE_AGE_DAYS, "External (relaxed)",
                            enforce_recency=False)
     return chosen, forced_repeat
+
+
+def _deadikace_article_sort_value(article):
+    published_at = article.get("_published_at")
+    if isinstance(published_at, datetime):
+        try:
+            return published_at.timestamp()
+        except (OSError, ValueError):
+            pass
+    age = article.get("_age_days")
+    return -age if isinstance(age, (int, float)) else float("-inf")
+
+
+def choose_deadikace_page_article(articles, page_posted, rmn_posted):
+    """
+    Selects content for the Deadikace Facebook page without touching Page A's
+    choose_article() policy.
+
+    Only Deadikace.com's latest-news pool is eligible. Whitelisted-artist
+    stories from the rolling last two days are tried newest-first; the third
+    day is considered only when the first tier is empty. Exact URLs and
+    semantic stories already used by either Facebook page are excluded.
+    """
+    comparison_history = dict(rmn_posted)
+    comparison_history.update(page_posted)
+    primary = []
+    third_day = []
+    skipped_artist = 0
+    skipped_history = 0
+    skipped_age = 0
+
+    for article in articles:
+        if article.get("source") != PRIORITY_SOURCE:
+            continue
+
+        if "excerpt" not in article or "_age_days" not in article:
+            pub_date, excerpt, page_title = fetch_article_details(article["url"])
+            article["excerpt"] = excerpt
+            article["_age_days"] = _article_age_days(pub_date)
+            article["_published_at"] = pub_date
+            if page_title and len(page_title.split()) >= 4:
+                article["title"] = page_title
+
+        age = article.get("_age_days")
+        if age is None or age < 0 or age > DEADIKACE_FALLBACK_AGE_DAYS:
+            skipped_age += 1
+            continue
+
+        if not matches_deadikace_artist(article.get("title", "")):
+            skipped_artist += 1
+            continue
+
+        if article["url"] in comparison_history:
+            skipped_history += 1
+            print(f"[dedup] Deadikace page skipping exact URL already used by a page: "
+                  f"{article['url'][:80]}")
+            continue
+
+        duplicate_of = is_duplicate_story(article["title"], comparison_history)
+        if duplicate_of:
+            skipped_history += 1
+            print(f"[dedup] Deadikace page skipping '{article['title'][:70]}' — "
+                  f"same story as '{duplicate_of[:70]}'")
+            continue
+
+        if age <= DEADIKACE_PRIMARY_AGE_DAYS:
+            primary.append(article)
+        else:
+            third_day.append(article)
+
+    primary.sort(key=_deadikace_article_sort_value, reverse=True)
+    third_day.sort(key=_deadikace_article_sort_value, reverse=True)
+    eligible = primary or third_day
+
+    print(f"[agent] Deadikace page tiers — last 2 days: {len(primary)}, "
+          f"third day: {len(third_day)}; skipped {skipped_artist} non-allowlisted, "
+          f"{skipped_history} already used, {skipped_age} outside 3 days")
+
+    if not eligible:
+        return None, False
+
+    chosen = eligible[0]
+    tier = "last two days" if primary else "third-day fallback"
+    print(f"[agent] Deadikace page ({tier}): selected '{chosen['title'][:70]}' "
+          f"(age {round(chosen['_age_days'], 2)}d)")
+    return chosen, False
 
 
 # ── Gemini caption generation ──────────────────────────────────────────────
@@ -1953,6 +2153,54 @@ def _add_watermark_logo(canvas_rgb):
     return canvas.convert("RGB")
 
 
+def _add_deadikace_corner_logo(canvas_rgb):
+    """Adds the Deadikace mark proportionally on non-portrait images."""
+    logo = _get_logo()
+    logo_size = max(
+        1,
+        min(
+            WATERMARK_LOGO_SIZE,
+            int(canvas_rgb.width * 0.14),
+            int(canvas_rgb.height * 0.28),
+        ),
+    )
+    margin = min(WATERMARK_MARGIN, max(4, int(canvas_rgb.width * 0.03)))
+    logo_resized = logo.resize((logo_size, logo_size), Image.LANCZOS)
+    canvas = canvas_rgb.convert("RGBA")
+    canvas.paste(logo_resized, (margin, margin), logo_resized)
+    return canvas.convert("RGB")
+
+
+def make_deadikace_horizontal(image_bytes, target_w=1080, target_h=566):
+    """
+    Deadikace's single-horizontal rule: no lightning or portrait template.
+    Images larger in both dimensions are center-cropped to 1080x566; images
+    exceeding only one bound are reduced proportionally and never upscaled.
+    The Deadikace mark is then placed at the top-left.
+    """
+    image = Image.open(BytesIO(image_bytes)).convert("RGB")
+    if image.width > target_w and image.height > target_h:
+        canvas = _cover_fit(image, target_w, target_h)
+    elif image.width > target_w or image.height > target_h:
+        canvas = image.copy()
+        canvas.thumbnail((target_w, target_h), Image.LANCZOS)
+    else:
+        canvas = image
+
+    canvas = _add_deadikace_corner_logo(canvas)
+    buf = BytesIO()
+    canvas.save(buf, format="JPEG", quality=92)
+    return buf.getvalue()
+
+
+def make_deadikace_placeholder():
+    canvas = Image.new("RGB", (1080, 566), BRAND_BG_COLOR)
+    canvas = _add_deadikace_corner_logo(canvas)
+    buf = BytesIO()
+    canvas.save(buf, format="JPEG", quality=92)
+    return buf.getvalue()
+
+
 def make_vertical_fill(image_bytes, target_w=IMG_TARGET_W, target_h=IMG_TARGET_H):
     """
     Used when a vertical/square image should be shown on its own: fills
@@ -2041,7 +2289,7 @@ def make_vertical_mixed_collage(vs_bytes, h_bytes, target_w=IMG_TARGET_W, target
     return buf.getvalue()
 
 
-def choose_image_layout(images):
+def choose_image_layout(images, target_page=None):
     """
     Pure decision function (no I/O) so the layout rules can be tested and
     reasoned about on their own.
@@ -2049,7 +2297,8 @@ def choose_image_layout(images):
     A) 2+ vertical/square              -> "vertical_fill" (first v/s only, no collage)
     B) exactly 1 v/s + 1+ horizontal   -> "mixed_collage" (first v/s + first horizontal)
     C) 0 v/s + 2+ horizontal           -> "horizontal_collage"
-    D) 0 v/s + exactly 1 horizontal    -> "template"
+    D) 0 v/s + exactly 1 horizontal    -> Page A "template";
+                                            Deadikace "deadikace_horizontal"
     E) exactly 1 v/s + 0 horizontal    -> "vertical_fill"
        nothing usable                  -> None
     """
@@ -2069,6 +2318,8 @@ def choose_image_layout(images):
         return "horizontal_collage", [horizontals[0], horizontals[1]]
 
     if len(horizontals) == 1:
+        if is_deadikace_target(target_page):
+            return "deadikace_horizontal", [horizontals[0]]
         return "template", [horizontals[0]]
 
     return None, []
@@ -2110,6 +2361,11 @@ def select_post_image(article_url):
     if layout == "template":
         print("[image] Rule D — single horizontal image, lightning template with logo bar")
         return make_vertical(chosen[0]["bytes"])
+
+    if layout == "deadikace_horizontal":
+        print("[image] Deadikace Rule D — single horizontal image, no template; "
+              "crop to at most 1080x566 with top-left logo")
+        return make_deadikace_horizontal(chosen[0]["bytes"])
 
     print("[image] No usable images found")
     return None
@@ -2160,12 +2416,28 @@ def main():
     assert_priority_source_usable(source_status)
     articles = rank_articles(articles)
 
-    article, forced_repeat = choose_article(articles, posted)
-    if not article:
-        raise RuntimeError(
-            "No eligible article found in any source after deduplication — "
-            "aborting rather than posting a repeat or something stale."
+    if is_deadikace_target():
+        # Read Page A history only for exclusion. It is never modified here,
+        # and Page A's own selection path remains exactly as before.
+        rmn_posted = load_posted(PAGE_A)
+        article, forced_repeat = choose_deadikace_page_article(
+            articles, posted, rmn_posted
         )
+    else:
+        article, forced_repeat = choose_article(articles, posted)
+
+    if not article:
+        if is_deadikace_target():
+            raise RuntimeError(
+                "No eligible Deadikace latest-news article matched the supplied "
+                "artist list in the last three days after cross-page "
+                "deduplication. Nothing was posted."
+            )
+        else:
+            raise RuntimeError(
+                "No eligible article found in any source after deduplication — "
+                "aborting rather than posting a repeat or something stale."
+            )
 
     article_url = article["url"]
     source_name = article["source"]
@@ -2189,10 +2461,13 @@ def main():
     image = select_post_image(article_url)
     if not image:
         print("[agent] No article image found — using branded placeholder")
-        img = Image.new("RGB", (IMG_TARGET_W, IMG_TARGET_H), BRAND_BG_COLOR)
-        buf = BytesIO()
-        img.save(buf, format="JPEG")
-        image = make_vertical(buf.getvalue())
+        if is_deadikace_target():
+            image = make_deadikace_placeholder()
+        else:
+            img = Image.new("RGB", (IMG_TARGET_W, IMG_TARGET_H), BRAND_BG_COLOR)
+            buf = BytesIO()
+            img.save(buf, format="JPEG")
+            image = make_vertical(buf.getvalue())
 
     post_id = post_to_facebook(caption, image)
 
