@@ -135,6 +135,55 @@ class DeadikaceSelectionTests(unittest.TestCase):
 
 
 class ImageRuleTests(unittest.TestCase):
+    def test_supplied_deadikace_logo_has_real_transparency(self):
+        logo = Image.open(ROOT / "brand_logo.png")
+        self.assertEqual("RGBA", logo.mode)
+        self.assertEqual((0, 255), logo.getchannel("A").getextrema())
+
+    def test_deadikace_logo_loader_trims_transparent_export_canvas(self):
+        padded_logo = Image.new("RGBA", (200, 300), (0, 0, 0, 0))
+        padded_logo.paste((200, 0, 0, 255), (50, 40, 122, 150))
+
+        with (
+            mock.patch.object(agent, "TARGET_PAGE", "DEADIKACE"),
+            mock.patch.object(agent, "_logo_cache", None),
+            mock.patch.object(agent.Image, "open", return_value=padded_logo),
+        ):
+            loaded = agent._get_logo()
+
+        self.assertEqual((72, 110), loaded.size)
+
+    def test_deadikace_logo_keeps_its_aspect_ratio_and_reference_position(self):
+        canvas = Image.new("RGB", (1080, 1350), (10, 20, 30))
+        logo = Image.new("RGBA", (72, 110), (200, 0, 0, 255))
+
+        with mock.patch.object(agent, "_get_logo", return_value=logo):
+            rendered = agent._add_deadikace_corner_logo(canvas)
+
+        changed = Image.new("1", rendered.size)
+        changed_pixels = changed.load()
+        rendered_pixels = rendered.load()
+        for y in range(rendered.height):
+            for x in range(rendered.width):
+                changed_pixels[x, y] = rendered_pixels[x, y] != (10, 20, 30)
+
+        self.assertEqual((31, 23, 103, 133), changed.getbbox())
+
+    def test_deadikace_watermark_does_not_change_page_a_renderer(self):
+        canvas = Image.new("RGB", (1080, 1440), (10, 20, 30))
+        logo = Image.new("RGBA", (72, 110), (200, 0, 0, 255))
+
+        with (
+            mock.patch.object(agent, "TARGET_PAGE", "A"),
+            mock.patch.object(agent, "_get_logo", return_value=logo),
+        ):
+            rendered = agent._add_watermark_logo(canvas)
+
+        # Page A deliberately keeps its existing 151 x 151 square watermark.
+        self.assertEqual((200, 0, 0), rendered.getpixel((32, 32)))
+        self.assertEqual((200, 0, 0), rendered.getpixel((182, 182)))
+        self.assertEqual((10, 20, 30), rendered.getpixel((183, 183)))
+
     def test_all_other_layout_rules_are_shared(self):
         cases = (
             (
