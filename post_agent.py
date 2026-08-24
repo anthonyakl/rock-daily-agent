@@ -228,7 +228,15 @@ _logo_cache = None
 def _get_logo():
     global _logo_cache
     if _logo_cache is None:
-        _logo_cache = Image.open(LOGO_PATH).convert("RGBA")
+        logo = Image.open(LOGO_PATH).convert("RGBA")
+        if is_deadikace_target():
+            # The supplied transparent artwork includes a large export canvas.
+            # Trim that empty padding before sizing it so the visible mark—not
+            # the canvas—matches the dimensions in the page owner's example.
+            alpha_bbox = logo.getchannel("A").getbbox()
+            if alpha_bbox:
+                logo = logo.crop(alpha_bbox)
+        _logo_cache = logo
     return _logo_cache
 
 
@@ -2155,6 +2163,13 @@ def make_vertical(image_bytes, target_w=IMG_TARGET_W, target_h=IMG_TARGET_H):
 WATERMARK_LOGO_SIZE = int(IMG_TARGET_W * 0.14)
 WATERMARK_MARGIN = int(IMG_TARGET_W * 0.03)
 
+# The reference post uses a 72 x 110 visible Deadikace mark at x=31, y=23 on
+# a 1080px-wide image. These ratios keep that placement on every output size
+# while preserving the transparent logo's original aspect ratio.
+DEADIKACE_LOGO_HEIGHT_RATIO = 110 / 1080
+DEADIKACE_LOGO_MARGIN_X_RATIO = 31 / 1080
+DEADIKACE_LOGO_MARGIN_Y_RATIO = 23 / 1080
+
 
 def _add_watermark_logo(canvas_rgb):
     """
@@ -2165,6 +2180,9 @@ def _add_watermark_logo(canvas_rgb):
     template) already adds its own, larger logo via
     _compose_template_canvas and must NOT also get this watermark.
     """
+    if is_deadikace_target():
+        return _add_deadikace_corner_logo(canvas_rgb)
+
     logo = _get_logo()
     logo_resized = logo.resize((WATERMARK_LOGO_SIZE, WATERMARK_LOGO_SIZE), Image.LANCZOS)
     canvas = canvas_rgb.convert("RGBA")
@@ -2173,20 +2191,21 @@ def _add_watermark_logo(canvas_rgb):
 
 
 def _add_deadikace_corner_logo(canvas_rgb):
-    """Adds the Deadikace mark proportionally on non-portrait images."""
+    """Adds the visible Deadikace mark at the reference size and position."""
     logo = _get_logo()
-    logo_size = max(
+    logo_height = max(
         1,
         min(
-            WATERMARK_LOGO_SIZE,
-            int(canvas_rgb.width * 0.14),
-            int(canvas_rgb.height * 0.28),
+            round(canvas_rgb.width * DEADIKACE_LOGO_HEIGHT_RATIO),
+            round(canvas_rgb.height * 0.28),
         ),
     )
-    margin = min(WATERMARK_MARGIN, max(4, int(canvas_rgb.width * 0.03)))
-    logo_resized = logo.resize((logo_size, logo_size), Image.LANCZOS)
+    logo_width = max(1, round(logo.width * logo_height / logo.height))
+    margin_x = max(1, round(canvas_rgb.width * DEADIKACE_LOGO_MARGIN_X_RATIO))
+    margin_y = max(1, round(canvas_rgb.width * DEADIKACE_LOGO_MARGIN_Y_RATIO))
+    logo_resized = logo.resize((logo_width, logo_height), Image.LANCZOS)
     canvas = canvas_rgb.convert("RGBA")
-    canvas.paste(logo_resized, (margin, margin), logo_resized)
+    canvas.paste(logo_resized, (margin_x, margin_y), logo_resized)
     return canvas.convert("RGB")
 
 
