@@ -168,11 +168,11 @@ _deadikace_post_cache = {}
 DATA_FILE_A = "posted_articles_A.json"
 DATA_FILE_DEADIKACE = "posted_articles_DEADIKACE.json"
 
-# Deadikace's Facebook feed is deliberately narrower than Page A. It only
-# considers whitelisted artists from Deadikace.com's latest-news pool: first
-# the rolling last two days, then the third day as a fallback.
-DEADIKACE_PRIMARY_AGE_DAYS = 2
-DEADIKACE_FALLBACK_AGE_DAYS = 3
+# Deadikace's Facebook feed is deliberately narrower than Page A. It first
+# prefers allowlisted artists from the last three days, then falls back to any
+# eligible Deadikace.com story from the last six days.
+DEADIKACE_PRIMARY_AGE_DAYS = 3
+DEADIKACE_FALLBACK_AGE_DAYS = 6
 
 # Minimum number of days that must pass before an article can be
 # re-selected. This is a HARD exclusion, not just a tiebreaker.
@@ -1416,16 +1416,17 @@ def choose_deadikace_page_article(articles, page_posted, rmn_posted):
     Selects content for the Deadikace Facebook page without touching Page A's
     choose_article() policy.
 
-    Only Deadikace.com's latest-news pool is eligible. Whitelisted-artist
-    stories from the rolling last two days are tried newest-first; the third
-    day is considered only when the first tier is empty. Exact URLs and
-    semantic stories already used by either Facebook page are excluded.
+    Only Deadikace.com's latest-news pool is eligible. Allowlisted-artist
+    stories from the rolling last three days are tried newest-first; any
+    eligible Deadikace story from the last six days is the fallback. Exact
+    URLs and semantic stories already used by either Facebook page are
+    excluded.
     """
     comparison_history = dict(rmn_posted)
     comparison_history.update(page_posted)
     primary = []
-    third_day = []
-    skipped_artist = 0
+    fallback = []
+    fallback_non_allowlisted = 0
     skipped_history = 0
     skipped_age = 0
 
@@ -1446,12 +1447,6 @@ def choose_deadikace_page_article(articles, page_posted, rmn_posted):
             skipped_age += 1
             continue
 
-        if not matches_deadikace_artist(
-            article.get("title", ""), article.get("excerpt", "")
-        ):
-            skipped_artist += 1
-            continue
-
         if article["url"] in comparison_history:
             skipped_history += 1
             print(f"[dedup] Deadikace page skipping exact URL already used by a page: "
@@ -1465,24 +1460,30 @@ def choose_deadikace_page_article(articles, page_posted, rmn_posted):
                   f"same story as '{duplicate_of[:70]}'")
             continue
 
-        if age <= DEADIKACE_PRIMARY_AGE_DAYS:
+        is_allowlisted = matches_deadikace_artist(
+            article.get("title", ""), article.get("excerpt", "")
+        )
+        if is_allowlisted and age <= DEADIKACE_PRIMARY_AGE_DAYS:
             primary.append(article)
         else:
-            third_day.append(article)
+            fallback.append(article)
+            if not is_allowlisted:
+                fallback_non_allowlisted += 1
 
     primary.sort(key=_deadikace_article_sort_value, reverse=True)
-    third_day.sort(key=_deadikace_article_sort_value, reverse=True)
-    eligible = primary or third_day
+    fallback.sort(key=_deadikace_article_sort_value, reverse=True)
+    eligible = primary or fallback
 
-    print(f"[agent] Deadikace page tiers — last 2 days: {len(primary)}, "
-          f"third day: {len(third_day)}; skipped {skipped_artist} non-allowlisted, "
-          f"{skipped_history} already used, {skipped_age} outside 3 days")
+    print(f"[agent] Deadikace page tiers — allowlisted within 3 days: {len(primary)}, "
+          f"any article within 6 days: {len(fallback)} "
+          f"({fallback_non_allowlisted} non-allowlisted); "
+          f"skipped {skipped_history} already used, {skipped_age} outside 6 days")
 
     if not eligible:
         return None, False
 
     chosen = eligible[0]
-    tier = "last two days" if primary else "third-day fallback"
+    tier = "allowlisted three-day priority" if primary else "six-day fallback"
     print(f"[agent] Deadikace page ({tier}): selected '{chosen['title'][:70]}' "
           f"(age {round(chosen['_age_days'], 2)}d)")
     return chosen, False
@@ -1688,12 +1689,29 @@ def _validate_caption(caption, article):
     if norm_title and len(norm_title.split()) >= 5 and norm_title in norm_caption:
         return "headline pasted verbatim"
 
-    # Long verbatim runs lifted from the article body
+    # Long verbatim runs lifted from the article body. One shared 12-word run
+    # can occur incidentally; reject repeated runs or copied text that makes
+    # up a substantial portion of the caption.
     excerpt = article.get("excerpt", "") or ""
     if excerpt:
-        overlap = _shingles(caption, 10) & _shingles(excerpt, 10)
-        if overlap:
-            return f"copied {len(overlap)} verbatim 10-word run(s) from the article"
+        shingle_size = 12
+        caption_words = _normalise_for_compare(caption).split()
+        excerpt_runs = _shingles(excerpt, shingle_size)
+        matching_starts = [
+            i for i in range(len(caption_words) - shingle_size + 1)
+            if " ".join(caption_words[i:i + shingle_size]) in excerpt_runs
+        ]
+        copied_positions = {
+            position
+            for start in matching_starts
+            for position in range(start, start + shingle_size)
+        }
+        copied_ratio = (
+            len(copied_positions) / len(caption_words) if caption_words else 0
+        )
+        if len(matching_starts) >= 2 or copied_ratio >= 0.20:
+            return (f"copied {len(matching_starts)} verbatim 12-word run(s) "
+                    f"covering {copied_ratio:.0%} of the caption")
 
     # First sentence must anchor the reader to the headline subject, not just
     # contain an unrelated proper noun such as a place or producer.
@@ -2467,9 +2485,9 @@ def main():
     if not article:
         if is_deadikace_target():
             raise RuntimeError(
-                "No eligible Deadikace latest-news article matched the supplied "
-                "artist list in the last three days after cross-page "
-                "deduplication. Nothing was posted."
+                "No eligible Deadikace latest-news article was found within "
+                "the six-day fallback window after cross-page deduplication. "
+                "Nothing was posted."
             )
         else:
             raise RuntimeError(
