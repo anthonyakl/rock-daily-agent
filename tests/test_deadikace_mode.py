@@ -120,7 +120,7 @@ class DeadikaceSelectionTests(unittest.TestCase):
         selected, _ = agent.choose_deadikace_page_article([candidate], {}, {})
         self.assertEqual("https://d/keith-emerson", selected["url"])
 
-    def test_external_sources_and_articles_older_than_three_days_are_rejected(self):
+    def test_external_sources_and_articles_older_than_six_days_are_rejected(self):
         candidates = [
             article(
                 "Eric Gales announces a new tour",
@@ -128,10 +128,49 @@ class DeadikaceSelectionTests(unittest.TestCase):
                 "https://external/story",
                 source="Loudwire",
             ),
-            article("Bob Weir announces a special concert", 3.1, "https://d/old"),
+            article("Bob Weir announces a special concert", 6.1, "https://d/old"),
         ]
         selected, _ = agent.choose_deadikace_page_article(candidates, {}, {})
         self.assertIsNone(selected)
+
+    def test_any_deadikace_artist_is_eligible_in_six_day_fallback(self):
+        candidates = [
+            article("Unlisted Artist shares a studio update", 4.8, "https://d/older"),
+            article("Another New Artist announces a record", 3.4, "https://d/newer"),
+        ]
+        selected, _ = agent.choose_deadikace_page_article(candidates, {}, {})
+        self.assertEqual("https://d/newer", selected["url"])
+
+
+class CaptionValidationTests(unittest.TestCase):
+    shared_run = (
+        "David Gilmour surprised listeners when the band revealed these carefully "
+        "preserved recordings"
+    )
+    caption = (
+        f"{shared_run} during a quiet studio presentation today. "
+        "The collection adds several alternate performances and candid moments, "
+        "giving longtime followers a clearer view of how the sessions developed "
+        "without changing the familiar character of the music. "
+        "Further details explain the careful restoration process, the musicians "
+        "involved, and why this material is finally ready to reach listeners after "
+        "remaining unheard for so long."
+    )
+
+    def test_single_incidental_twelve_word_run_is_allowed(self):
+        article_data = {
+            "title": "David Gilmour opens a rare studio archive",
+            "excerpt": self.shared_run,
+        }
+        self.assertIsNone(agent._validate_caption(self.caption, article_data))
+
+    def test_two_overlapping_twelve_word_runs_are_rejected(self):
+        article_data = {
+            "title": "David Gilmour opens a rare studio archive",
+            "excerpt": f"{self.shared_run} during",
+        }
+        reason = agent._validate_caption(self.caption, article_data)
+        self.assertIn("2 verbatim 12-word run", reason)
 
 
 class ImageRuleTests(unittest.TestCase):
