@@ -54,10 +54,11 @@ Changes on top of v18:
    - git pull --rebase --autostash, which was failing every run.
 
 4. IMAGE SELECTION RULES
-   The image pipeline itself is unchanged. Only the layout decision rules
-   in select_post_image were adjusted, plus one new layout function
-   (make_vertical_mixed_collage) for the 1 vertical/square + 1 horizontal
-   case, where the horizontal image is shown in full (never cropped).
+   Page A keeps its existing image pipeline. Deadikace now uses the supplied
+   A/B/C frames: A for one horizontal image, B for one square image, and C
+   for one vertical image or the existing vertical/collage compositions.
+   The horizontal photo in A is slightly enlarged and edge-cropped; the
+   existing collage composition is otherwise kept unchanged.
 """
 
 import os, json, re, requests, random, subprocess, math, unicodedata, time
