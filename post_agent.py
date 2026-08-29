@@ -214,6 +214,22 @@ ACCENT_COLOR = (200, 30, 34)        # red accent (matches logo's red band)
 CORE_COLOR = (255, 140, 120)        # hot bright core of the lightning bolt
 RMN_LOGO_PATH = os.environ.get("LOGO_PATH", "assets/logo.png")
 DEADIKACE_LOGO_PATH = os.environ.get("DEADIKACE_LOGO_PATH", "brand_logo.png")
+# Deadikace-only supplied Facebook frames. Page A keeps its existing renderer.
+DEADIKACE_TEMPLATE_A_PATH = os.environ.get(
+    "DEADIKACE_TEMPLATE_A_PATH", "assets/deadikace/template_a.png"
+)
+DEADIKACE_TEMPLATE_B_PATH = os.environ.get(
+    "DEADIKACE_TEMPLATE_B_PATH", "assets/deadikace/template_b.png"
+)
+DEADIKACE_TEMPLATE_C_PATH = os.environ.get(
+    "DEADIKACE_TEMPLATE_C_PATH", "assets/deadikace/template_c.png"
+)
+DEADIKACE_TEMPLATE_SIZE = (1122, 1402)
+# Blank photo areas measured from the supplied 1122x1402 frames.
+DEADIKACE_TEMPLATE_A_BOX = (0, 463, 1122, 940)
+DEADIKACE_TEMPLATE_B_BOX = (184, 324, 938, 1078)
+DEADIKACE_TEMPLATE_C_BOX = (128, 180, 994, 1322)
+
 # Page A resolves to the exact same logo path it used before. The separate
 # target selects the existing Deadikace mark without changing RMN rendering.
 LOGO_PATH = DEADIKACE_LOGO_PATH if is_deadikace_target() else RMN_LOGO_PATH
@@ -2227,13 +2243,103 @@ def _add_deadikace_corner_logo(canvas_rgb):
     return canvas.convert("RGB")
 
 
+def _crop_to_box(image, width, height, zoom=1.0):
+    """Resize an image to cover a box exactly, then center-crop it."""
+    scale = max(width / image.width, height / image.height) * zoom
+    resized = image.resize(
+        (max(width, round(image.width * scale)), max(height, round(image.height * scale))),
+        Image.LANCZOS,
+    )
+    left = max(0, (resized.width - width) // 2)
+    top = max(0, (resized.height - height) // 2)
+    return resized.crop((left, top, left + width, top + height))
+
+
+def _load_deadikace_template(path):
+    """Load one of the supplied Deadikace frames at its native output size."""
+    return Image.open(path).convert("RGB").resize(DEADIKACE_TEMPLATE_SIZE, Image.LANCZOS)
+
+
+def _render_deadikace_template(photo, template_path, box):
+    """Place an already-composed photo inside a Deadikace frame."""
+    frame = _load_deadikace_template(template_path)
+    left, top, right, bottom = box
+    frame.paste(photo, (left, top))
+    return frame
+
+
+def _save_jpeg(image, quality=92):
+    buf = BytesIO()
+    image.save(buf, format="JPEG", quality=quality)
+    return buf.getvalue()
+
+
+def make_deadikace_template_a(image_bytes):
+    """
+    Deadikace-only single-horizontal layout. The supplied A frame's photo
+    band is filled exactly; a small zoom crops the sides like the existing
+    Rock Music News horizontal treatment.
+    """
+    image = Image.open(BytesIO(image_bytes)).convert("RGB")
+    left, top, right, bottom = DEADIKACE_TEMPLATE_A_BOX
+    photo = _crop_to_box(image, right - left, bottom - top, zoom=1.06)
+    return _save_jpeg(
+        _render_deadikace_template(photo, DEADIKACE_TEMPLATE_A_PATH, DEADIKACE_TEMPLATE_A_BOX)
+    )
+
+
+def make_deadikace_template_c_from_vertical(image_bytes):
+    """Put the existing single vertical/square composition inside frame C."""
+    composition = Image.open(
+        BytesIO(make_vertical_fill(image_bytes, add_watermark=False))
+    ).convert("RGB")
+    left, top, right, bottom = DEADIKACE_TEMPLATE_C_BOX
+    photo = _crop_to_box(composition, right - left, bottom - top)
+    return _save_jpeg(
+        _render_deadikace_template(photo, DEADIKACE_TEMPLATE_C_PATH, DEADIKACE_TEMPLATE_C_BOX)
+    )
+
+
+def make_deadikace_template_c_from_horizontal_collage(image_bytes_1, image_bytes_2):
+    """Put the existing two-horizontal collage inside frame C."""
+    composition = Image.open(
+        BytesIO(make_vertical_collage(
+            image_bytes_1, image_bytes_2, add_watermark=False
+        ))
+    ).convert("RGB")
+    left, top, right, bottom = DEADIKACE_TEMPLATE_C_BOX
+    photo = _crop_to_box(composition, right - left, bottom - top)
+    return _save_jpeg(
+        _render_deadikace_template(photo, DEADIKACE_TEMPLATE_C_PATH, DEADIKACE_TEMPLATE_C_BOX)
+    )
+
+
+def make_deadikace_template_c_from_mixed_collage(vs_bytes, h_bytes):
+    """Put the existing mixed collage inside frame C."""
+    composition = Image.open(
+        BytesIO(make_vertical_mixed_collage(
+            vs_bytes, h_bytes, add_watermark=False
+        ))
+    ).convert("RGB")
+    left, top, right, bottom = DEADIKACE_TEMPLATE_C_BOX
+    photo = _crop_to_box(composition, right - left, bottom - top)
+    return _save_jpeg(
+        _render_deadikace_template(photo, DEADIKACE_TEMPLATE_C_PATH, DEADIKACE_TEMPLATE_C_BOX)
+    )
+
+
+def make_deadikace_template_b(image_bytes):
+    """Deadikace-only single-square layout inside frame B."""
+    image = Image.open(BytesIO(image_bytes)).convert("RGB")
+    left, top, right, bottom = DEADIKACE_TEMPLATE_B_BOX
+    photo = _crop_to_box(image, right - left, bottom - top)
+    return _save_jpeg(
+        _render_deadikace_template(photo, DEADIKACE_TEMPLATE_B_PATH, DEADIKACE_TEMPLATE_B_BOX)
+    )
+
+
 def make_deadikace_horizontal(image_bytes, target_w=1080, target_h=566):
-    """
-    Deadikace's single-horizontal rule: no lightning or portrait template.
-    Images larger in both dimensions are center-cropped to 1080x566; images
-    exceeding only one bound are reduced proportionally and never upscaled.
-    The Deadikace mark is then placed at the top-left.
-    """
+    """Legacy renderer retained for compatibility; Deadikace now uses frame A."""
     image = Image.open(BytesIO(image_bytes)).convert("RGB")
     if image.width > target_w and image.height > target_h:
         canvas = _cover_fit(image, target_w, target_h)
@@ -2244,9 +2350,7 @@ def make_deadikace_horizontal(image_bytes, target_w=1080, target_h=566):
         canvas = image
 
     canvas = _add_deadikace_corner_logo(canvas)
-    buf = BytesIO()
-    canvas.save(buf, format="JPEG", quality=92)
-    return buf.getvalue()
+    return _save_jpeg(canvas)
 
 
 def make_deadikace_placeholder():
@@ -2257,7 +2361,9 @@ def make_deadikace_placeholder():
     return buf.getvalue()
 
 
-def make_vertical_fill(image_bytes, target_w=IMG_TARGET_W, target_h=IMG_TARGET_H):
+def make_vertical_fill(
+    image_bytes, target_w=IMG_TARGET_W, target_h=IMG_TARGET_H, add_watermark=True
+):
     """
     Used when a vertical/square image should be shown on its own: fills
     the ENTIRE canvas with that single image (cover-fit crop), then adds
@@ -2266,13 +2372,17 @@ def make_vertical_fill(image_bytes, target_w=IMG_TARGET_W, target_h=IMG_TARGET_H
     """
     img = Image.open(BytesIO(image_bytes)).convert("RGB")
     canvas = _cover_fit(img, target_w, target_h)
-    canvas = _add_watermark_logo(canvas)
+    if add_watermark:
+        canvas = _add_watermark_logo(canvas)
     buf = BytesIO()
     canvas.save(buf, format="JPEG", quality=92)
     return buf.getvalue()
 
 
-def make_vertical_collage(image_bytes_1, image_bytes_2, target_w=IMG_TARGET_W, target_h=IMG_TARGET_H):
+def make_vertical_collage(
+    image_bytes_1, image_bytes_2, target_w=IMG_TARGET_W, target_h=IMG_TARGET_H,
+    add_watermark=True
+):
     """
     Used when the article has two usable horizontal images and no
     vertical/square one: stacks both images (top / bottom) to fill the
@@ -2293,14 +2403,17 @@ def make_vertical_collage(image_bytes_1, image_bytes_2, target_w=IMG_TARGET_W, t
     draw = ImageDraw.Draw(canvas)
     draw.rectangle([0, half_h - 1, target_w, half_h + 1], fill=ACCENT_COLOR)
 
-    canvas = _add_watermark_logo(canvas)
+    if add_watermark:
+        canvas = _add_watermark_logo(canvas)
 
     buf = BytesIO()
     canvas.save(buf, format="JPEG", quality=92)
     return buf.getvalue()
 
 
-def make_vertical_mixed_collage(vs_bytes, h_bytes, target_w=IMG_TARGET_W, target_h=IMG_TARGET_H):
+def make_vertical_mixed_collage(
+    vs_bytes, h_bytes, target_w=IMG_TARGET_W, target_h=IMG_TARGET_H, add_watermark=True
+):
     """
     NEW layout, for exactly ONE vertical/square image plus at least one
     horizontal image.
@@ -2338,7 +2451,8 @@ def make_vertical_mixed_collage(vs_bytes, h_bytes, target_w=IMG_TARGET_W, target
         draw = ImageDraw.Draw(canvas)
         draw.rectangle([0, vs_area_h - 1, target_w, vs_area_h + 1], fill=ACCENT_COLOR)
 
-    canvas = _add_watermark_logo(canvas)
+    if add_watermark:
+        canvas = _add_watermark_logo(canvas)
 
     buf = BytesIO()
     canvas.save(buf, format="JPEG", quality=92)
@@ -2350,33 +2464,46 @@ def choose_image_layout(images, target_page=None):
     Pure decision function (no I/O) so the layout rules can be tested and
     reasoned about on their own.
 
-    A) 2+ vertical/square              -> "vertical_fill" (first v/s only, no collage)
-    B) exactly 1 v/s + 1+ horizontal   -> "mixed_collage" (first v/s + first horizontal)
-    C) 0 v/s + 2+ horizontal           -> "horizontal_collage"
+    A) 2+ vertical/square              -> Page A "vertical_fill";
+                                            Deadikace "deadikace_template_c"
+    B) exactly 1 v/s + 1+ horizontal   -> Page A "mixed_collage";
+                                            Deadikace "deadikace_template_c"
+    C) 0 v/s + 2+ horizontal           -> Page A "horizontal_collage";
+                                            Deadikace "deadikace_template_c"
     D) 0 v/s + exactly 1 horizontal    -> Page A "template";
-                                            Deadikace "deadikace_horizontal"
-    E) exactly 1 v/s + 0 horizontal    -> "vertical_fill"
+                                            Deadikace "deadikace_template_a"
+    E) exactly 1 square                 -> Deadikace "deadikace_template_b"
+    F) exactly 1 vertical               -> Page A "vertical_fill";
+                                            Deadikace "deadikace_template_c"
        nothing usable                  -> None
     """
     vertical_or_square = [im for im in images if im["orientation"] in ("vertical", "square")]
     horizontals = [im for im in images if im["orientation"] == "horizontal"]
 
+    deadikace = is_deadikace_target(target_page)
+
     if len(vertical_or_square) >= 2:
-        return "vertical_fill", [vertical_or_square[0]]
+        return ("deadikace_template_c" if deadikace else "vertical_fill"), [vertical_or_square[0]]
 
     if len(vertical_or_square) == 1 and len(horizontals) >= 1:
-        return "mixed_collage", [vertical_or_square[0], horizontals[0]]
+        return ("deadikace_template_c" if deadikace else "mixed_collage"), [
+            vertical_or_square[0], horizontals[0]
+        ]
 
     if len(vertical_or_square) == 1:
-        return "vertical_fill", [vertical_or_square[0]]
+        if deadikace and vertical_or_square[0]["orientation"] == "square":
+            return "deadikace_template_b", [vertical_or_square[0]]
+        return ("deadikace_template_c" if deadikace else "vertical_fill"), [
+            vertical_or_square[0]
+        ]
 
     if len(horizontals) >= 2:
-        return "horizontal_collage", [horizontals[0], horizontals[1]]
+        return ("deadikace_template_c" if deadikace else "horizontal_collage"), [
+            horizontals[0], horizontals[1]
+        ]
 
     if len(horizontals) == 1:
-        if is_deadikace_target(target_page):
-            return "deadikace_horizontal", [horizontals[0]]
-        return "template", [horizontals[0]]
+        return ("deadikace_template_a" if deadikace else "template"), [horizontals[0]]
 
     return None, []
 
@@ -2418,10 +2545,28 @@ def select_post_image(article_url):
         print("[image] Rule D — single horizontal image, lightning template with logo bar")
         return make_vertical(chosen[0]["bytes"])
 
-    if layout == "deadikace_horizontal":
-        print("[image] Deadikace Rule D — single horizontal image, no template; "
-              "crop to at most 1080x566 with top-left logo")
-        return make_deadikace_horizontal(chosen[0]["bytes"])
+    if layout == "deadikace_template_a":
+        print("[image] Deadikace Template A — single horizontal image, zoom-cropped")
+        return make_deadikace_template_a(chosen[0]["bytes"])
+
+    if layout == "deadikace_template_b":
+        print("[image] Deadikace Template B — single square image")
+        return make_deadikace_template_b(chosen[0]["bytes"])
+
+    if layout == "deadikace_template_c":
+        if len(chosen) == 1:
+            print("[image] Deadikace Template C — single vertical image")
+            return make_deadikace_template_c_from_vertical(chosen[0]["bytes"])
+        first, second = chosen
+        if first["orientation"] in ("vertical", "square") and second["orientation"] == "horizontal":
+            print("[image] Deadikace Template C — mixed collage")
+            return make_deadikace_template_c_from_mixed_collage(
+                first["bytes"], second["bytes"]
+            )
+        print("[image] Deadikace Template C — two-horizontal collage")
+        return make_deadikace_template_c_from_horizontal_collage(
+            first["bytes"], second["bytes"]
+        )
 
     print("[image] No usable images found")
     return None
@@ -2458,7 +2603,27 @@ def post_comment(post_id, message):
 
 
 # ── Main ───────────────────────────────────────────────────────────────────
+SCHEDULED_POST_HOURS_UTC = frozenset((11, 16, 20))
+
+
+def enforce_scheduled_post_time(now=None):
+    """
+    GitHub-hosted schedule events can start late. Never publish a delayed
+    scheduled run; manual workflow_dispatch runs are intentionally unaffected.
+    """
+    if os.environ.get("GITHUB_EVENT_NAME") != "schedule":
+        return
+
+    current = now or datetime.utcnow()
+    if current.minute != 0 or current.hour not in SCHEDULED_POST_HOURS_UTC:
+        raise RuntimeError(
+            "[schedule] Scheduled run started outside an exact allowed slot "
+            f"({current.strftime('%Y-%m-%d %H:%M:%S')} UTC); skipping post."
+        )
+
+
 def main():
+    enforce_scheduled_post_time()
     print(f"[agent] Starting — {datetime.now().strftime('%Y-%m-%d %H:%M UTC')}")
     print(f"[agent] Target page: {TARGET_PAGE}")
 
