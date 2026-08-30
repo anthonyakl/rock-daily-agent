@@ -172,6 +172,22 @@ class CaptionValidationTests(unittest.TestCase):
         reason = agent._validate_caption(self.caption, article_data)
         self.assertIn("2 verbatim 12-word run", reason)
 
+    def test_full_name_is_enough_for_title_case_headline_subject(self):
+        caption = (
+            "Guitar virtuoso Joe Satriani recalled a chaotic festival appearance "
+            "where armed police escorted him offstage in Malaysia. The incident "
+            "happened while he shared a concert lineup with progressive rock "
+            "pioneers Jethro Tull, a band he had admired since childhood. Satriani "
+            "has continued to draw inspiration from classic progressive rock and "
+            "still listens to those records while touring. His influence remains "
+            "visible in modern guitar music and live performance."
+        )
+        article_data = {
+            "title": "Joe Satriani Recalls Being Escorted Offstage by Armed Police",
+            "excerpt": "The incident happened during a festival appearance in Malaysia.",
+        }
+        self.assertIsNone(agent._validate_caption(caption, article_data))
+
 
 class ImageRuleTests(unittest.TestCase):
     def test_supplied_deadikace_logo_has_real_transparency(self):
