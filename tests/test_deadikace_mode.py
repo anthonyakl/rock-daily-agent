@@ -364,10 +364,6 @@ class ScheduleGuardTests(unittest.TestCase):
             agent.enforce_scheduled_post_time(datetime(2026, 8, 29, 2, 38))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class DeadikaceSourceRecoveryTests(unittest.TestCase):
     def test_unreachable_html_uses_same_site_rest_recovery(self):
         recovered = [{
@@ -399,3 +395,7 @@ class DeadikaceSourceRecoveryTests(unittest.TestCase):
             status["Deadikace"],
         )
         self.assertTrue(all(item["source"] == "Deadikace" for item in articles))
+
+
+if __name__ == "__main__":
+    unittest.main()
