@@ -205,6 +205,11 @@ SOURCE_FETCH_ATTEMPTS = 3
 SOURCE_FETCH_TIMEOUTS = [(10, 20), (15, 30), (20, 45)]  # (connect, read)
 SOURCE_RETRY_WAITS = [5, 15]
 
+# The public WordPress REST endpoint is still Deadikace's own source. It is
+# used only as a same-site recovery path when the HTML front page is
+# temporarily unreachable or its theme selector returns no cards.
+DEADIKACE_PUBLIC_API_BASE_URL = "https://deadikace.com"
+
 # Target vertical canvas for Facebook feed images (3:4 portrait)
 IMG_TARGET_W = 1080
 IMG_TARGET_H = 1440
@@ -983,17 +988,23 @@ def _deadikace_proxy_headers():
     }
 
 
-def _fetch_deadikace_posts():
-    """Reads published Deadikace posts through the restricted Worker.
+def _fetch_deadikace_posts(public=False):
+    """Reads published Deadikace posts through a Worker or Deadikace itself.
 
-    Returned article links remain the canonical deadikace.com URLs. The REST
-    response is cached for later headline/excerpt/date extraction so selected
-    Deadikace articles do not need a second public-HTML request.
+    The public mode is a same-site recovery path, never an external publisher.
+    Returned links remain canonical deadikace.com URLs, and REST responses are
+    cached for later headline/excerpt/date extraction.
     """
-    if not WP_API_BASE_URL or not WP_PROXY_TOKEN:
-        return None, "WP_API_BASE_URL or WP_PROXY_TOKEN is not configured"
+    if public:
+        base_url = DEADIKACE_PUBLIC_API_BASE_URL
+        headers = {**SCRAPE_HEADERS, "Accept": "application/json"}
+    else:
+        if not WP_API_BASE_URL or not WP_PROXY_TOKEN:
+            return None, "WP_API_BASE_URL or WP_PROXY_TOKEN is not configured"
+        base_url = WP_API_BASE_URL
+        headers = _deadikace_proxy_headers()
 
-    endpoint = f"{WP_API_BASE_URL}/wp-json/wp/v2/posts"
+    endpoint = f"{base_url}/wp-json/wp/v2/posts"
     params = {
         "per_page": 30,
         "_fields": "link,title,date,excerpt,content,slug",
@@ -1002,11 +1013,13 @@ def _fetch_deadikace_posts():
         r = requests.get(
             endpoint,
             params=params,
-            headers=_deadikace_proxy_headers(),
+            headers=headers,
             timeout=(12, 30),
         )
         r.raise_for_status()
         posts = r.json()
+        if not isinstance(posts, list):
+            raise RuntimeError("unexpected WordPress REST response")
         articles = []
         for post in posts:
             link = (post.get("link") or "").strip()
@@ -1060,10 +1073,7 @@ def scrape_articles():
 
         if name == PRIORITY_SOURCE and WP_API_BASE_URL and WP_PROXY_TOKEN:
             proxy_articles, error = _fetch_deadikace_posts()
-            if proxy_articles is None:
-                print(f"[scraper] {name}: proxy REST request failed — {error}")
-                status[name] = {"reachable": False, "count": 0, "error": str(error)}
-            else:
+            if proxy_articles is not None:
                 for article in proxy_articles:
                     if article["url"] not in seen_urls:
                         seen_urls.add(article["url"])
@@ -1074,12 +1084,28 @@ def scrape_articles():
                     "error": None,
                 }
                 print(f"[scraper] {name}: {len(proxy_articles)} articles found via protected REST proxy")
-            continue
+                continue
+            print(f"[scraper] {name}: proxy REST request failed — {error}; trying same-site recovery")
 
         html, error = _fetch_source_html(name, url)
         if html is None:
-            print(f"[scraper] {name}: UNREACHABLE after {SOURCE_FETCH_ATTEMPTS} attempts — {error}")
-            status[name] = {"reachable": False, "count": 0, "error": str(error)}
+            print(f"[scraper] {name}: HTML unreachable after {SOURCE_FETCH_ATTEMPTS} attempts — {error}")
+            rest_articles, rest_error = _fetch_deadikace_posts(public=True)
+            if rest_articles is not None:
+                for article in rest_articles:
+                    if article["url"] not in seen_urls:
+                        seen_urls.add(article["url"])
+                        articles.append(article)
+                status[name] = {
+                    "reachable": True,
+                    "count": len(rest_articles),
+                    "error": None,
+                }
+                print(f"[scraper] {name}: {len(rest_articles)} articles found via same-site REST recovery")
+            else:
+                combined_error = f"HTML: {error}; same-site REST: {rest_error}"
+                print(f"[scraper] {name}: UNREACHABLE after same-site recovery — {combined_error}")
+                status[name] = {"reachable": False, "count": 0, "error": combined_error}
             continue
 
         soup = BeautifulSoup(html, "html.parser")
@@ -1103,6 +1129,18 @@ def scrape_articles():
             title = clean_title(split_headline_from_standfirst(title))
             articles.append({"title": title, "url": link, "source": name})
             count += 1
+
+        if name == PRIORITY_SOURCE and count == 0:
+            rest_articles, rest_error = _fetch_deadikace_posts(public=True)
+            if rest_articles is not None:
+                for article in rest_articles:
+                    if article["url"] not in seen_urls:
+                        seen_urls.add(article["url"])
+                        articles.append(article)
+                count = len(rest_articles)
+                print(f"[scraper] {name}: {count} articles found via same-site REST recovery")
+            else:
+                print(f"[scraper] {name}: same-site REST recovery failed — {rest_error}")
 
         status[name] = {"reachable": True, "count": count, "error": None}
         if count == 0:
