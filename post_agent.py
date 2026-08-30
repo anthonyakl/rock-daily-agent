@@ -1594,7 +1594,7 @@ CAPTION_MAX_SENTENCES = 5
 # or "Mallorca" satisfy the old gate while the actual headline subjects were
 # missing. The lead window now has to overlap with the headline itself.
 CAPTION_LEAD_WORDS = 12
-CAPTION_MIN_HEADLINE_ENTITY_COVERAGE = 0.30
+CAPTION_MIN_HEADLINE_ENTITY_COVERAGE = 0.20
 CAPTION_VAGUE_LEAD_RE = re.compile(
     r"^(?:(?:the|this|that|an?)\s+(?:record|album|project|song|track|musician"
     r"|artist|band|singer|guitarist|bassist|drummer|duo|pair|group|release"
@@ -1741,9 +1741,10 @@ def _validate_caption(caption, article):
     if title_entities and not (title_entities & lead_entities):
         return "opening does not promptly name a person or band from the headline"
 
-    # Require reasonable headline-subject coverage across the full caption.
-    # This catches captions that mention only a surname while omitting the
-    # other central person/band, without forcing the headline to be copied.
+    # Title-case headlines contain many capitalised verbs and nouns that are
+    # not people or bands (for example, "Recalls" and "Escorted"). Keep the
+    # threshold low enough for a correct full-name mention to pass without
+    # requiring the caption to repeat the headline.
     if title_entities:
         caption_entities = story_entities(caption)
         shared = title_entities & caption_entities
