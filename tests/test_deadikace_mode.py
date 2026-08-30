@@ -366,3 +366,36 @@ class ScheduleGuardTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DeadikaceSourceRecoveryTests(unittest.TestCase):
+    def test_unreachable_html_uses_same_site_rest_recovery(self):
+        recovered = [{
+            "title": "Deadikace recovered article headline",
+            "url": "https://deadikace.com/recovered-story/",
+            "source": "Deadikace",
+        }]
+        with (
+            mock.patch.object(agent, "SOURCES", [
+                ("Deadikace", "https://deadikace.com/", "a.dk-news__card"),
+            ]),
+            mock.patch.object(
+                agent,
+                "_fetch_source_html",
+                return_value=(None, RuntimeError("connect timeout")),
+            ),
+            mock.patch.object(
+                agent,
+                "_fetch_deadikace_posts",
+                return_value=(recovered, None),
+            ) as fetch_rest,
+        ):
+            articles, status = agent.scrape_articles()
+
+        fetch_rest.assert_called_once_with(public=True)
+        self.assertEqual(recovered, articles)
+        self.assertEqual(
+            {"reachable": True, "count": 1, "error": None},
+            status["Deadikace"],
+        )
+        self.assertTrue(all(item["source"] == "Deadikace" for item in articles))
