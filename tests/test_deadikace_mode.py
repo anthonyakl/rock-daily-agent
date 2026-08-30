@@ -223,7 +223,7 @@ class ImageRuleTests(unittest.TestCase):
         self.assertEqual((200, 0, 0), rendered.getpixel((182, 182)))
         self.assertEqual((10, 20, 30), rendered.getpixel((183, 183)))
 
-    def test_all_other_layout_rules_are_shared(self):
+    def test_page_a_layout_rules_remain_unchanged(self):
         cases = (
             (
                 [{"orientation": "vertical"}, {"orientation": "square"}],
@@ -240,12 +240,31 @@ class ImageRuleTests(unittest.TestCase):
             ([{"orientation": "square"}], "vertical_fill"),
         )
         for images, expected in cases:
-            for target_page in ("A", "DEADIKACE"):
-                with self.subTest(expected=expected, target_page=target_page):
-                    layout, _ = agent.choose_image_layout(
-                        images, target_page=target_page
-                    )
-                    self.assertEqual(expected, layout)
+            with self.subTest(expected=expected):
+                layout, _ = agent.choose_image_layout(images, target_page="A")
+                self.assertEqual(expected, layout)
+
+    def test_deadikace_template_layout_rules(self):
+        cases = (
+            (
+                [{"orientation": "vertical"}, {"orientation": "square"}],
+                "deadikace_template_c",
+            ),
+            (
+                [{"orientation": "vertical"}, {"orientation": "horizontal"}],
+                "deadikace_template_c",
+            ),
+            (
+                [{"orientation": "horizontal"}, {"orientation": "horizontal"}],
+                "deadikace_template_c",
+            ),
+            ([{"orientation": "square"}], "deadikace_template_b"),
+            ([{"orientation": "vertical"}], "deadikace_template_c"),
+        )
+        for images, expected in cases:
+            with self.subTest(expected=expected):
+                layout, _ = agent.choose_image_layout(images, target_page="DEADIKACE")
+                self.assertEqual(expected, layout)
 
     def test_page_a_single_horizontal_rule_is_unchanged(self):
         images = [{"orientation": "horizontal", "bytes": b"x"}]
@@ -255,7 +274,7 @@ class ImageRuleTests(unittest.TestCase):
     def test_deadikace_single_horizontal_skips_template(self):
         images = [{"orientation": "horizontal", "bytes": b"x"}]
         layout, _ = agent.choose_image_layout(images, target_page="DEADIKACE")
-        self.assertEqual("deadikace_horizontal", layout)
+        self.assertEqual("deadikace_template_a", layout)
 
     def test_large_deadikace_horizontal_is_1080_by_566(self):
         source = Image.new("RGB", (1600, 900), (20, 30, 40))
@@ -280,6 +299,53 @@ class ImageRuleTests(unittest.TestCase):
 
         rendered = Image.open(BytesIO(result))
         self.assertEqual((800, 400), rendered.size)
+
+    def test_deadikace_template_renderers_use_supplied_frame_size(self):
+        def jpeg(width, height, color):
+            image = Image.new("RGB", (width, height), color)
+            buf = BytesIO()
+            image.save(buf, format="JPEG")
+            return buf.getvalue()
+
+        blank_frame = Image.new("RGB", agent.DEADIKACE_TEMPLATE_SIZE, (8, 8, 8))
+        with mock.patch.object(agent, "_load_deadikace_template", return_value=blank_frame):
+            outputs = (
+                agent.make_deadikace_template_a(jpeg(1600, 900, (80, 20, 20))),
+                agent.make_deadikace_template_b(jpeg(900, 900, (20, 80, 20))),
+                agent.make_deadikace_template_c_from_vertical(
+                    jpeg(900, 1600, (20, 20, 80))
+                ),
+                agent.make_deadikace_template_c_from_horizontal_collage(
+                    jpeg(1600, 900, (80, 80, 20)),
+                    jpeg(1600, 900, (20, 80, 80)),
+                ),
+                agent.make_deadikace_template_c_from_mixed_collage(
+                    jpeg(900, 1600, (80, 20, 80)),
+                    jpeg(1600, 900, (20, 80, 80)),
+                ),
+            )
+
+        for output in outputs:
+            with self.subTest(output=output[:8]):
+                self.assertEqual(
+                    agent.DEADIKACE_TEMPLATE_SIZE,
+                    Image.open(BytesIO(output)).size,
+                )
+
+
+class ScheduleGuardTests(unittest.TestCase):
+    def test_late_scheduled_run_is_rejected_before_posting(self):
+        with mock.patch.dict(os.environ, {"GITHUB_EVENT_NAME": "schedule"}):
+            with self.assertRaisesRegex(RuntimeError, "outside an exact allowed slot"):
+                agent.enforce_scheduled_post_time(datetime(2026, 8, 29, 2, 38))
+
+    def test_exact_scheduled_slot_is_allowed(self):
+        with mock.patch.dict(os.environ, {"GITHUB_EVENT_NAME": "schedule"}):
+            agent.enforce_scheduled_post_time(datetime(2026, 8, 29, 16, 0))
+
+    def test_manual_workflow_is_not_time_gated(self):
+        with mock.patch.dict(os.environ, {"GITHUB_EVENT_NAME": "workflow_dispatch"}):
+            agent.enforce_scheduled_post_time(datetime(2026, 8, 29, 2, 38))
 
 
 if __name__ == "__main__":
