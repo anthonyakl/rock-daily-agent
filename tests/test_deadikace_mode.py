@@ -179,7 +179,8 @@ class CaptionValidationTests(unittest.TestCase):
             "happened while he shared a concert lineup with progressive rock "
             "pioneers Jethro Tull, a band he had admired since childhood. Satriani "
             "has continued to draw inspiration from classic progressive rock and "
-            "still listens to those records while touring."
+            "still listens to those records while touring. His influence remains "
+            "visible in modern guitar music and live performance."
         )
         article_data = {
             "title": "Joe Satriani Recalls Being Escorted Offstage by Armed Police",
