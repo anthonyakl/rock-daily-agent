@@ -9,10 +9,9 @@ Changes on top of v18:
 1. DEADIKACE IS NOW A HARD PRIORITY, ENFORCED IN CODE
    Article selection no longer happens inside the Gemini prompt. The code
    picks the article itself (choose_article) and Gemini is only asked to
-   write a caption for that one article. The Deadikace pool is evaluated
-   first, in the existing score order (legendary-artist bonus) and under
-   the existing 8-day recency rule. External sources are only considered
-   when no eligible recent Deadikace article exists.
+   write a caption for that one article. Deadikace uses only its Latest News
+   pool, allowlisted artists, and a strict five-day publication-age limit.
+   External sources are never considered for Deadikace.
 
 2. CAPTION REWRITE
    New prompt + a real validation layer (clean_caption / _validate_caption):
@@ -172,11 +171,11 @@ _deadikace_post_cache = {}
 DATA_FILE_A = "posted_articles_A.json"
 DATA_FILE_DEADIKACE = "posted_articles_DEADIKACE.json"
 
-# Deadikace's Facebook feed is deliberately narrower than Page A. It first
-# prefers allowlisted artists from the last three days, then falls back to any
-# eligible Deadikace.com story from the last six days.
+# Deadikace's Facebook feed is deliberately narrower than Page A. It only
+# selects allowlisted artists from Latest News, preferring the newest stories
+# from the last three days and never accepting a story older than five days.
 DEADIKACE_PRIMARY_AGE_DAYS = 3
-DEADIKACE_FALLBACK_AGE_DAYS = 6
+DEADIKACE_FALLBACK_AGE_DAYS = 5
 
 # Minimum number of days that must pass before an article can be
 # re-selected. This is a HARD exclusion, not just a tiebreaker.
@@ -424,11 +423,31 @@ DEADIKACE_PAGE_ARTISTS = (
     "simon & garfunkel", "crosby, stills & nash", "the mamas & the papas", "america",
     "peter, paul and mary", "fairport convention", "t. rex", "marc bolan",
     "roxy music", "mott the hoople", "sweet", "slade",
-    "gary glitter", "alice cooper", "new york dolls", "lou reed",
+    "gary glitter", "alice cooper", "guns n' roses", "new york dolls", "lou reed",
     "jobriath", "suzi quatro", "mud", "the glitter band",
     "sparks", "queen", "kiss", "aerosmith",
     "eric gales", "jerry garcia", "bob weir", "guthrie govan",
-    "andy timmons",
+    "andy timmons", "carlos santana", "derek trucks", "john mayer",
+    "joe satriani", "steve vai", "iron maiden", "metallica",
+    "black sabbath",
+)
+
+# These are deliberately explicit. The allowlist above is the primary guard,
+# while these exclusions prevent a mixed headline/context from sneaking an
+# unwanted subject through merely because it also mentions an allowed artist.
+DEADIKACE_BLACKLISTED_ARTISTS = (
+    "oasis", "yeah yeah yeahs", "scorpions",
+)
+
+# The article page does not expose a reliable machine-readable genre field in
+# every theme response, so reject clear genre labels in the headline/excerpt.
+# Heavy metal has the page-owner's named exceptions below.
+DEADIKACE_BLACKLISTED_GENRES = (
+    "punk rock", "post punk", "dance punk", "alternative rock",
+    "garage rock", "heavy metal",
+)
+DEADIKACE_HEAVY_METAL_EXCEPTIONS = (
+    "iron maiden", "metallica", "black sabbath", "alice cooper",
 )
 
 
@@ -888,6 +907,27 @@ DEADIKACE_CONTEXT_ARTIST_MATCH_KEYS = frozenset(
     if " " in artist and artist not in {"the band"}
 )
 
+DEADIKACE_BLACKLISTED_ARTIST_MATCH_KEYS = frozenset(
+    alias
+    for artist in DEADIKACE_BLACKLISTED_ARTISTS
+    for alias in _artist_aliases(artist)
+)
+DEADIKACE_HEAVY_METAL_EXCEPTION_MATCH_KEYS = frozenset(
+    alias
+    for artist in DEADIKACE_HEAVY_METAL_EXCEPTIONS
+    for alias in _artist_aliases(artist)
+)
+
+
+def _contains_artist_match_key(text, keys):
+    normalized = f" {_artist_match_key(text)} "
+    return any(f" {artist} " in normalized for artist in keys)
+
+
+def _contains_genre_phrase(text, phrase):
+    normalized = f" {_artist_match_key(text)} "
+    return f" {_artist_match_key(phrase)} " in normalized
+
 
 def matches_deadikace_artist(title, excerpt=""):
     """Matches the headline, plus unambiguous band/artist names in context."""
@@ -899,6 +939,24 @@ def matches_deadikace_artist(title, excerpt=""):
     return any(
         f" {artist} " in context for artist in DEADIKACE_CONTEXT_ARTIST_MATCH_KEYS
     )
+
+
+def is_deadikace_article_eligible(title, excerpt=""):
+    """Return whether a Deadikace article passes artist and genre policy."""
+    combined = f"{title} {excerpt}"
+    if _contains_artist_match_key(combined, DEADIKACE_BLACKLISTED_ARTIST_MATCH_KEYS):
+        return False
+
+    for genre in DEADIKACE_BLACKLISTED_GENRES:
+        if not _contains_genre_phrase(combined, genre):
+            continue
+        if genre == "heavy metal" and _contains_artist_match_key(
+            combined, DEADIKACE_HEAVY_METAL_EXCEPTION_MATCH_KEYS
+        ):
+            continue
+        return False
+
+    return matches_deadikace_artist(title, excerpt)
 
 
 def _stem(word):
@@ -1550,19 +1608,20 @@ def choose_deadikace_page_article(articles, page_posted, rmn_posted):
     Selects content for the Deadikace Facebook page without touching Page A's
     choose_article() policy.
 
-    Only Deadikace.com's latest-news pool is eligible. Allowlisted-artist
-    stories from the rolling last three days are tried newest-first; any
-    eligible Deadikace story from the last six days is the fallback. Exact
-    URLs and semantic stories already used by either Facebook page are
-    excluded.
+    Only Deadikace.com's Latest News pool is eligible. Allowlisted-artist
+    stories from the rolling last three days are tried newest-first; the
+    remaining allowlisted stories from days four and five are the fallback.
+    Unlisted artists, blacklisted genres/artists, and stories older than five
+    days are never eligible. Exact URLs and semantic stories already used by
+    either Facebook page are excluded.
     """
     comparison_history = dict(rmn_posted)
     comparison_history.update(page_posted)
     primary = []
     fallback = []
-    fallback_non_allowlisted = 0
     skipped_history = 0
     skipped_age = 0
+    skipped_policy = 0
 
     for article in articles:
         if article.get("source") != PRIORITY_SOURCE:
@@ -1594,30 +1653,31 @@ def choose_deadikace_page_article(articles, page_posted, rmn_posted):
                   f"same story as '{duplicate_of[:70]}'")
             continue
 
-        is_allowlisted = matches_deadikace_artist(
+        if not is_deadikace_article_eligible(
             article.get("title", ""), article.get("excerpt", "")
-        )
-        if is_allowlisted and age <= DEADIKACE_PRIMARY_AGE_DAYS:
+        ):
+            skipped_policy += 1
+            continue
+
+        if age <= DEADIKACE_PRIMARY_AGE_DAYS:
             primary.append(article)
         else:
             fallback.append(article)
-            if not is_allowlisted:
-                fallback_non_allowlisted += 1
 
     primary.sort(key=_deadikace_article_sort_value, reverse=True)
     fallback.sort(key=_deadikace_article_sort_value, reverse=True)
     eligible = primary or fallback
 
     print(f"[agent] Deadikace page tiers — allowlisted within 3 days: {len(primary)}, "
-          f"any article within 6 days: {len(fallback)} "
-          f"({fallback_non_allowlisted} non-allowlisted); "
-          f"skipped {skipped_history} already used, {skipped_age} outside 6 days")
+          f"allowlisted within 5 days: {len(fallback)}; skipped "
+          f"{skipped_policy} outside artist/genre policy, {skipped_history} already used, "
+          f"{skipped_age} outside 5 days")
 
     if not eligible:
         return None, False
 
     chosen = eligible[0]
-    tier = "allowlisted three-day priority" if primary else "six-day fallback"
+    tier = "allowlisted three-day priority" if primary else "allowlisted five-day fallback"
     print(f"[agent] Deadikace page ({tier}): selected '{chosen['title'][:70]}' "
           f"(age {round(chosen['_age_days'], 2)}d)")
     return chosen, False
@@ -2729,7 +2789,7 @@ def post_comment(post_id, message):
 
 
 # ── Main ───────────────────────────────────────────────────────────────────
-SCHEDULED_POST_HOURS_UTC = frozenset((11, 16, 20))
+SCHEDULED_POST_HOURS_UTC = frozenset((11, 13, 16, 20, 22))
 
 
 def enforce_scheduled_post_time(now=None):
@@ -2778,8 +2838,8 @@ def main():
     if not article:
         if is_deadikace_target():
             raise RuntimeError(
-                "No eligible Deadikace latest-news article was found within "
-                "the six-day fallback window after cross-page deduplication. "
+                "No eligible Deadikace Latest News article was found within "
+                "the five-day allowlisted window after cross-page deduplication. "
                 "Nothing was posted."
             )
         else:

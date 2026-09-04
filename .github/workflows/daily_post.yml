@@ -3,8 +3,10 @@ name: Rock Daily — Auto Post (Page A)
 on:
   schedule:
     - cron: "0 11 * * *"   # 1pm France time (UTC+2)
+    - cron: "0 13 * * *"   # 3pm France time (UTC+2)
     - cron: "0 16 * * *"   # 6pm France time (UTC+2)
     - cron: "0 20 * * *"   # 10pm France time (UTC+2)
+    - cron: "0 22 * * *"   # midnight France time (UTC+2)
 
   workflow_dispatch:
 

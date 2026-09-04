@@ -50,6 +50,10 @@ class DeadikaceSelectionTests(unittest.TestCase):
             "Bob Weir",
             "Guthrie Govan",
             "Andy Timmons",
+            "Derek Trucks",
+            "John Mayer",
+            "Steve Vai",
+            "Guns N' Roses",
         ):
             with self.subTest(artist_name=artist_name):
                 self.assertTrue(
@@ -120,7 +124,7 @@ class DeadikaceSelectionTests(unittest.TestCase):
         selected, _ = agent.choose_deadikace_page_article([candidate], {}, {})
         self.assertEqual("https://d/keith-emerson", selected["url"])
 
-    def test_external_sources_and_articles_older_than_six_days_are_rejected(self):
+    def test_external_sources_and_articles_older_than_five_days_are_rejected(self):
         candidates = [
             article(
                 "Eric Gales announces a new tour",
@@ -128,18 +132,48 @@ class DeadikaceSelectionTests(unittest.TestCase):
                 "https://external/story",
                 source="Loudwire",
             ),
-            article("Bob Weir announces a special concert", 6.1, "https://d/old"),
+            article("Bob Weir announces a special concert", 5.1, "https://d/old"),
         ]
         selected, _ = agent.choose_deadikace_page_article(candidates, {}, {})
         self.assertIsNone(selected)
 
-    def test_any_deadikace_artist_is_eligible_in_six_day_fallback(self):
+    def test_unlisted_deadikace_artist_is_never_eligible(self):
         candidates = [
             article("Unlisted Artist shares a studio update", 4.8, "https://d/older"),
             article("Another New Artist announces a record", 3.4, "https://d/newer"),
         ]
         selected, _ = agent.choose_deadikace_page_article(candidates, {}, {})
-        self.assertEqual("https://d/newer", selected["url"])
+        self.assertIsNone(selected)
+
+    def test_blacklisted_artists_and_genres_are_rejected(self):
+        candidates = [
+            article("Oasis hints at a comeback", 0.1, "https://d/oasis"),
+            article("Yeah Yeah Yeahs announce a new show", 0.2, "https://d/yyy"),
+            article("Scorpions postpone their tour", 0.3, "https://d/scorpions"),
+            article("The Beatles return in a punk rock documentary", 0.4, "https://d/punk"),
+            article("Eric Clapton announces a new archive", 0.5, "https://d/allowed"),
+        ]
+        selected, _ = agent.choose_deadikace_page_article(candidates, {}, {})
+        self.assertEqual("https://d/allowed", selected["url"])
+
+    def test_named_heavy_metal_exceptions_remain_eligible(self):
+        self.assertTrue(
+            agent.is_deadikace_article_eligible(
+                "Metallica announces a heavy metal archive"
+            )
+        )
+        self.assertFalse(
+            agent.is_deadikace_article_eligible(
+                "Eric Clapton joins an alternative rock project"
+            )
+        )
+
+    def test_allowlisted_article_older_than_five_days_is_rejected(self):
+        candidate = article(
+            "David Gilmour shares a studio update", 5.01, "https://d/old-allowed"
+        )
+        selected, _ = agent.choose_deadikace_page_article([candidate], {}, {})
+        self.assertIsNone(selected)
 
 
 class CaptionValidationTests(unittest.TestCase):
@@ -372,6 +406,9 @@ class ImageRuleTests(unittest.TestCase):
 
 
 class ScheduleGuardTests(unittest.TestCase):
+    def test_schedule_slots_include_two_new_page_a_slots(self):
+        self.assertEqual({11, 13, 16, 20, 22}, agent.SCHEDULED_POST_HOURS_UTC)
+
     def test_delayed_scheduled_runner_is_tolerated(self):
         with mock.patch.dict(os.environ, {"GITHUB_EVENT_NAME": "schedule"}):
             agent.enforce_scheduled_post_time(datetime(2026, 9, 3, 22, 1))
