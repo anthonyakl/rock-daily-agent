@@ -369,6 +369,41 @@ class ScheduleGuardTests(unittest.TestCase):
 
 
 class DeadikaceSourceRecoveryTests(unittest.TestCase):
+    def test_category_timeout_uses_homepage_latest_news_recovery(self):
+        news_card = mock.Mock()
+        news_card.get_text.return_value = (
+            "A sufficiently long Latest News headline for testing"
+        )
+        news_card.get.side_effect = lambda key, default="": {
+            "href": "https://deadikace.com/latest-story/"
+        }.get(key, default)
+        soup = mock.Mock()
+        soup.select.return_value = [news_card]
+        with (
+            mock.patch.object(agent, "SOURCES", [
+                (
+                    "Deadikace",
+                    "https://deadikace.com/category/rock-music-trends/",
+                    agent.DEADIKACE_LATEST_NEWS_SELECTOR,
+                ),
+            ]),
+            mock.patch.object(
+                agent,
+                "_fetch_source_html",
+                side_effect=[
+                    (None, RuntimeError("category connect timeout")),
+                    ("homepage html", None),
+                ],
+            ),
+            mock.patch.object(agent, "_fetch_deadikace_posts") as fetch_rest,
+            mock.patch.object(agent, "BeautifulSoup", return_value=soup),
+        ):
+            articles, status = agent.scrape_articles()
+
+        self.assertEqual("https://deadikace.com/latest-story/", articles[0]["url"])
+        self.assertEqual(1, status["Deadikace"]["count"])
+        fetch_rest.assert_not_called()
+
     def test_unreachable_html_uses_same_site_rest_recovery(self):
         recovered = [{
             "title": "Deadikace recovered article headline",
@@ -410,6 +445,8 @@ class DeadikaceCategoryTests(unittest.TestCase):
             "https://deadikace.com/category/rock-music-trends/",
             deadikace_source[1],
         )
+        self.assertEqual(agent.DEADIKACE_LATEST_NEWS_SELECTOR, deadikace_source[2])
+        self.assertNotIn("dk-feature", deadikace_source[2])
 
     def test_rest_category_lookup_uses_latest_news_slug(self):
         response = mock.Mock()

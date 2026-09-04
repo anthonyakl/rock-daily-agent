@@ -140,6 +140,9 @@ SCRAPE_HEADERS = {
     "Accept-Language": "en-US,en;q=0.9",
 }
 
+DEADIKACE_PUBLIC_HOME_URL = "https://deadikace.com/"
+DEADIKACE_LATEST_NEWS_SELECTOR = "a.dk-news__card, a.dk-hero__slide"
+
 # Each source has its own CSS selector since sites differ in structure.
 # Deadikace is listed first and is now enforced as a hard priority in
 # choose_article() -- not merely as a score bonus.
@@ -148,7 +151,7 @@ SOURCES = [
     # old wp-block-post-title selector matched nothing at all. Its news links
     # carry dk-* classes. dk-feature, dk-birthday and dk-history__row are
     # deliberately excluded — those are not Latest News articles.
-    ("Deadikace", "https://deadikace.com/category/rock-music-trends/", "a.dk-news__card, a.dk-hero__slide"),
+    ("Deadikace", "https://deadikace.com/category/rock-music-trends/", DEADIKACE_LATEST_NEWS_SELECTOR),
     ("Loudwire", "https://loudwire.com/category/news/", "em a, article a[href*='loudwire.com']"),
     ("RollingStone", "https://www.rollingstone.com/music/music-news/", "h2 a, h3 a, article a"),
     ("LouderSound", "https://www.loudersound.com/classic-rock", "h2 a, h3 a, article a"),
@@ -1114,23 +1117,41 @@ def scrape_articles():
         html, error = _fetch_source_html(name, url)
         if html is None:
             print(f"[scraper] {name}: HTML unreachable after {SOURCE_FETCH_ATTEMPTS} attempts — {error}")
-            rest_articles, rest_error = _fetch_deadikace_posts(public=True)
-            if rest_articles is not None:
-                for article in rest_articles:
-                    if article["url"] not in seen_urls:
-                        seen_urls.add(article["url"])
-                        articles.append(article)
-                status[name] = {
-                    "reachable": True,
-                    "count": len(rest_articles),
-                    "error": None,
-                }
-                print(f"[scraper] {name}: {len(rest_articles)} articles found via same-site REST recovery")
-            else:
-                combined_error = f"HTML: {error}; same-site REST: {rest_error}"
-                print(f"[scraper] {name}: UNREACHABLE after same-site recovery — {combined_error}")
-                status[name] = {"reachable": False, "count": 0, "error": combined_error}
-            continue
+
+            # The category archive can time out independently of the public
+            # homepage. Its explicit news-card selector excludes Features,
+            # birthday widgets, and history rows, so this remains a
+            # same-site Latest News recovery path.
+            if name == PRIORITY_SOURCE:
+                homepage_html, homepage_error = _fetch_source_html(
+                    "Deadikace homepage recovery",
+                    DEADIKACE_PUBLIC_HOME_URL,
+                )
+                if homepage_html is not None:
+                    html = homepage_html
+                    selector = DEADIKACE_LATEST_NEWS_SELECTOR
+                    print(f"[scraper] {name}: using same-site homepage Latest News recovery")
+                else:
+                    print(f"[scraper] {name}: homepage recovery failed — {homepage_error}")
+
+            if html is None:
+                rest_articles, rest_error = _fetch_deadikace_posts(public=True)
+                if rest_articles is not None:
+                    for article in rest_articles:
+                        if article["url"] not in seen_urls:
+                            seen_urls.add(article["url"])
+                            articles.append(article)
+                    status[name] = {
+                        "reachable": True,
+                        "count": len(rest_articles),
+                        "error": None,
+                    }
+                    print(f"[scraper] {name}: {len(rest_articles)} articles found via same-site REST recovery")
+                else:
+                    combined_error = f"HTML: {error}; same-site REST: {rest_error}"
+                    print(f"[scraper] {name}: UNREACHABLE after same-site recovery — {combined_error}")
+                    status[name] = {"reachable": False, "count": 0, "error": combined_error}
+                continue
 
         soup = BeautifulSoup(html, "html.parser")
         count = 0
@@ -1155,16 +1176,41 @@ def scrape_articles():
             count += 1
 
         if name == PRIORITY_SOURCE and count == 0:
-            rest_articles, rest_error = _fetch_deadikace_posts(public=True)
-            if rest_articles is not None:
-                for article in rest_articles:
-                    if article["url"] not in seen_urls:
-                        seen_urls.add(article["url"])
-                        articles.append(article)
-                count = len(rest_articles)
-                print(f"[scraper] {name}: {count} articles found via same-site REST recovery")
+            homepage_html, homepage_error = _fetch_source_html(
+                "Deadikace homepage recovery",
+                DEADIKACE_PUBLIC_HOME_URL,
+            )
+            if homepage_html is not None:
+                homepage_soup = BeautifulSoup(homepage_html, "html.parser")
+                try:
+                    homepage_selected = homepage_soup.select(DEADIKACE_LATEST_NEWS_SELECTOR)[:30]
+                except Exception as e:
+                    print(f"[scraper] {name}: bad homepage recovery selector ({e})")
+                    homepage_selected = []
+                for a in homepage_selected:
+                    title = a.get_text(strip=True)
+                    link = a.get("href", "")
+                    if len(title) < 20 or not link.startswith("http") or link in seen_urls:
+                        continue
+                    seen_urls.add(link)
+                    title = clean_title(split_headline_from_standfirst(title))
+                    articles.append({"title": title, "url": link, "source": name})
+                    count += 1
+                print(f"[scraper] {name}: homepage Latest News recovery found {count} article(s)")
             else:
-                print(f"[scraper] {name}: same-site REST recovery failed — {rest_error}")
+                print(f"[scraper] {name}: homepage recovery failed — {homepage_error}")
+
+            if count == 0:
+                rest_articles, rest_error = _fetch_deadikace_posts(public=True)
+                if rest_articles is not None:
+                    for article in rest_articles:
+                        if article["url"] not in seen_urls:
+                            seen_urls.add(article["url"])
+                            articles.append(article)
+                    count = len(rest_articles)
+                    print(f"[scraper] {name}: {count} articles found via same-site REST recovery")
+                else:
+                    print(f"[scraper] {name}: same-site REST recovery failed — {rest_error}")
 
         status[name] = {"reachable": True, "count": count, "error": None}
         if count == 0:
