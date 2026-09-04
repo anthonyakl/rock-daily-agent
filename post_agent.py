@@ -146,9 +146,9 @@ SCRAPE_HEADERS = {
 SOURCES = [
     # Deadikace runs a custom theme, not stock WordPress block markup, so the
     # old wp-block-post-title selector matched nothing at all. Its news links
-    # carry dk-* classes. dk-birthday and dk-history__row are deliberately
-    # excluded — those are "on this day" widgets, not news articles.
-    ("Deadikace", "https://deadikace.com/category/rock-music-trends/", "a.dk-news__card, a.dk-feature, a.dk-hero__slide"),
+    # carry dk-* classes. dk-feature, dk-birthday and dk-history__row are
+    # deliberately excluded — those are not Latest News articles.
+    ("Deadikace", "https://deadikace.com/category/rock-music-trends/", "a.dk-news__card, a.dk-hero__slide"),
     ("Loudwire", "https://loudwire.com/category/news/", "em a, article a[href*='loudwire.com']"),
     ("RollingStone", "https://www.rollingstone.com/music/music-news/", "h2 a, h3 a, article a"),
     ("LouderSound", "https://www.loudersound.com/classic-rock", "h2 a, h3 a, article a"),
@@ -232,8 +232,10 @@ DEADIKACE_TEMPLATE_C_PATH = os.environ.get(
     "DEADIKACE_TEMPLATE_C_PATH", "assets/deadikace/template_c.png"
 )
 DEADIKACE_TEMPLATE_SIZE = (1122, 1402)
-# Blank photo areas measured from the supplied 1122x1402 frames.
-DEADIKACE_TEMPLATE_A_BOX = (0, 463, 1122, 940)
+# Blank photo areas measured from the supplied 1122x1402 frames. Template A's
+# photo band is intentionally tall and full-width: the source is enlarged to
+# fill this box, cropping its sides while keeping the outer frame 4:5.
+DEADIKACE_TEMPLATE_A_BOX = (0, 280, 1122, 1122)
 DEADIKACE_TEMPLATE_B_BOX = (184, 324, 938, 1078)
 DEADIKACE_TEMPLATE_C_BOX = (128, 180, 994, 1322)
 

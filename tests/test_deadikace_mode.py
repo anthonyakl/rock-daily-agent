@@ -282,6 +282,11 @@ class ImageRuleTests(unittest.TestCase):
                 layout, _ = agent.choose_image_layout(images, target_page="DEADIKACE")
                 self.assertEqual(expected, layout)
 
+    def test_deadikace_template_a_is_tall_and_other_boxes_are_unchanged(self):
+        self.assertEqual((0, 280, 1122, 1122), agent.DEADIKACE_TEMPLATE_A_BOX)
+        self.assertEqual((184, 324, 938, 1078), agent.DEADIKACE_TEMPLATE_B_BOX)
+        self.assertEqual((128, 180, 994, 1322), agent.DEADIKACE_TEMPLATE_C_BOX)
+
     def test_page_a_single_horizontal_rule_is_unchanged(self):
         images = [{"orientation": "horizontal", "bytes": b"x"}]
         layout, _ = agent.choose_image_layout(images, target_page="A")
