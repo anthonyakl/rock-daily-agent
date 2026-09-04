@@ -409,7 +409,7 @@ class DeadikaceCategoryTests(unittest.TestCase):
     def test_rest_category_lookup_uses_latest_news_slug(self):
         response = mock.Mock()
         response.json.return_value = [{"id": 42}]
-        with mock.patch.object(agent.requests, "get", return_value=response) as get:
+        with mock.patch.object(agent.requests, "get", return_value=response, create=True) as get:
             category_id = agent._fetch_deadikace_category_id(
                 "https://deadikace.com",
                 {"Accept": "application/json"},
