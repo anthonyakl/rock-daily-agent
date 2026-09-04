@@ -148,7 +148,7 @@ SOURCES = [
     # old wp-block-post-title selector matched nothing at all. Its news links
     # carry dk-* classes. dk-birthday and dk-history__row are deliberately
     # excluded — those are "on this day" widgets, not news articles.
-    ("Deadikace", "https://deadikace.com/", "a.dk-news__card, a.dk-feature, a.dk-hero__slide"),
+    ("Deadikace", "https://deadikace.com/category/rock-music-trends/", "a.dk-news__card, a.dk-feature, a.dk-hero__slide"),
     ("Loudwire", "https://loudwire.com/category/news/", "em a, article a[href*='loudwire.com']"),
     ("RollingStone", "https://www.rollingstone.com/music/music-news/", "h2 a, h3 a, article a"),
     ("LouderSound", "https://www.loudersound.com/classic-rock", "h2 a, h3 a, article a"),
@@ -209,6 +209,7 @@ SOURCE_RETRY_WAITS = [5, 15]
 # used only as a same-site recovery path when the HTML front page is
 # temporarily unreachable or its theme selector returns no cards.
 DEADIKACE_PUBLIC_API_BASE_URL = "https://deadikace.com"
+DEADIKACE_LATEST_NEWS_CATEGORY_SLUG = "rock-music-trends"
 
 # Target vertical canvas for Facebook feed images (3:4 portrait)
 IMG_TARGET_W = 1080
@@ -988,8 +989,28 @@ def _deadikace_proxy_headers():
     }
 
 
+def _fetch_deadikace_category_id(base_url, headers):
+    """Resolve the Latest News category ID for the WordPress posts query."""
+    response = requests.get(
+        f"{base_url}/wp-json/wp/v2/categories",
+        params={"slug": DEADIKACE_LATEST_NEWS_CATEGORY_SLUG, "per_page": 1},
+        headers=headers,
+        timeout=(12, 30),
+    )
+    response.raise_for_status()
+    categories = response.json()
+    if not isinstance(categories, list) or len(categories) != 1:
+        raise RuntimeError(
+            f"Deadikace category {DEADIKACE_LATEST_NEWS_CATEGORY_SLUG!r} was not found"
+        )
+    category_id = categories[0].get("id")
+    if not isinstance(category_id, int):
+        raise RuntimeError("Deadikace category response did not contain an integer ID")
+    return category_id
+
+
 def _fetch_deadikace_posts(public=False):
-    """Reads published Deadikace posts through a Worker or Deadikace itself.
+    """Reads only published Deadikace Latest News posts through a Worker or Deadikace.
 
     The public mode is a same-site recovery path, never an external publisher.
     Returned links remain canonical deadikace.com URLs, and REST responses are
@@ -1004,12 +1025,14 @@ def _fetch_deadikace_posts(public=False):
         base_url = WP_API_BASE_URL
         headers = _deadikace_proxy_headers()
 
-    endpoint = f"{base_url}/wp-json/wp/v2/posts"
-    params = {
-        "per_page": 30,
-        "_fields": "link,title,date,excerpt,content,slug",
-    }
     try:
+        category_id = _fetch_deadikace_category_id(base_url, headers)
+        endpoint = f"{base_url}/wp-json/wp/v2/posts"
+        params = {
+            "per_page": 30,
+            "categories": category_id,
+            "_fields": "link,title,date,excerpt,content,slug",
+        }
         r = requests.get(
             endpoint,
             params=params,
@@ -1032,7 +1055,6 @@ def _fetch_deadikace_posts(public=False):
         return articles, None
     except Exception as e:
         return None, e
-
 
 def _fetch_source_html(name, url):
     """
@@ -2648,18 +2670,20 @@ SCHEDULED_POST_HOURS_UTC = frozenset((11, 16, 20))
 
 def enforce_scheduled_post_time(now=None):
     """
-    GitHub-hosted schedule events can start late. Never publish a delayed
-    scheduled run; manual workflow_dispatch runs are intentionally unaffected.
-    """
-    if os.environ.get("GITHUB_EVENT_NAME") != "schedule":
-        return
+    Compatibility hook retained for callers/tests.
 
-    current = now or datetime.utcnow()
-    if current.minute != 0 or current.hour not in SCHEDULED_POST_HOURS_UTC:
-        raise RuntimeError(
-            "[schedule] Scheduled run started outside an exact allowed slot "
-            f"({current.strftime('%Y-%m-%d %H:%M:%S')} UTC); skipping post."
-        )
+    GitHub Actions cron is the schedule authority. GitHub may queue a valid
+    schedule event and start its runner minutes or hours after the requested
+    minute, so rejecting on runner wall-clock time makes automatic posting
+    impossible. Manual workflow_dispatch runs remain unaffected.
+    """
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule":
+        current = now or datetime.utcnow()
+        if current.minute != 0 or current.hour not in SCHEDULED_POST_HOURS_UTC:
+            print(
+                "[schedule] GitHub started this valid scheduled event late at "
+                f"{current.strftime('%Y-%m-%d %H:%M:%S')} UTC; proceeding."
+            )
 
 
 def main():
