@@ -994,16 +994,6 @@ def _deadikace_proxy_headers():
     }
 
 
-def _deadikace_proxy_configuration_missing():
-    """Return missing protected-transport settings without exposing secrets."""
-    missing = []
-    if not WP_API_BASE_URL:
-        missing.append("WP_API_BASE_URL")
-    if not WP_PROXY_TOKEN:
-        missing.append("WP_PROXY_TOKEN")
-    return missing
-
-
 def _fetch_deadikace_category_id(base_url, headers):
     """Resolve the Latest News category ID for the WordPress posts query."""
     response = requests.get(
@@ -1035,9 +1025,8 @@ def _fetch_deadikace_posts(public=False):
         base_url = DEADIKACE_PUBLIC_API_BASE_URL
         headers = {**SCRAPE_HEADERS, "Accept": "application/json"}
     else:
-        missing = _deadikace_proxy_configuration_missing()
-        if missing:
-            return None, "missing protected transport setting(s): " + ", ".join(missing)
+        if not WP_API_BASE_URL or not WP_PROXY_TOKEN:
+            return None, "WP_API_BASE_URL or WP_PROXY_TOKEN is not configured"
         base_url = WP_API_BASE_URL
         headers = _deadikace_proxy_headers()
 
@@ -1109,28 +1098,21 @@ def scrape_articles():
     for name, url, selector in SOURCES:
         print(f"[scraper] Fetching {name}...")
 
-        if name == PRIORITY_SOURCE:
-            missing = _deadikace_proxy_configuration_missing()
-            if missing:
-                print(
-                    f"[scraper] {name}: protected REST proxy is not configured "
-                    f"({', '.join(missing)}); trying same-site recovery"
-                )
-            else:
-                proxy_articles, error = _fetch_deadikace_posts()
-                if proxy_articles is not None:
-                    for article in proxy_articles:
-                        if article["url"] not in seen_urls:
-                            seen_urls.add(article["url"])
-                            articles.append(article)
-                    status[name] = {
-                        "reachable": True,
-                        "count": len(proxy_articles),
-                        "error": None,
-                    }
-                    print(f"[scraper] {name}: {len(proxy_articles)} articles found via protected REST proxy")
-                    continue
-                print(f"[scraper] {name}: proxy REST request failed — {error}; trying same-site recovery")
+        if name == PRIORITY_SOURCE and WP_API_BASE_URL and WP_PROXY_TOKEN:
+            proxy_articles, error = _fetch_deadikace_posts()
+            if proxy_articles is not None:
+                for article in proxy_articles:
+                    if article["url"] not in seen_urls:
+                        seen_urls.add(article["url"])
+                        articles.append(article)
+                status[name] = {
+                    "reachable": True,
+                    "count": len(proxy_articles),
+                    "error": None,
+                }
+                print(f"[scraper] {name}: {len(proxy_articles)} articles found via protected REST proxy")
+                continue
+            print(f"[scraper] {name}: proxy REST request failed — {error}; trying same-site recovery")
 
         html, error = _fetch_source_html(name, url)
         if html is None:
@@ -1251,14 +1233,9 @@ def assert_priority_source_usable(status):
         raise RuntimeError(f"{PRIORITY_SOURCE} was never attempted — check the SOURCES list.")
 
     if not st["reachable"]:
-        missing = _deadikace_proxy_configuration_missing()
-        transport_hint = (
-            f" Protected proxy configuration missing: {', '.join(missing)}."
-            if missing else ""
-        )
         raise RuntimeError(
             f"{PRIORITY_SOURCE} could not be reached after {SOURCE_FETCH_ATTEMPTS} attempts "
-            f"({st['error']}).{transport_hint} Skipping today's post rather than publishing from a "
+            f"({st['error']}). Skipping today's post rather than publishing from a "
             f"non-priority source. Nothing was posted to Facebook."
         )
 

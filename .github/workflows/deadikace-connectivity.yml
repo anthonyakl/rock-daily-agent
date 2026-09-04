@@ -18,20 +18,15 @@ jobs:
 
       - name: Read published Deadikace posts through Worker
         env:
-          WP_API_BASE_URL: ${{ vars.WP_API_BASE_URL || secrets.WP_API_BASE_URL }}
+          WP_API_BASE_URL: ${{ secrets.WP_API_BASE_URL }}
           WP_PROXY_TOKEN: ${{ secrets.WP_PROXY_TOKEN }}
         run: |
           python - <<'PY'
           import os
           import requests
 
-          base = os.environ.get("WP_API_BASE_URL", "").rstrip("/")
-          token = os.environ.get("WP_PROXY_TOKEN", "")
-          missing = [name for name, value in (("WP_API_BASE_URL", base), ("WP_PROXY_TOKEN", token)) if not value]
-          if missing:
-              raise SystemExit(
-                  "Missing protected Deadikace transport setting(s): " + ", ".join(missing)
-              )
+          base = os.environ["WP_API_BASE_URL"].rstrip("/")
+          token = os.environ["WP_PROXY_TOKEN"]
           response = requests.get(
               f"{base}/wp-json/wp/v2/posts",
               params={"per_page": 1, "_fields": "link,title,date"},

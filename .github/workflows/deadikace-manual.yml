@@ -33,22 +33,6 @@ jobs:
 
       - run: pip install requests Pillow beautifulsoup4
 
-      - name: Verify protected Deadikace transport configuration
-        shell: bash
-        env:
-          WP_API_BASE_URL: ${{ vars.WP_API_BASE_URL || secrets.WP_API_BASE_URL }}
-          WP_PROXY_TOKEN:  ${{ secrets.WP_PROXY_TOKEN }}
-        run: |
-          missing=()
-          [[ -n "${WP_API_BASE_URL:-}" ]] || missing+=(WP_API_BASE_URL)
-          [[ -n "${WP_PROXY_TOKEN:-}" ]] || missing+=(WP_PROXY_TOKEN)
-          if (( ${#missing[@]} )); then
-            echo "::error::Missing protected Deadikace transport setting(s): ${missing[*]}"
-            echo "Configure WP_API_BASE_URL as a repository variable or secret, and WP_PROXY_TOKEN as a repository secret under Settings > Secrets and variables > Actions."
-            exit 1
-          fi
-          echo "Protected Deadikace transport configuration is present."
-
       - name: Post one Deadikace article
         run: python post_agent.py
         env:
