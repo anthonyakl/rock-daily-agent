@@ -939,6 +939,15 @@ def story_entities(title):
     return entities
 
 
+def headline_subject_entities(title):
+    """Return known artist/band names, excluding ordinary title-case words."""
+    low = _ascii_fold(title or "").lower()
+    return {
+        artist for artist in LEGENDARY_ARTISTS
+        if artist in low
+    }
+
+
 def same_story(title_a, title_b):
     """
     True when two headlines describe the SAME underlying news event, even
@@ -1843,7 +1852,14 @@ def _validate_caption(caption, article):
     first = sentences[0]
     if CAPTION_VAGUE_LEAD_RE.search(first):
         return "opening begins with an unexplained subject instead of naming it"
-    title_entities = story_entities(article.get("title", ""))
+    # For caption quality, a recognized artist/band name is a stronger and
+    # more useful subject signal than every capitalized headline word. For
+    # example, "Brutal", "Early", "Collapse", and "Drug" are not separate
+    # subjects in an Aerosmith headline.
+    title_entities = (
+        headline_subject_entities(article.get("title", ""))
+        if TARGET_PAGE == PAGE_A else story_entities(article.get("title", ""))
+    )
     lead = " ".join(first.split()[:CAPTION_LEAD_WORDS])
     lead_entities = story_entities(lead)
     if title_entities and not (title_entities & lead_entities):

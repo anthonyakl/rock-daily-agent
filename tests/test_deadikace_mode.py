@@ -188,6 +188,23 @@ class CaptionValidationTests(unittest.TestCase):
         }
         self.assertIsNone(agent._validate_caption(caption, article_data))
 
+    def test_known_artist_is_not_outvoted_by_generic_title_case_words(self):
+        caption = (
+            "Aerosmith hit rock bottom in the early 1980s as severe substance "
+            "abuse and internal conflict rapidly tore the group apart. At a "
+            "concert in Maine, frontman Steven Tyler pretended to have a seizure "
+            "on stage to escape performing while intoxicated after running out of "
+            "cocaine, forcing the group to scrap a week of live performances. "
+            "Guitarist Joe Perry had already walked away during the sessions for "
+            "their previous record, while Perry struggled on the road with his "
+            "solo project and severe substance abuse."
+        )
+        article_data = {
+            "title": "Inside Aerosmith's Brutal Early '80s Collapse and Drug Era",
+            "excerpt": "A retrospective on Aerosmith's difficult early 1980s period.",
+        }
+        self.assertIsNone(agent._validate_caption(caption, article_data))
+
 
 class ImageRuleTests(unittest.TestCase):
     def test_supplied_deadikace_logo_has_real_transparency(self):
