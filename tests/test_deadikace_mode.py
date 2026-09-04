@@ -369,6 +369,36 @@ class ScheduleGuardTests(unittest.TestCase):
 
 
 class DeadikaceSourceRecoveryTests(unittest.TestCase):
+    def test_configured_proxy_is_used_before_public_html(self):
+        recovered = [{
+            "title": "Deadikace protected article headline",
+            "url": "https://deadikace.com/protected-story/",
+            "source": "Deadikace",
+        }]
+        with (
+            mock.patch.object(agent, "SOURCES", [
+                (
+                    "Deadikace",
+                    "https://deadikace.com/category/rock-music-trends/",
+                    agent.DEADIKACE_LATEST_NEWS_SELECTOR,
+                ),
+            ]),
+            mock.patch.object(agent, "WP_API_BASE_URL", "https://worker.example"),
+            mock.patch.object(agent, "WP_PROXY_TOKEN", "test-token"),
+            mock.patch.object(
+                agent,
+                "_fetch_deadikace_posts",
+                return_value=(recovered, None),
+            ) as fetch_proxy,
+            mock.patch.object(agent, "_fetch_source_html") as fetch_html,
+        ):
+            articles, status = agent.scrape_articles()
+
+        fetch_proxy.assert_called_once_with()
+        fetch_html.assert_not_called()
+        self.assertEqual(recovered, articles)
+        self.assertEqual(1, status["Deadikace"]["count"])
+
     def test_category_timeout_uses_homepage_latest_news_recovery(self):
         news_card = mock.Mock()
         news_card.get_text.return_value = (
