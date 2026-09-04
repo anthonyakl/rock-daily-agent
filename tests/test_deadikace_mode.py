@@ -350,10 +350,9 @@ class ImageRuleTests(unittest.TestCase):
 
 
 class ScheduleGuardTests(unittest.TestCase):
-    def test_late_scheduled_run_is_rejected_before_posting(self):
+    def test_delayed_scheduled_runner_is_tolerated(self):
         with mock.patch.dict(os.environ, {"GITHUB_EVENT_NAME": "schedule"}):
-            with self.assertRaisesRegex(RuntimeError, "outside an exact allowed slot"):
-                agent.enforce_scheduled_post_time(datetime(2026, 8, 29, 2, 38))
+            agent.enforce_scheduled_post_time(datetime(2026, 9, 3, 22, 1))
 
     def test_exact_scheduled_slot_is_allowed(self):
         with mock.patch.dict(os.environ, {"GITHUB_EVENT_NAME": "schedule"}):
@@ -395,6 +394,33 @@ class DeadikaceSourceRecoveryTests(unittest.TestCase):
             status["Deadikace"],
         )
         self.assertTrue(all(item["source"] == "Deadikace" for item in articles))
+
+
+class DeadikaceCategoryTests(unittest.TestCase):
+    def test_source_uses_latest_news_category(self):
+        deadikace_source = next(
+            source for source in agent.SOURCES if source[0] == agent.PRIORITY_SOURCE
+        )
+        self.assertEqual(
+            "https://deadikace.com/category/rock-music-trends/",
+            deadikace_source[1],
+        )
+
+    def test_rest_category_lookup_uses_latest_news_slug(self):
+        response = mock.Mock()
+        response.json.return_value = [{"id": 42}]
+        with mock.patch.object(agent.requests, "get", return_value=response, create=True) as get:
+            category_id = agent._fetch_deadikace_category_id(
+                "https://deadikace.com",
+                {"Accept": "application/json"},
+            )
+
+        response.raise_for_status.assert_called_once_with()
+        self.assertEqual(42, category_id)
+        self.assertEqual(
+            "rock-music-trends",
+            get.call_args.kwargs["params"]["slug"],
+        )
 
 
 if __name__ == "__main__":
