@@ -239,6 +239,67 @@ class CaptionValidationTests(unittest.TestCase):
         }
         self.assertIsNone(agent._validate_caption(caption, article_data))
 
+    def test_headline_member_can_anchor_caption_when_band_is_also_named(self):
+        caption = (
+            "Billy Gibbons is defending ZZ Top's decision to continue with a new "
+            "lineup after the deaths of Dusty Hill and Frank Beard. The guitarist "
+            "said the band has become a hybrid act while keeping its musical legacy "
+            "alive on the road. He also explained that the former members helped "
+            "choose the musicians who would eventually replace them, helping the "
+            "band continue its long-running touring legacy."
+        )
+        article_data = {
+            "title": "Billy Gibbons Defends ZZ Top's New Lineup After Losses",
+            "excerpt": "Billy Gibbons discussed ZZ Top's current touring lineup.",
+        }
+        self.assertIsNone(agent._validate_caption(caption, article_data))
+
+
+class GeminiResilienceTests(unittest.TestCase):
+    def test_transient_primary_switches_to_cached_failover_model(self):
+        article_data = {
+            "title": "David Gilmour announces a new album",
+            "excerpt": "David Gilmour discussed the new album and its recording sessions.",
+        }
+        caption = (
+            "David Gilmour has announced a new album after returning to the studio. "
+            "The project grew from recording sessions focused on guitar, melody, and "
+            "the atmosphere that has defined his work for decades. Further details "
+            "about the release and the musicians involved are expected as the album "
+            "moves toward its public launch later this year, with more announcements "
+            "expected soon for longtime listeners around the world."
+        )
+        throttled = mock.Mock(status_code=429, headers={})
+        success = mock.Mock(status_code=200, headers={})
+        success.json.return_value = {
+            "candidates": [{
+                "finishReason": "STOP",
+                "content": {"parts": [{"text": caption}]},
+            }]
+        }
+        with (
+            mock.patch.object(
+                agent,
+                "resolve_gemini_endpoint",
+                return_value=("v1beta", "gemini-flash-latest", "primary-url"),
+            ),
+            mock.patch.object(
+                agent,
+                "_gemini_failover_endpoint_cache",
+                [("v1beta", "gemini-flash-lite-latest", "failover-url")],
+            ),
+            mock.patch.object(
+                agent.requests,
+                "post",
+                side_effect=[throttled, success],
+                create=True,
+            ),
+            mock.patch.object(agent.time, "sleep"),
+        ):
+            result = agent.generate_caption(article_data)
+
+        self.assertEqual(caption, result)
+
 
 class ImageRuleTests(unittest.TestCase):
     def test_supplied_deadikace_logo_has_real_transparency(self):

@@ -122,6 +122,7 @@ GEMINI_FALLBACK_CANDIDATES = [
 # Each probe is one tiny HTTP call, so cap how many we make per API version.
 GEMINI_MAX_PROBES = 8
 GEMINI_PROBE_TIMEOUT = 30
+GEMINI_FAILOVER_MAX_PROBES = 6
 
 # Models that exist but cannot write a caption. "image" must be here as well
 # as "imagen": gemini-2.5-flash-image is an IMAGE generation model, and it was
@@ -133,6 +134,7 @@ GEMINI_MODEL_EXCLUDE = (
 )
 
 _gemini_endpoint_cache = None
+_gemini_failover_endpoint_cache = None
 
 SCRAPE_HEADERS = {
     "User-Agent": "Mozilla/5.0",
@@ -618,6 +620,47 @@ def resolve_gemini_endpoint():
         "The key may be from a project without Gemini API access, out of quota, "
         "or restricted. Attempts: " + "; ".join(tried[:20])
     )
+
+
+def _discover_gemini_failover_endpoints(primary_model, primary_url):
+    """Find a few alternate text models after the primary starts throttling."""
+    global _gemini_failover_endpoint_cache
+    if _gemini_failover_endpoint_cache is not None:
+        return list(_gemini_failover_endpoint_cache)
+
+    alternatives = []
+    seen = {primary_url}
+    probes = 0
+    for api_version in GEMINI_API_VERSIONS:
+        try:
+            available = _list_gemini_models(api_version)
+        except Exception as e:
+            print(f"[gemini] Could not list failover models on {api_version}: {_redact(e)}")
+            available = []
+
+        candidates = _ordered_candidates(available)
+        for extra in GEMINI_FALLBACK_CANDIDATES:
+            if extra not in candidates and not _is_excluded_model(extra):
+                candidates.append(extra)
+
+        for model in candidates[:GEMINI_MAX_PROBES]:
+            if probes >= GEMINI_FAILOVER_MAX_PROBES:
+                break
+            url = _gemini_url(api_version, model)
+            if model == primary_model or url in seen:
+                continue
+            seen.add(url)
+            probes += 1
+            state, detail = _gemini_probe(api_version, model)
+            if state in ("ok", "quota"):
+                alternatives.append((api_version, model, url))
+                print(f"[gemini] Failover candidate: {model} ({api_version}) — {detail}")
+                if len(alternatives) >= 3:
+                    _gemini_failover_endpoint_cache = alternatives
+                    return list(alternatives)
+
+    _gemini_failover_endpoint_cache = alternatives
+    return list(alternatives)
 
 
 # ── Title cleaning ─────────────────────────────────────────────────────────
@@ -1923,7 +1966,12 @@ def _validate_caption(caption, article):
     lead = " ".join(first.split()[:CAPTION_LEAD_WORDS])
     lead_entities = story_entities(lead)
     if title_entities and not (title_entities & lead_entities):
-        return "opening does not promptly name a person or band from the headline"
+        # A headline can name a band and one of its members (for example,
+        # "Billy Gibbons ... ZZ Top"). Accept either exact known artist/band
+        # entity in the lead, while still rejecting generic openings.
+        headline_entities = story_entities(article.get("title", ""))
+        if not (headline_entities & lead_entities):
+            return "opening does not promptly name a person or band from the headline"
 
     # Title-case headlines contain many capitalised verbs and nouns that are
     # not people or bands (for example, "Recalls" and "Escorted"). Keep the
@@ -1970,6 +2018,7 @@ Return only the caption text.
 """
 
     _, model, gemini_url = resolve_gemini_endpoint()
+    failover_endpoints = None
 
     # Two SEPARATE budgets. Previously a single budget of 4 was shared, so one
     # rejected caption plus three transient 503s exhausted everything and the
@@ -2020,8 +2069,18 @@ Return only the caption text.
                 continue
 
             if r.status_code == 404:
-                print(f"[gemini] {model} returned 404 mid-run — not retrying")
+                print(f"[gemini] {model} returned 404 mid-run — checking failover models")
                 last_reason = f"HTTP 404 for {model}"
+                if failover_endpoints is None:
+                    failover_endpoints = _discover_gemini_failover_endpoints(
+                        model, gemini_url
+                    )
+                if failover_endpoints:
+                    api_version, model, gemini_url = failover_endpoints.pop(0)
+                    send_thinking_config = True
+                    print(f"[gemini] Switching to failover model {model} "
+                          f"(API {api_version}) after model removal")
+                    continue
                 break
 
             if r.status_code in TRANSIENT_HTTP_STATUSES:
@@ -2039,6 +2098,16 @@ Return only the caption text.
                       f"waiting {wait}s, {transient_left} transient tries left")
                 if transient_left > 0:
                     time.sleep(wait)
+
+                    if failover_endpoints is None:
+                        failover_endpoints = _discover_gemini_failover_endpoints(
+                            model, gemini_url
+                        )
+                    if failover_endpoints:
+                        api_version, model, gemini_url = failover_endpoints.pop(0)
+                        send_thinking_config = True
+                        print(f"[gemini] Switching to failover model {model} "
+                              f"(API {api_version}) after transient failure")
                 continue
 
             r.raise_for_status()
