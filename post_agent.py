@@ -1646,7 +1646,7 @@ def _deadikace_article_sort_value(article):
     return -age if isinstance(age, (int, float)) else float("-inf")
 
 
-def choose_deadikace_page_article(articles, page_posted, rmn_posted):
+def choose_deadikace_page_article(articles, page_posted, _rmn_posted=None):
     """
     Selects content for the Deadikace Facebook page without touching Page A's
     choose_article() policy.
@@ -1655,11 +1655,11 @@ def choose_deadikace_page_article(articles, page_posted, rmn_posted):
     stories from the rolling last three days are tried newest-first; the
     remaining allowlisted stories from days four and five are the fallback.
     Unlisted artists, blacklisted genres/artists, and stories older than five
-    days are never eligible. Exact URLs and semantic stories already used by
-    either Facebook page are excluded.
+    days are never eligible. Exact URLs and semantic stories already used on
+    the Deadikace page are excluded. Rock Music News history is intentionally
+    not consulted because the two pages may publish the same story.
     """
-    comparison_history = dict(rmn_posted)
-    comparison_history.update(page_posted)
+    comparison_history = dict(page_posted)
     primary = []
     fallback = []
     skipped_history = 0
@@ -1685,7 +1685,7 @@ def choose_deadikace_page_article(articles, page_posted, rmn_posted):
 
         if article["url"] in comparison_history:
             skipped_history += 1
-            print(f"[dedup] Deadikace page skipping exact URL already used by a page: "
+            print(f"[dedup] Deadikace page skipping exact URL already used on Deadikace: "
                   f"{article['url'][:80]}")
             continue
 
@@ -2895,11 +2895,10 @@ def main():
     articles = rank_articles(articles)
 
     if is_deadikace_target():
-        # Read Page A history only for exclusion. It is never modified here,
-        # and Page A's own selection path remains exactly as before.
-        rmn_posted = load_posted(PAGE_A)
+        # Deadikace selection uses its own history only. Page A has an
+        # independent audience and may publish the same underlying story.
         article, forced_repeat = choose_deadikace_page_article(
-            articles, posted, rmn_posted
+            articles, posted
         )
     else:
         article, forced_repeat = choose_article(articles, posted)
@@ -2908,7 +2907,7 @@ def main():
         if is_deadikace_target():
             print(
                 "[agent] No eligible Deadikace Latest News article was found "
-                "within the five-day allowlisted window after cross-page "
+                "within the five-day allowlisted window after Deadikace-only "
                 "deduplication. Nothing was posted; ending this run cleanly "
                 "so the next schedule can try again."
             )

@@ -97,7 +97,7 @@ class DeadikaceSelectionTests(unittest.TestCase):
         self.assertEqual("https://d/newer", selected["url"])
         self.assertFalse(forced)
 
-    def test_third_day_is_used_only_when_primary_tier_is_blocked(self):
+    def test_deadikace_does_not_use_page_a_history_for_exclusion(self):
         candidates = [
             article("Jerry Garcia archive announces rare release", 1.0, "https://d/used"),
             article("Bob Weir announces a special concert", 2.6, "https://d/fallback"),
@@ -110,6 +110,22 @@ class DeadikaceSelectionTests(unittest.TestCase):
         }
         selected, _ = agent.choose_deadikace_page_article(
             candidates, {}, rmn_history
+        )
+        self.assertEqual("https://d/used", selected["url"])
+
+    def test_deadikace_still_respects_its_own_history(self):
+        candidates = [
+            article("Jerry Garcia archive announces rare release", 1.0, "https://d/used"),
+            article("Bob Weir announces a special concert", 2.6, "https://d/fallback"),
+        ]
+        deadikace_history = {
+            "https://d/used": {
+                "posted_at": datetime.now().isoformat(),
+                "title": "Jerry Garcia archive announces rare release",
+            }
+        }
+        selected, _ = agent.choose_deadikace_page_article(
+            candidates, deadikace_history
         )
         self.assertEqual("https://d/fallback", selected["url"])
 
@@ -187,7 +203,7 @@ class DeadikaceDryRunTests(unittest.TestCase):
         with (
             mock.patch.object(agent, "TARGET_PAGE", "DEADIKACE"),
             mock.patch.object(agent, "resolve_gemini_endpoint"),
-            mock.patch.object(agent, "load_posted", return_value={}),
+            mock.patch.object(agent, "load_posted", return_value={}) as load_posted,
             mock.patch.object(
                 agent,
                 "scrape_articles",
@@ -204,6 +220,7 @@ class DeadikaceDryRunTests(unittest.TestCase):
         ):
             agent.main()
 
+        load_posted.assert_called_once_with("DEADIKACE")
         generate_caption.assert_not_called()
         post_to_facebook.assert_not_called()
 
