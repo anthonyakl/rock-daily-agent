@@ -176,6 +176,37 @@ class DeadikaceSelectionTests(unittest.TestCase):
         self.assertIsNone(selected)
 
 
+class DeadikaceDryRunTests(unittest.TestCase):
+    def test_no_eligible_article_finishes_without_failing_or_posting(self):
+        articles = [{
+            "title": "Latest News article that is not on the priority list",
+            "url": "https://d/unlisted",
+            "source": "Deadikace",
+        }]
+        with (
+            mock.patch.object(agent, "TARGET_PAGE", "DEADIKACE"),
+            mock.patch.object(agent, "resolve_gemini_endpoint"),
+            mock.patch.object(agent, "load_posted", return_value={}),
+            mock.patch.object(
+                agent,
+                "scrape_articles",
+                return_value=(articles, {
+                    "Deadikace": {"reachable": True, "count": 1, "error": None}
+                }),
+            ),
+            mock.patch.object(agent, "rank_articles", return_value=articles),
+            mock.patch.object(
+                agent, "choose_deadikace_page_article", return_value=(None, False)
+            ),
+            mock.patch.object(agent, "generate_caption") as generate_caption,
+            mock.patch.object(agent, "post_to_facebook") as post_to_facebook,
+        ):
+            agent.main()
+
+        generate_caption.assert_not_called()
+        post_to_facebook.assert_not_called()
+
+
 class CaptionValidationTests(unittest.TestCase):
     shared_run = (
         "David Gilmour surprised listeners when the band revealed these carefully "

@@ -2906,11 +2906,13 @@ def main():
 
     if not article:
         if is_deadikace_target():
-            raise RuntimeError(
-                "No eligible Deadikace Latest News article was found within "
-                "the five-day allowlisted window after cross-page deduplication. "
-                "Nothing was posted."
+            print(
+                "[agent] No eligible Deadikace Latest News article was found "
+                "within the five-day allowlisted window after cross-page "
+                "deduplication. Nothing was posted; ending this run cleanly "
+                "so the next schedule can try again."
             )
+            return
         else:
             raise RuntimeError(
                 "No eligible article found in any source after deduplication — "
