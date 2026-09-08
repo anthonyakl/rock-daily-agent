@@ -422,7 +422,7 @@ DEADIKACE_PAGE_ARTISTS = (
     "leonard cohen", "cat stevens", "gordon lightfoot", "james taylor",
     "jim croce", "john denver", "harry chapin", "don mclean",
     "arlo guthrie", "woody guthrie", "pete seeger", "townes van zandt",
-    "simon & garfunkel", "crosby, stills & nash", "the mamas & the papas", "america",
+    "simon & garfunkel", "paul simon", "crosby, stills & nash", "the mamas & the papas", "america",
     "peter, paul and mary", "fairport convention", "t. rex", "marc bolan",
     "roxy music", "mott the hoople", "sweet", "slade",
     "gary glitter", "alice cooper", "guns n' roses", "new york dolls", "lou reed",

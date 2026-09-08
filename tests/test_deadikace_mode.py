@@ -54,6 +54,7 @@ class DeadikaceSelectionTests(unittest.TestCase):
             "John Mayer",
             "Steve Vai",
             "Guns N' Roses",
+            "Paul Simon",
         ):
             with self.subTest(artist_name=artist_name):
                 self.assertTrue(
