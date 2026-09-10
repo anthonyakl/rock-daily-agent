@@ -599,6 +599,10 @@ class DeadikaceSourceRecoveryTests(unittest.TestCase):
         )
         self.assertTrue(all(item["source"] == "Deadikace" for item in articles))
 
+    def test_latest_news_selector_excludes_homepage_hero_slides(self):
+        self.assertEqual("a.dk-news__card", agent.DEADIKACE_LATEST_NEWS_SELECTOR)
+        self.assertNotIn("dk-hero__slide", agent.DEADIKACE_LATEST_NEWS_SELECTOR)
+
 
 class DeadikaceCategoryTests(unittest.TestCase):
     def test_source_uses_latest_news_category(self):

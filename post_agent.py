@@ -142,16 +142,19 @@ SCRAPE_HEADERS = {
 }
 
 DEADIKACE_PUBLIC_HOME_URL = "https://deadikace.com/"
-DEADIKACE_LATEST_NEWS_SELECTOR = "a.dk-news__card, a.dk-hero__slide"
+# Do not include homepage hero slides here.  The hero carousel can contain
+# Features/Flashback stories when the category archive is unavailable; only
+# the dedicated news-card markup belongs to the Latest News pool.
+DEADIKACE_LATEST_NEWS_SELECTOR = "a.dk-news__card"
 
 # Each source has its own CSS selector since sites differ in structure.
 # Deadikace is listed first and is now enforced as a hard priority in
 # choose_article() -- not merely as a score bonus.
 SOURCES = [
     # Deadikace runs a custom theme, not stock WordPress block markup, so the
-    # old wp-block-post-title selector matched nothing at all. Its news links
-    # carry dk-* classes. dk-feature, dk-birthday and dk-history__row are
-    # deliberately excluded — those are not Latest News articles.
+    # old wp-block-post-title selector matched nothing at all. Its dedicated
+    # news-card links are the Latest News pool. Hero slides, feature cards,
+    # birthday widgets, and history rows are deliberately excluded.
     ("Deadikace", "https://deadikace.com/category/rock-music-trends/", DEADIKACE_LATEST_NEWS_SELECTOR),
     ("Loudwire", "https://loudwire.com/category/news/", "em a, article a[href*='loudwire.com']"),
     ("RollingStone", "https://www.rollingstone.com/music/music-news/", "h2 a, h3 a, article a"),
