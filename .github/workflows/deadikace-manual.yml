@@ -7,6 +7,11 @@ on:
     - cron: "0 20 * * *"   # 10pm France time (UTC+2)
 
   workflow_dispatch:
+    inputs:
+      article_url:
+        description: "Optional Deadikace article URL to post directly"
+        required: false
+        type: string
 
 # Both workflows write shared repository history files; serialize them.
 concurrency:
@@ -45,3 +50,4 @@ jobs:
           LASTFM_API_KEY:          ${{ secrets.LASTFM_API_KEY }}
           WP_API_BASE_URL:         ${{ vars.WP_API_BASE_URL || secrets.WP_API_BASE_URL }}
           WP_PROXY_TOKEN:          ${{ secrets.WP_PROXY_TOKEN }}
+          MANUAL_ARTICLE_URL:       ${{ github.event.inputs.article_url || '' }}
