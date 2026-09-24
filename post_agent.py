@@ -72,6 +72,7 @@ FB_PAGE_TOKEN = os.environ["FB_PAGE_TOKEN"]
 FB_PAGE_ID_DEADIKACE = os.environ["FB_PAGE_ID_DEADIKACE"]
 FB_PAGE_TOKEN_DEADIKACE = os.environ["FB_PAGE_TOKEN_DEADIKACE"]
 TARGET_PAGE = os.environ.get("TARGET_PAGE", "A")
+MANUAL_ARTICLE_URL = os.environ.get("MANUAL_ARTICLE_URL", "").strip()
 WP_API_BASE_URL = os.environ.get("WP_API_BASE_URL", "").rstrip("/")
 WP_PROXY_TOKEN = os.environ.get("WP_PROXY_TOKEN", "")
 
@@ -2882,6 +2883,59 @@ def enforce_scheduled_post_time(now=None):
             )
 
 
+def choose_manual_deadikace_article(url, posted):
+    """
+    Build an article object for a manually supplied Deadikace URL.
+
+    This path is intentionally manual-only: it bypasses normal recency,
+    allowlist and ranking selection so the page owner can publish a missed
+    Deadikace article. Caption generation, image rendering, Facebook posting,
+    comment posting and history persistence remain exactly the normal path.
+    """
+    if not is_deadikace_target():
+        raise RuntimeError("MANUAL_ARTICLE_URL is only supported for the Deadikace page.")
+
+    from urllib.parse import urlparse, urlunparse
+
+    parsed = urlparse((url or "").strip())
+    host = (parsed.hostname or "").lower().rstrip(".")
+    if parsed.scheme not in ("http", "https") or host not in ("deadikace.com", "www.deadikace.com"):
+        raise RuntimeError(
+            "Manual article URL must be a valid https://deadikace.com/... URL. Nothing was posted."
+        )
+
+    # Fragments never identify a different article. Keep the query string in
+    # case WordPress uses one, but normalize the host for history comparison.
+    normalized_url = urlunparse((
+        "https", "deadikace.com", parsed.path or "/", "", parsed.query, ""
+    ))
+
+    if normalized_url in posted or url in posted:
+        raise RuntimeError(
+            "This exact Deadikace article URL is already in the Deadikace posting history. "
+            "Nothing was posted to avoid an accidental duplicate."
+        )
+
+    pub_date, excerpt, page_title = fetch_article_details(normalized_url)
+    title = clean_title(page_title or "")
+    if not title or len(title.split()) < 4:
+        raise RuntimeError(
+            "Could not read a usable headline from the supplied Deadikace article URL. "
+            "Nothing was posted."
+        )
+
+    article = {
+        "title": title,
+        "url": normalized_url,
+        "source": PRIORITY_SOURCE,
+        "excerpt": excerpt or "",
+        "_age_days": _article_age_days(pub_date),
+        "_published_at": pub_date,
+    }
+    print(f"[manual] Using supplied Deadikace article: '{title[:90]}'")
+    return article, False
+
+
 def main():
     enforce_scheduled_post_time()
     print(f"[agent] Starting — {datetime.now().strftime('%Y-%m-%d %H:%M UTC')}")
@@ -2893,18 +2947,23 @@ def main():
     resolve_gemini_endpoint()
 
     posted = load_posted(TARGET_PAGE)
-    articles, source_status = scrape_articles()
-    assert_priority_source_usable(source_status)
-    articles = rank_articles(articles)
 
-    if is_deadikace_target():
-        # Deadikace selection uses its own history only. Page A has an
-        # independent audience and may publish the same underlying story.
-        article, forced_repeat = choose_deadikace_page_article(
-            articles, posted
-        )
+    if MANUAL_ARTICLE_URL:
+        print("[manual] Manual Deadikace article URL supplied — bypassing automatic article selection")
+        article, forced_repeat = choose_manual_deadikace_article(MANUAL_ARTICLE_URL, posted)
     else:
-        article, forced_repeat = choose_article(articles, posted)
+        articles, source_status = scrape_articles()
+        assert_priority_source_usable(source_status)
+        articles = rank_articles(articles)
+
+        if is_deadikace_target():
+            # Deadikace selection uses its own history only. Page A has an
+            # independent audience and may publish the same underlying story.
+            article, forced_repeat = choose_deadikace_page_article(
+                articles, posted
+            )
+        else:
+            article, forced_repeat = choose_article(articles, posted)
 
     if not article:
         if is_deadikace_target():
