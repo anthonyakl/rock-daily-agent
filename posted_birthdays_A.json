@@ -1,0 +1,20 @@
+{
+  "days": {
+    "2026-11-05": {
+      "failed": [],
+      "plan": [],
+      "posted": [
+        "art-garfunkel"
+      ]
+    }
+  },
+  "last_opener": "happy_birthday",
+  "log": {
+    "art-garfunkel:2026": {
+      "artist": "Art Garfunkel",
+      "opener": "happy_birthday",
+      "post_id": "126970343838153_122284167872060884",
+      "posted_at": "2026-11-05T05:21:01.062322"
+    }
+  }
+}
