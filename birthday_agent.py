@@ -609,13 +609,26 @@ def validate_birthday_body(body, profile, day):
     return None
 
 
+def opener_used_on_other_page(page, profile, day):
+    """The opener the other Facebook page used for this artist this year, if any."""
+    other = "DEADIKACE" if page == "A" else "A"
+    try:
+        entry = load_birthday_history(other).get("log", {}).get(f"{profile['slug']}:{day.year}")
+    except Exception:
+        entry = None
+    return (entry or {}).get("opener")
+
+
 def generate_birthday_caption(profile, page, day, opener_kind=None, last_opener=None):
     """Returns (caption, opener_kind)."""
     pa = _agent()
     alive = profile["alive"]
     options = list(ALIVE_OPENERS if alive else DEAD_OPENERS)
     if opener_kind is None:
-        choices = [o for o in options if o != last_opener] or options
+        # Never repeat this page's previous opener, and never open the same way
+        # as the other page did for the same artist.
+        avoid = {last_opener, opener_used_on_other_page(page, profile, day)}
+        choices = [o for o in options if o not in avoid] or options
         opener_kind = random.choice(choices)
 
     facts = profile_summary_for_prompt(profile, day)
@@ -650,7 +663,8 @@ def generate_birthday_caption(profile, page, day, opener_kind=None, last_opener=
         kind = opener_kind
         if kind == "legendary_turns" and not descriptor_is_grounded(descriptor, profile):
             print(f"[birthday] Descriptor {descriptor!r} not grounded in profile — using another opener")
-            kind = "turns_today" if last_opener != "turns_today" else "happy_birthday"
+            avoid = {last_opener, opener_used_on_other_page(page, profile, day)}
+            kind = next((k for k in ("turns_today", "happy_birthday") if k not in avoid), "turns_today")
         if kind in ("remembering", "would_have_been") and pronoun not in PRONOUNS:
             kind = "born_this_day"
         opener = build_opener(kind, profile, day, pronoun=pronoun, descriptor=descriptor)
