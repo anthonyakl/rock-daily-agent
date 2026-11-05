@@ -1,10 +1,18 @@
 name: Deadikace — Auto + Manual Post
 
+# 5 news posts a day, New York time (GitHub handles daylight saving).
 on:
   schedule:
-    - cron: "0 11 * * *"   # 1pm France time (UTC+2)
-    - cron: "0 16 * * *"   # 6pm France time (UTC+2)
-    - cron: "0 20 * * *"   # 10pm France time (UTC+2)
+    - cron: "42 11 * * *"   # 11:42 New York
+      timezone: "America/New_York"
+    - cron: "42 13 * * *"   # 13:42 New York
+      timezone: "America/New_York"
+    - cron: "12 16 * * *"   # 16:12 New York
+      timezone: "America/New_York"
+    - cron: "42 18 * * *"   # 18:42 New York
+      timezone: "America/New_York"
+    - cron: "12 21 * * *"   # 21:12 New York
+      timezone: "America/New_York"
 
   workflow_dispatch:
     inputs:
@@ -13,16 +21,15 @@ on:
         required: false
         type: string
 
-# Both workflows write shared repository history files; serialize them.
-concurrency:
-  group: rock-daily-agent-posts
-  cancel-in-progress: false
-
 permissions:
   contents: write
 
 jobs:
   post-deadikace:
+    # One posting job per page at a time (each page has its own history files).
+    concurrency:
+      group: rock-daily-agent-DEADIKACE
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -46,8 +53,10 @@ jobs:
           FB_PAGE_TOKEN:           ${{ secrets.FB_PAGE_TOKEN }}
           FB_PAGE_ID_DEADIKACE:    ${{ vars.FB_PAGE_ID_DEADIKACE || secrets.FB_PAGE_ID_DEADIKACE }}
           FB_PAGE_TOKEN_DEADIKACE: ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
-          TARGET_PAGE: "DEADIKACE"
           LASTFM_API_KEY:          ${{ secrets.LASTFM_API_KEY }}
           WP_API_BASE_URL:         ${{ vars.WP_API_BASE_URL || secrets.WP_API_BASE_URL }}
           WP_PROXY_TOKEN:          ${{ secrets.WP_PROXY_TOKEN }}
-          MANUAL_ARTICLE_URL:       ${{ github.event.inputs.article_url || '' }}
+          SCHEDULE_CRON:           ${{ github.event.schedule }}
+          TARGET_PAGE: "DEADIKACE"
+          POST_KIND: "news"
+          MANUAL_ARTICLE_URL:      ${{ github.event.inputs.article_url || '' }}

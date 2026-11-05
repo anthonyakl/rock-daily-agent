@@ -1,0 +1,107 @@
+name: Birthday Posts — Automatic
+
+# Morning birthday / tribute slots, New York time. Rock Music News: up to 5 a
+# day, Deadikace: up to 3. A slot with nothing left to post exits in seconds.
+#
+# SAFETY SWITCH: nothing runs until the repository variable BIRTHDAY_AUTOPOST
+# is set to "true" (Settings > Secrets and variables > Actions > Variables).
+# Use the "Birthday — Manual Test / Post" workflow to check posts first.
+on:
+  schedule:
+    - cron: "4 10 * * *"   # 10:04 New York (Rock Music News)
+      timezone: "America/New_York"
+    - cron: "12 10 * * *"   # 10:12 New York (Deadikace)
+      timezone: "America/New_York"
+    - cron: "49 10 * * *"   # 10:49 New York (Rock Music News)
+      timezone: "America/New_York"
+    - cron: "57 10 * * *"   # 10:57 New York (Deadikace)
+      timezone: "America/New_York"
+    - cron: "4 12 * * *"   # 12:04 New York (Rock Music News)
+      timezone: "America/New_York"
+    - cron: "27 12 * * *"   # 12:27 New York (Deadikace)
+      timezone: "America/New_York"
+    - cron: "49 12 * * *"   # 12:49 New York (Rock Music News)
+      timezone: "America/New_York"
+    - cron: "19 14 * * *"   # 14:19 New York (Rock Music News)
+      timezone: "America/New_York"
+
+permissions:
+  contents: write          # commits posted_birthdays_*.json back to the repo
+  issues: write            # opens an issue when no usable photo is found
+
+jobs:
+  rock-music-news:
+    # One posting job per page at a time (each page has its own history files).
+    concurrency:
+      group: rock-daily-agent-A
+      cancel-in-progress: false
+    if: vars.BIRTHDAY_AUTOPOST == 'true' && contains(fromJSON('["4 10 * * *", "49 10 * * *", "4 12 * * *", "49 12 * * *", "19 14 * * *"]'), github.event.schedule)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          # Scheduled events can be queued with an older event SHA. Always run
+          # the current main-branch code when the job actually starts.
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - run: pip install requests Pillow beautifulsoup4
+
+      - run: python post_agent.py
+        env:
+          GEMINI_API_KEY:          ${{ secrets.GEMINI_API_KEY }}
+          FB_PAGE_ID:              ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN:           ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID_DEADIKACE:    ${{ vars.FB_PAGE_ID_DEADIKACE || secrets.FB_PAGE_ID_DEADIKACE }}
+          FB_PAGE_TOKEN_DEADIKACE: ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
+          LASTFM_API_KEY:          ${{ secrets.LASTFM_API_KEY }}
+          WP_API_BASE_URL:         ${{ vars.WP_API_BASE_URL || secrets.WP_API_BASE_URL }}
+          WP_PROXY_TOKEN:          ${{ secrets.WP_PROXY_TOKEN }}
+          SCHEDULE_CRON:           ${{ github.event.schedule }}
+          TARGET_PAGE: "A"
+          POST_KIND: "birthday"
+          GITHUB_TOKEN:            ${{ secrets.GITHUB_TOKEN }}
+          SMTP_USERNAME:           ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD:           ${{ secrets.SMTP_PASSWORD }}
+
+  deadikace:
+    # One posting job per page at a time (each page has its own history files).
+    concurrency:
+      group: rock-daily-agent-DEADIKACE
+      cancel-in-progress: false
+    if: vars.BIRTHDAY_AUTOPOST == 'true' && contains(fromJSON('["12 10 * * *", "57 10 * * *", "27 12 * * *"]'), github.event.schedule)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          # Scheduled events can be queued with an older event SHA. Always run
+          # the current main-branch code when the job actually starts.
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - run: pip install requests Pillow beautifulsoup4
+
+      - run: python post_agent.py
+        env:
+          GEMINI_API_KEY:          ${{ secrets.GEMINI_API_KEY }}
+          FB_PAGE_ID:              ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN:           ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID_DEADIKACE:    ${{ vars.FB_PAGE_ID_DEADIKACE || secrets.FB_PAGE_ID_DEADIKACE }}
+          FB_PAGE_TOKEN_DEADIKACE: ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
+          LASTFM_API_KEY:          ${{ secrets.LASTFM_API_KEY }}
+          WP_API_BASE_URL:         ${{ vars.WP_API_BASE_URL || secrets.WP_API_BASE_URL }}
+          WP_PROXY_TOKEN:          ${{ secrets.WP_PROXY_TOKEN }}
+          SCHEDULE_CRON:           ${{ github.event.schedule }}
+          TARGET_PAGE: "DEADIKACE"
+          POST_KIND: "birthday"
+          GITHUB_TOKEN:            ${{ secrets.GITHUB_TOKEN }}
+          SMTP_USERNAME:           ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD:           ${{ secrets.SMTP_PASSWORD }}

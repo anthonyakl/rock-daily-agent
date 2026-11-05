@@ -1,5 +1,49 @@
 # 🎸 Rock Daily — Automatic Facebook Post Agent
 
+## Current behaviour (November 2026)
+
+**Both pages publish Deadikace.com content only.** Outside outlets were removed
+from Rock Music News (mixing them is what caused the repeated Metallica Sphere
+and Aerosmith Hollywood Bowl posts).
+
+**Schedule (New York time, daylight saving handled by GitHub):**
+
+| Rock Music News | Deadikace |
+|---|---|
+| Birthdays 10:04, 10:49, 12:04, 12:49, 14:19 | Birthdays 10:12, 10:57, 12:27 |
+| News 11:19, 13:34, 16:04, 18:34, 21:04 | News 11:42, 13:42, 16:12, 18:42, 21:12 |
+
+Everything sits between 10 am and 9:15 pm Eastern (7 am – 6:15 pm Pacific).
+Posts on one page are never closer than 30 minutes. A birthday slot with
+nothing left to post exits in seconds.
+
+**Which article gets posted:** every eligible Deadikace article is scored 1–10
+for likely Facebook engagement (big legend + high-stakes angle score highest),
+ranked with a freshness penalty, and weak topics are skipped (Deadikace page
+needs 6/10, Rock Music News 5/10). The same artist is not posted back to back.
+
+**Captions:** 3–4 sentences, ~55–100 words. The hook leads with the biggest name
+and any controversial/high-stakes fact from the article; the body teases instead
+of giving everything away. Nothing may be added that is not in the article.
+
+**Birthday / tribute posts** (`birthday_agent.py`): the homepage "Rock Birthdays
+Today" widget → each artist profile → Gemini applies the page rules (fame +
+genre; Deadikace strict, Rock Music News looser) → verified photo (override file
+in `assets/birthday_overrides/<slug>.jpg`, then the profile's gallery tab, the
+profile photo, then Wikimedia Commons; every automatic photo is checked by
+Gemini vision) → page logo top-left, name + birth–death dates for artists who
+have died → caption opener rotates between the approved openers.
+If no usable photo exists, an issue is opened in this repo (and an email is sent
+to the page owner when `SMTP_USERNAME` / `SMTP_PASSWORD` secrets are set — a
+Gmail address and a Gmail app password).
+
+**Safety switch:** scheduled birthday posts only run when the repository
+variable `BIRTHDAY_AUTOPOST` is `true`. Test first with **Actions → Birthday —
+Manual Test / Post** (preview only by default: caption in the run summary, image
+in the `birthday-preview` artifact and on the `birthday-previews` branch).
+
+---
+
 Posts daily rock music content to your Facebook page automatically, every evening at 6pm.
 Uses Claude AI (with live web search) + Facebook Graph API + GitHub Actions.
 

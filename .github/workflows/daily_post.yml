@@ -1,25 +1,32 @@
-name: Rock Daily — Auto Post (Page A)
+name: Rock Music News — News Posts
 
+# 5 news posts a day, New York time (GitHub handles daylight saving).
+# Window 11 am - 9 pm Eastern = 8 am - 6 pm Pacific: never during US bedtime.
+# Off-peak minutes: GitHub delays on-the-hour schedules by hours.
 on:
   schedule:
-    - cron: "0 11 * * *"   # 1pm France time (UTC+2)
-    - cron: "0 13 * * *"   # 3pm France time (UTC+2)
-    - cron: "0 16 * * *"   # 6pm France time (UTC+2)
-    - cron: "0 20 * * *"   # 10pm France time (UTC+2)
-    - cron: "0 22 * * *"   # midnight France time (UTC+2)
+    - cron: "19 11 * * *"   # 11:19 New York
+      timezone: "America/New_York"
+    - cron: "34 13 * * *"   # 13:34 New York
+      timezone: "America/New_York"
+    - cron: "4 16 * * *"   # 16:04 New York
+      timezone: "America/New_York"
+    - cron: "34 18 * * *"   # 18:34 New York
+      timezone: "America/New_York"
+    - cron: "4 21 * * *"   # 21:04 New York
+      timezone: "America/New_York"
 
   workflow_dispatch:
 
-# Both workflows write shared repository history files; serialize them.
-concurrency:
-  group: rock-daily-agent-posts
-  cancel-in-progress: false
-
 permissions:
-  contents: write          # needed to commit posted_articles_A.json back to repo
+  contents: write          # commits posted_articles_A.json back to the repo
 
 jobs:
   post-page-a:
+    # One posting job per page at a time (each page has its own history files).
+    concurrency:
+      group: rock-daily-agent-A
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,9 +47,11 @@ jobs:
           GEMINI_API_KEY:          ${{ secrets.GEMINI_API_KEY }}
           FB_PAGE_ID:              ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN:           ${{ secrets.FB_PAGE_TOKEN }}
-          FB_PAGE_ID_DEADIKACE:    ${{ secrets.FB_PAGE_ID_DEADIKACE }}
+          FB_PAGE_ID_DEADIKACE:    ${{ vars.FB_PAGE_ID_DEADIKACE || secrets.FB_PAGE_ID_DEADIKACE }}
           FB_PAGE_TOKEN_DEADIKACE: ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
-          TARGET_PAGE: "A"
           LASTFM_API_KEY:          ${{ secrets.LASTFM_API_KEY }}
-          WP_API_BASE_URL:          ${{ secrets.WP_API_BASE_URL }}
-          WP_PROXY_TOKEN:           ${{ secrets.WP_PROXY_TOKEN }}
+          WP_API_BASE_URL:         ${{ vars.WP_API_BASE_URL || secrets.WP_API_BASE_URL }}
+          WP_PROXY_TOKEN:          ${{ secrets.WP_PROXY_TOKEN }}
+          SCHEDULE_CRON:           ${{ github.event.schedule }}
+          TARGET_PAGE: "A"
+          POST_KIND: "news"
