@@ -32,7 +32,7 @@ elif mode == "news":
         art, _ = pa.choose_article(articles, posted)
     if art:
         cap = pa.generate_caption(art)
-        print("\nSELECTED:", art["url"], "\nCAPTION:\n" + pa.finalise_caption(cap, art["source"], art))
+        print("\nSELECTED:", art["url"], "\nCAPTION:\n" + (pa.finalise_caption(cap, art["source"], art) if cap else "<<NONE — run would post nothing>>"))
 elif mode == "captions":
     pa.resolve_gemini_endpoint()
     for url in sys.argv[2:]:
@@ -40,4 +40,5 @@ elif mode == "captions":
         art = {"title": title, "url": url, "source": "Deadikace", "excerpt": excerpt}
         for i in range(2):
             cap = pa.generate_caption(art)
-            print(f"\n===== {title} (take {i+1})\n" + pa.finalise_caption(cap, "Deadikace", art))
+            print(f"\n===== {title} (take {i+1})\n" + (pa.finalise_caption(cap, "Deadikace", art) if cap else "<<NONE>>"))
+# rerun 2

@@ -99,6 +99,10 @@ GEMINI_MODEL_OVERRIDE = os.environ.get("GEMINI_MODEL", "").strip()
 GEMINI_MODEL_PREFERENCE = [
     "gemini-2.5-flash",
     "gemini-flash-latest",
+    # gemini-2.5-flash started returning 404 in November 2026 and the agent
+    # fell through to the much weaker flash-lite, which kept copying article
+    # sentences. Prefer the current full flash model before any lite model.
+    "gemini-3-flash",
     "gemini-2.0-flash",
     "gemini-2.5-flash-lite",
     "gemini-flash-lite-latest",
@@ -508,16 +512,23 @@ def _gemini_probe(api_version, model):
         "contents": [{"parts": [{"text": "ping"}]}],
         "generationConfig": {"maxOutputTokens": 16},
     }
-    try:
-        r = requests.post(
-            _gemini_url(api_version, model),
-            params={"key": GEMINI_API_KEY},
-            headers={"Content-Type": "application/json"},
-            data=json.dumps(payload),
-            timeout=GEMINI_PROBE_TIMEOUT,
-        )
-    except Exception as e:
-        return "no", _redact(e)
+    r = None
+    for attempt in range(3):
+        try:
+            r = requests.post(
+                _gemini_url(api_version, model),
+                params={"key": GEMINI_API_KEY},
+                headers={"Content-Type": "application/json"},
+                data=json.dumps(payload),
+                timeout=GEMINI_PROBE_TIMEOUT,
+            )
+        except Exception as e:
+            return "no", _redact(e)
+        # A momentarily overloaded model (503/500) is still the right model;
+        # give it two short retries before falling back to a weaker one.
+        if r.status_code not in (500, 503) or attempt == 2:
+            break
+        time.sleep(4 * (attempt + 1))
 
     if r.status_code == 200:
         try:
@@ -1930,7 +1941,10 @@ THE HOOK (sentence 1)
   Trump or politics, a feud, a health scare, a death, a farewell or "last
   time", a shocking twist, money, a lawsuit), it MUST appear in sentence 1.
   Put the most surprising or emotional true detail up front, the way the best
-  YouTube/Instagram creators write hooks.
+  YouTube/Instagram creators write hooks. For a health story, the stakes lead
+  (e.g. "A visibly frail X returned to the stage..." rather than "X returned to
+  the stage..."); for a death, who died and how they are connected to the
+  legend; for an emotional quote or "last time" worry, use it in the hook.
 - Use the full name on first mention. Never begin with an unexplained
   reference such as "the record", "the project", "the musician", "the band",
   "he", "she" or "they".
@@ -2370,6 +2384,12 @@ Return only the caption text.
                     f"{reason}. Write 3 to 4 COMPLETE sentences totalling 55 to 100 words. "
                     f"Do not stop after one sentence."
                 )
+                if reason.startswith("copied"):
+                    corrective += (
+                        " You reused long word-for-word stretches of the excerpt. Rephrase "
+                        "EVERY sentence completely in your own words and never reuse more "
+                        "than six consecutive words from the excerpt (names and titles excepted)."
+                    )
                 if finish == "MAX_TOKENS":
                     corrective += " Your previous answer was cut off — be more concise."
                 if quality_left > 0:

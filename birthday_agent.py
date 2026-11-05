@@ -467,7 +467,17 @@ line (e.g. "Fearless, rebellious and unapologetically themselves.").
 HARD RULES
 - Every fact (songs, albums, bands, awards, dates, numbers, places) must come
   from the profile data provided. Never invent or guess anything.
-- The first sentence must contain the artist's full name.
+- The first sentence must contain the artist's name EXACTLY as given in NAME
+  (their stage name). Never use their full birth/legal name (no "Arthur Ira
+  Garfunkel", no "Izear Luster Turner Jr.").
+- Name their famous band or act explicitly when they had one (e.g. "Herman's
+  Hermits"), never "the band" without naming it first.
+- Do not say happy birthday, remembering, born on this day or the age again:
+  the opener already does. Do not repeat the descriptor.
+- The closing line, if any, must be your own words about their music. Never
+  reuse wording from the reference posts below (no "force of nature", no
+  "unapologetically", no "they simply don't make them like") and never claim
+  personality traits the profile does not describe.
 - Quotes: only quote words that appear word-for-word in the profile data.
   Otherwise use no quotation marks except around song titles.
 - No hashtags, no links, no emoji, no questions to the reader, no
@@ -517,29 +527,38 @@ def build_opener(kind, profile, day, pronoun=None, descriptor=None):
     raise ValueError(kind)
 
 
-ROLE_WORDS = {
+DESCRIPTOR_ROLES = {
     "singer", "vocalist", "frontman", "frontwoman", "guitarist", "bassist",
     "drummer", "keyboardist", "pianist", "songwriter", "singer-songwriter",
-    "harmonica", "player", "co-founder", "founder", "legend", "icon", "voice",
-    "multi-instrumentalist", "saxophonist", "organist", "member", "of", "the",
-    "and", "&", "rock", "folk", "blues", "country",
+    "organist", "saxophonist", "co-founder", "founder", "harmonica player",
+}
+NATIONALITIES = {
+    "american", "british", "english", "canadian", "irish", "scottish", "welsh",
+    "australian", "german", "french", "swedish", "dutch", "italian", "jamaican",
 }
 
 
 def descriptor_is_grounded(descriptor, profile):
-    """'Simon & Garfunkel singer' — every non-role word must be in the profile."""
-    if not descriptor or len(descriptor.split()) > 7:
+    """
+    '<famous band or act> <role>', e.g. 'Simon & Garfunkel singer' or
+    'Deep Purple bassist' — the page owner's "The legendary [band] guitarist"
+    template. The act must appear in the profile and not be the artist's own
+    name or a nationality.
+    """
+    descriptor = (descriptor or "").strip()
+    if not descriptor or len(descriptor.split()) > 6:
         return False
-    if profile["name"].lower() in descriptor.lower():
+    low = descriptor.lower()
+    role = next((r for r in sorted(DESCRIPTOR_ROLES, key=len, reverse=True)
+                 if low.endswith(" " + r)), None)
+    if not role:
         return False
-    text = _norm(profile_text(profile))
-    words = [w for w in re.findall(r"[A-Za-z0-9'&-]+", descriptor)]
-    has_role = any(w.lower() in ROLE_WORDS - {"of", "the", "and", "&", "rock", "folk", "blues", "country"}
-                   for w in words)
-    content = [w for w in words if w.lower() not in ROLE_WORDS]
-    if not has_role or not content:
+    act = descriptor[: -len(role)].strip()
+    if not act or act.lower() in NATIONALITIES or any(w in NATIONALITIES for w in act.lower().split()):
         return False
-    return all(_norm(w) in text for w in content)
+    if _norm(act) == _norm(profile["name"]) or " and " in act.lower() and "&" not in act:
+        return False
+    return _norm(act) in _norm(profile_text(profile))
 
 
 def validate_birthday_body(body, profile, day):
@@ -555,9 +574,13 @@ def validate_birthday_body(body, profile, day):
     if "?" in body:
         return "contains a question"
     first = re.split(r"(?<=[.!?])\s+", body.strip())[0]
-    surname = profile["name"].split()[-1]
-    if profile["name"].lower() not in first.lower() and surname.lower() not in first.lower():
-        return "first sentence does not name the artist"
+    if profile["name"].lower() not in first.lower():
+        return f"first sentence does not use the name exactly as '{profile['name']}'"
+    low = body.lower()
+    for phrase in ("birthday", "remembering", "born on this day", "force of nature",
+                   "unapologetically", "don't make them like", "do not make them like"):
+        if phrase in low:
+            return f"repeats the opener or reuses reference wording ('{phrase}')"
     source = _norm(profile_text(profile))
     for quoted in re.findall(r"[\"“]([^\"”]{3,})[\"”]", body):
         if _norm(quoted).strip(" ,.") not in source:
@@ -588,9 +611,9 @@ def generate_birthday_caption(profile, page, day, opener_kind=None, last_opener=
         "\n\nThis is a " + ("BIRTHDAY post (the artist is alive)." if alive else
                              "TRIBUTE post (the artist has died); keep the tone respectful.") +
         "\nReturn JSON: {\"pronoun\": \"his|her|their\", "
-        "\"descriptor\": \"<3-6 words naming their most famous band or act plus their role, "
-        "e.g. 'Simon & Garfunkel singer' or 'Deep Purple bassist'; use only names from the "
-        "profile>\", \"body\": \"<the paragraphs, separated by \\n\\n>\"}"
+        "\"descriptor\": \"<their most famous band or act followed by ONE role word, "
+        "e.g. 'Simon & Garfunkel singer', 'Deep Purple bassist', 'Herman's Hermits frontman'; "
+        "the act must be named in the profile; empty string if they were only a solo artist>\", \"body\": \"<the paragraphs, separated by \\n\\n>\"}"
     )
     corrective = ""
     last_reason = None
@@ -683,6 +706,41 @@ def commons_depicting(qid, limit=8):
         return out
     except Exception as e:
         print(f"[image] Commons search failed: {e}")
+        return []
+
+
+def commons_category_files(qid, limit=20):
+    """Files in the artist's own Wikimedia Commons category (Wikidata P373)."""
+    try:
+        r = requests.get("https://www.wikidata.org/w/api.php", params={
+            "action": "wbgetclaims", "entity": qid, "property": "P373", "format": "json",
+        }, headers={"User-Agent": COMMONS_UA}, timeout=20)
+        r.raise_for_status()
+        claims = r.json().get("claims", {}).get("P373") or []
+        if not claims:
+            return []
+        category = claims[0]["mainsnak"]["datavalue"]["value"]
+        r = requests.get("https://commons.wikimedia.org/w/api.php", params={
+            "action": "query", "generator": "categorymembers", "gcmtitle": f"Category:{category}",
+            "gcmtype": "file", "gcmlimit": limit, "prop": "imageinfo",
+            "iiprop": "url|size|mime", "iiurlwidth": 1600, "format": "json",
+        }, headers={"User-Agent": COMMONS_UA}, timeout=25)
+        r.raise_for_status()
+        pages = (r.json().get("query") or {}).get("pages") or {}
+        out = []
+        for page in pages.values():
+            info = (page.get("imageinfo") or [{}])[0]
+            if info.get("mime") not in ("image/jpeg", "image/png"):
+                continue
+            if max_crop_height(info.get("width") or 1, info.get("height") or 1) < MIN_SOURCE_CROP_HEIGHT:
+                continue
+            out.append({"url": info.get("thumburl") or info.get("url"), "title": page.get("title", ""),
+                        "source": info.get("descriptionurl", ""),
+                        "width": info.get("width"), "height": info.get("height")})
+        out.sort(key=lambda f: -max_crop_height(f["width"], f["height"]))
+        return out
+    except Exception as e:
+        print(f"[image] Commons category lookup failed: {e}")
         return []
 
 
@@ -794,6 +852,12 @@ def assess_candidate(candidate, img, profile, reference_img):
         problems.append("search result not confirmed as the artist")
     if quality < MIN_IMAGE_QUALITY:
         problems.append(f"quality {quality}/10")
+    subject = _box(verdict.get("subject_box"))
+    face = _box(verdict.get("face_box"))
+    if subject and (subject[2] - subject[0]) * (subject[3] - subject[1]) < 0.12 * 1_000_000:
+        problems.append("the artist is too small in the frame")
+    elif face and (face[2] - face[0]) < 60:
+        problems.append("the artist's face is too small in the frame")
     if problems:
         return False, 0, verdict, "; ".join(problems)
 
@@ -859,9 +923,17 @@ def choose_birthday_image(profile):
     if best is None:
         qid = wikidata_qid(profile["name"])
         if qid:
-            found = commons_depicting(qid)
+            seen_urls = {c["url"] for c in candidates}
+            found = [f for f in commons_depicting(qid) if f["url"] not in seen_urls]
             print(f"[image] Wikimedia Commons: {len(found)} file(s) tagged as depicting {qid}")
-            consider([{**f, "trust": "search", "label": f"Commons: {f['title']}"} for f in found])
+            consider([{**f, "trust": "search", "label": f"Commons: {f['title']}"} for f in found
+                      if max_crop_height(f.get("width") or 1, f.get("height") or 1) >= MIN_SOURCE_CROP_HEIGHT])
+            if best is None:
+                seen_urls |= {f["url"] for f in found}
+                category = [f for f in commons_category_files(qid) if f["url"] not in seen_urls]
+                print(f"[image] Wikimedia Commons category: {len(category)} large file(s)")
+                consider([{**f, "trust": "search", "label": f"Commons category: {f['title']}"}
+                          for f in category])
         else:
             reasons.append("Wikidata: no musician entry found for a Commons search")
     if best is None:

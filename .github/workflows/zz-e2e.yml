@@ -24,12 +24,12 @@ jobs:
           WP_PROXY_TOKEN:          ${{ secrets.WP_PROXY_TOKEN }}
         run: |
           set +e
-          mkdir -p zz-out
+          rm -rf zz-out; mkdir -p zz-out
           TARGET_PAGE=DEADIKACE python zz_e2e.py birthday https://deadikace.com/artists/art-garfunkel/ https://deadikace.com/artists/gram-parsons/ https://deadikace.com/artists/ike-turner/ > zz-out/bday_dk.log 2>&1
           TARGET_PAGE=A python zz_e2e.py birthday https://deadikace.com/artists/art-garfunkel/ https://deadikace.com/artists/peter-noone/ https://deadikace.com/artists/bryan-adams/ > zz-out/bday_rmn.log 2>&1
           cp preview_out/* zz-out/ 2>/dev/null
           TARGET_PAGE=DEADIKACE python zz_e2e.py news > zz-out/news_dk.log 2>&1
           TARGET_PAGE=A python zz_e2e.py news > zz-out/news_rmn.log 2>&1
-          TARGET_PAGE=DEADIKACE python zz_e2e.py captions https://deadikace.com/dropkick-murphys-ken-casey-launches-interview-series-with-bruce-springsteen/ https://deadikace.com/peta-bids-to-turn-paul-mccartneys-childhood-home-into-animal-rights-museum/ https://deadikace.com/mike-love-returns-to-the-stage-with-the-beach-boys-amid-health-concerns/ > zz-out/captions.log 2>&1
+          TARGET_PAGE=DEADIKACE python zz_e2e.py captions https://deadikace.com/the-doors-guitarist-robby-krieger-announces-death-of-wife-lynn/ https://deadikace.com/mike-love-returns-to-the-stage-with-the-beach-boys-amid-health-concerns/ > zz-out/captions.log 2>&1
           git config user.email actions@github.com; git config user.name e2e
           git add -f zz-out && git commit -qm "e2e output [skip ci]" && git push -q
