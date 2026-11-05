@@ -2,8 +2,9 @@ name: zz probe site structure (temporary)
 on:
   push:
     branches: [probe/site-structure]
+    paths: ['.github/workflows/zz-probe.yml']
 permissions:
-  contents: read
+  contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -17,7 +18,11 @@ jobs:
           curl -sSL -A "$UA" "https://deadikace.com/wp-json/wp/v2/types" -o out/types.json
           curl -sSL -A "$UA" "https://commons.wikimedia.org/w/api.php?action=query&list=search&srsearch=Art%20Garfunkel&srnamespace=6&format=json" -o out/commons.json
           ls -la out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/checkout@v4
         with:
-          name: probe
-          path: out
+          path: repo
+          ref: probe/site-structure
+      - run: |
+          mkdir -p repo/probe-out && cp out/* repo/probe-out/
+          cd repo && git config user.email actions@github.com && git config user.name probe
+          git add probe-out && git commit -m "probe output [skip ci]" && git push
