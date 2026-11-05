@@ -1,0 +1,16 @@
+name: zz check comment timing (temporary)
+on:
+  push:
+    branches: [improve/birthdays-schedule-captions]
+    paths: ['.github/workflows/zz-check.yml']
+permissions: {contents: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          PID: ${{ vars.FB_PAGE_ID_DEADIKACE || secrets.FB_PAGE_ID_DEADIKACE }}
+          TOK: ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
+        run: |
+          curl -s "https://graph.facebook.com/v19.0/${PID}_1739585564836021?fields=created_time&access_token=$TOK" | sed 's/[0-9]\{12,\}_/X_/g'; echo
+          curl -s "https://graph.facebook.com/v19.0/${PID}_1739585564836021/comments?fields=created_time,message&filter=stream&access_token=$TOK" | sed 's/[0-9]\{12,\}_/X_/g'; echo
