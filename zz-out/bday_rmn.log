@@ -1,0 +1,86 @@
+
+
+================= https://deadikace.com/artists/art-garfunkel/
+[gemini] v1beta catalogue lists 32 candidate(s): gemini-2.5-flash, gemini-2.5-pro, gemma-4-26b-a4b-it, gemma-4-31b-it, gemini-flash-latest, gemini-flash-lite-latest, gemini-pro-latest, gemini-2.5-flash-lite, gemini-3-flash-preview, gemini-3.1-pro-preview, gemini-3.1-flash-lite-preview, gemini-3.1-flash-lite ...
+[gemini] gemini-2.5-flash on v1beta not usable (HTTP 404) — trying next
+[gemini] gemini-2.5-flash-lite on v1beta not usable (HTTP 404) — trying next
+[gemini] gemini-flash-latest on v1beta not usable (HTTPSConnectionPool(host='generativelanguage.googleapis.com', port=443): Read timed out. (read timeout=30)) — trying next
+[gemini] gemini-3-flash-preview on v1beta not usable (HTTP 429 (exists but no quota)) — trying next
+[gemini] VERIFIED model: gemini-flash-lite-latest (API v1beta) — answered a real request
+[birthday] Manual PREVIEW for Art Garfunkel (alive), born 1941-11-05
+[birthday] WARNING: Art Garfunkel's birthday is November 05, not today (November 04 in New York). The preview caption is written as if it were today.
+[image] Using page owner's override image assets/birthday_overrides/art-garfunkel.jpg
+
+── BIRTHDAY CAPTION ───────────────────────────────
+Happy 85th birthday to Art Garfunkel!
+
+Art Garfunkel achieved incredible chart success throughout the 1960s with iconic folk rock tracks like "The Sound of Silence", "Mrs. Robinson", and "Bridge over Troubled Water" alongside Paul Simon.
+
+Earning eight Grammy Awards including a Lifetime Achievement Award, he also carved out a successful solo career with multiple chart hits and timeless vocal performances.
+
+#ArtGarfunkel #rocknroll
+───────────────────────────────────────────────────
+
+[preview] Saved RMN-art-garfunkel.jpg and RMN-art-garfunkel.txt in preview_out/
+[birthday] PREVIEW ONLY — nothing was posted to Facebook.
+
+
+================= https://deadikace.com/artists/peter-noone/
+[birthday] Manual PREVIEW for Peter Noone (alive), born 1947-11-05
+[birthday] WARNING: Peter Noone's birthday is November 05, not today (November 04 in New York). The preview caption is written as if it were today.
+[image] ACCEPT Deadikace gallery: Peter Noone (800x1067) — ok
+[image] reject Deadikace gallery: Peter Noone (Herman's Hermits) 1966 (577x783) — too small (577x783, 4:5 crop 721px tall)
+[image] reject Deadikace profile photo (768x1024) — too small (768x1024, 4:5 crop 960px tall)
+
+── BIRTHDAY CAPTION ───────────────────────────────
+Peter Noone turns 79 today!
+
+Peter Noone became the charismatic lead singer, spokesman and frontman of Herman's Hermits at just fifteen years old. With chart-topping hits like "I'm into Something Good", "Can't You Hear My Heartbeat", and "Mrs. Brown, You've Got a Lovely Daughter", the band sold more than 60 million records and earned 14 gold singles.
+
+Twice named in the US trade paper Cashbox as "Entertainer of the Year", Peter Noone helped define the sound of the 1960s pop era. He continues to tour as the lead singer for Herman's Hermits starring Peter Noone.
+
+#PeterNoone #rocknroll
+───────────────────────────────────────────────────
+
+[preview] Saved RMN-peter-noone.jpg and RMN-peter-noone.txt in preview_out/
+[birthday] PREVIEW ONLY — nothing was posted to Facebook.
+
+
+================= https://deadikace.com/artists/bryan-adams/
+[birthday] Manual PREVIEW for Bryan Adams (alive), born 1959-11-05
+[birthday] WARNING: Bryan Adams's birthday is November 05, not today (November 04 in New York). The preview caption is written as if it were today.
+[image] reject Deadikace gallery: Bryan Adams Hamburg MG 0631 flickr (1280x854) — too small (1280x854, 4:5 crop 854px tall)
+[image] reject Deadikace gallery: BryAdamsPryzm040319-20 (40328489883) (1920x1087) — 15 people visible
+[image] ACCEPT Deadikace gallery: Bryan Adams in Sofia 2023 (1502x2154) — ok
+[image] reject Deadikace gallery: Bryan Adams FB Ülker Arena Konseri 18.10.2024 4 (1920x3413) — 3 people visible
+[gemini] Failover candidate: gemini-flash-latest (v1beta) — HTTP 429 (exists but no quota)
+[gemini] Failover candidate: gemini-3-flash-preview (v1beta) — HTTP 429 (exists but no quota)
+[gemini] Failover candidate: gemini-pro-latest (v1beta) — HTTP 429 (exists but no quota)
+[image] reject Deadikace gallery: Bryan Adams FB Ülker Arena Konseri 18.10.2024 5 (1920x3413) — vision check failed: Gemini call failed: HTTP 429 from gemini-pro-latest
+[image] reject Deadikace profile photo (731x1024) — too small (731x1024, 4:5 crop 914px tall)
+[birthday] Caption rejected (too long (125 words)) — retrying
+
+── BIRTHDAY CAPTION ───────────────────────────────
+Happy 67th birthday to Bryan Adams!
+
+Bryan Adams rose to fame in North America with the 1983 top ten album Cuts Like a Knife and the global breakout Reckless, which featured hits like "Summer of '69" and "Heaven".
+
+He continued dominating charts worldwide with massive anthems like "(Everything I Do) I Do It for You" and earned numerous accolades including 20 Juno Awards and a Grammy Award.
+
+A true pillar of arena and pop rock.
+
+#BryanAdams #rocknroll
+───────────────────────────────────────────────────
+
+[preview] Saved RMN-bryan-adams.jpg and RMN-bryan-adams.txt in preview_out/
+[birthday] PREVIEW ONLY — nothing was posted to Facebook.
+[birthday] Widget lists 8 artist(s): Ike Turner, Art Garfunkel, Gram Parsons, Peter Noone, Dennis Provisor, David Moyse, Mike Score, Bryan Adams
+[birthday] skip ike-turner: profile birth date 1931-11-05 is not November 04 (widget/profile mismatch)
+[birthday] skip art-garfunkel: profile birth date 1941-11-05 is not November 04 (widget/profile mismatch)
+[birthday] skip gram-parsons: profile birth date 1946-11-05 is not November 04 (widget/profile mismatch)
+[birthday] skip peter-noone: profile birth date 1947-11-05 is not November 04 (widget/profile mismatch)
+[birthday] skip dennis-provisor: profile birth date 1943-11-09 is not November 04 (widget/profile mismatch)
+[birthday] skip david-moyse: profile birth date 1957-11-05 is not November 04 (widget/profile mismatch)
+[birthday] skip mike-score: profile birth date 1952-11-05 is not November 04 (widget/profile mismatch)
+[birthday] skip bryan-adams: profile birth date 1959-11-05 is not November 04 (widget/profile mismatch)
+PLAN A []

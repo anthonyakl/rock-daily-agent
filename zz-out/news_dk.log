@@ -1,0 +1,45 @@
+[gemini] v1beta catalogue lists 32 candidate(s): gemini-2.5-flash, gemini-2.5-pro, gemma-4-26b-a4b-it, gemma-4-31b-it, gemini-flash-latest, gemini-flash-lite-latest, gemini-pro-latest, gemini-2.5-flash-lite, gemini-3-flash-preview, gemini-3.1-pro-preview, gemini-3.1-flash-lite-preview, gemini-3.1-flash-lite ...
+[gemini] gemini-2.5-flash on v1beta not usable (HTTP 404) — trying next
+[gemini] gemini-2.5-flash-lite on v1beta not usable (HTTP 404) — trying next
+[gemini] gemini-flash-latest on v1beta not usable (HTTP 429 (exists but no quota)) — trying next
+[gemini] VERIFIED model: gemini-3-flash-preview (API v1beta) — answered a real request
+[history] Loaded 89 previously posted URLs
+[history] 89 of them carry a title usable for story deduplication
+[scraper] Fetching Deadikace...
+[scraper] Deadikace: homepage Latest News recovery found 9 article(s)
+[scraper] Deadikace: 9 articles found
+[scraper] Total: 9 articles
+[agent] Deadikace reachable with 9 article(s) — priority pool is valid
+[scraper] Raw page headline: 'Dave Grohl Says Playing With AC/DC Made Him Cry'
+[scraper] Raw page headline: 'Bob Dylan Meets Pope Leo XIV at the Vatican in Private Audience'
+[scraper] Raw page headline: 'The Doors Guitarist Robby Krieger Announces Death of Wife Lynn'
+[scraper] Raw page headline: "Pete Townshend: Springsteen, Queen, and U2 Took The Who's Audience"
+[scraper] Raw page headline: 'Steven Tyler Denies Aerosmith Retirement Rumors at Hollywood Bowl'
+[scraper] Raw page headline: 'Turnstile Turned Down Opening for Metallica, Says James Hetfield'
+[scraper] Raw page headline: "Aerosmith & Friends Night Two: Run-DMC & GN'R Setlist Highlights"
+[scraper] Raw page headline: 'Bruce Springsteen Backs Abdul El-Sayed for Senate'
+[scraper] Raw page headline: "Neal Schon Teases Journey's Future Beyond Final Frontier Tour"
+[agent] Deadikace page tiers — allowlisted within 3 days: 6, allowlisted within 5 days: 0; skipped 3 outside artist/genre policy, 0 already used, 0 outside 5 days
+[gemini] Failover candidate: gemini-flash-latest (v1beta) — HTTP 429 (exists but no quota)
+[gemini] Failover candidate: gemini-flash-lite-latest (v1beta) — answered a real request
+[gemini] Failover candidate: gemini-pro-latest (v1beta) — HTTP 429 (exists but no quota)
+[score] OK  9/10 rank 9.0 age 0.0d — Bob Dylan Meets Pope Leo XIV at the Vatican in Private Audience (Top-tier household legend meeting the Pope creates immense engagement.)
+[score] OK  8/10 rank 7.9 age 0.1d — The Doors Guitarist Robby Krieger Announces Death of Wife Lynn (Doors guitarist faces a deeply personal tragedy; high reader sympathy.)
+[score] OK  7/10 rank 6.9 age 0.1d — Steven Tyler Denies Aerosmith Retirement Rumors at Hollywood Bowl (Major classic rock legend addresses high-interest retirement rumors directly.)
+[score] LOW 4/10 rank 3.9 age 0.1d — Turnstile Turned Down Opening for Metallica, Says James Hetfield (Modern hardcore band declining Metallica; niche for classic rock audience.)
+[score] OK  6/10 rank 5.8 age 0.2d — Aerosmith & Friends Night Two: Run-DMC & GN'R Setlist Highlights (Star-studded festival recap with solid nostalgia appeal for fans.)
+[score] OK  9/10 rank 8.8 age 0.2d — Bruce Springsteen Backs Abdul El-Sayed for Senate (Legend plus high-stakes American politics guarantees massive comments and shares.)
+[agent] Deadikace page: selected 'Bob Dylan Meets Pope Leo XIV at the Vatican in Private Audience' (score 9, age 0.05d)
+[gemini] Requesting caption from gemini-3-flash-preview (quality tries left 3, transient left 5)...
+[gemini] Raw output (83 words):
+Bob Dylan recently met with Pope Leo XIV during a brief private audience at the Apostolic Palace in the Vatican. The 85-year-old songwriter, currently touring Europe, arrived for the meeting wearing a black hooded sweatshirt to greet the pontiff. During the encounter, the pair swapped personal items, including a copy of Dylan’s autobiography and a traditional religious gift from the Pope. This marks the second time the musician has met a sitting pope, following a massive performance in Italy nearly thirty years ago.
+
+[gemini] Caption accepted (83 words, 4 sentences)
+
+SELECTED: https://deadikace.com/bob-dylan-meets-with-pope-leo-xiv-in-private-vatican-audience/ 
+CAPTION:
+Bob Dylan recently met with Pope Leo XIV during a brief private audience at the Apostolic Palace in the Vatican.
+
+The 85-year-old songwriter, currently touring Europe, arrived for the meeting wearing a black hooded sweatshirt to greet the pontiff. During the encounter, the pair swapped personal items, including a copy of Dylan’s autobiography and a traditional religious gift from the Pope. This marks the second time the musician has met a sitting pope, following a massive performance in Italy nearly thirty years ago.
+
+Read the full story in the comments below 👇

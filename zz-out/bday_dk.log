@@ -1,0 +1,88 @@
+Traceback (most recent call last):
+  File "/home/runner/work/rock-daily-agent/rock-daily-agent/zz_e2e.py", line 9, in bpreview
+    b.run_manual(pa.TARGET_PAGE, url, image_url, preview=True)
+  File "/home/runner/work/rock-daily-agent/rock-daily-agent/birthday_agent.py", line 1225, in run_manual
+    raise RuntimeError("No usable image found — supply image_url to post this artist.")
+RuntimeError: No usable image found — supply image_url to post this artist.
+
+
+================= https://deadikace.com/artists/art-garfunkel/
+[gemini] v1beta catalogue lists 32 candidate(s): gemini-2.5-flash, gemini-2.5-pro, gemma-4-26b-a4b-it, gemma-4-31b-it, gemini-flash-latest, gemini-flash-lite-latest, gemini-pro-latest, gemini-2.5-flash-lite, gemini-3-flash-preview, gemini-3.1-pro-preview, gemini-3.1-flash-lite-preview, gemini-3.1-flash-lite ...
+[gemini] gemini-2.5-flash on v1beta not usable (HTTP 404) — trying next
+[gemini] gemini-2.5-flash-lite on v1beta not usable (HTTP 404) — trying next
+[gemini] gemini-flash-latest on v1beta not usable (HTTPSConnectionPool(host='generativelanguage.googleapis.com', port=443): Read timed out. (read timeout=30)) — trying next
+[gemini] VERIFIED model: gemini-3-flash-preview (API v1beta) — answered a real request
+[birthday] Manual PREVIEW for Art Garfunkel (alive), born 1941-11-05
+[birthday] WARNING: Art Garfunkel's birthday is November 05, not today (November 04 in New York). The preview caption is written as if it were today.
+[image] Using page owner's override image assets/birthday_overrides/art-garfunkel.jpg
+
+── BIRTHDAY CAPTION ───────────────────────────────
+Art Garfunkel turns 85 today!
+
+Art Garfunkel rose to prominence as one half of the legendary folk rock duo Simon & Garfunkel, delivering iconic performances on tracks like "The Sound of Silence" and "Bridge over Troubled Water". His soaring vocals also defined hits such as "Mrs. Robinson" and "The Boxer", helping the duo earn eight Grammy Awards and a spot in the Rock and Roll Hall of Fame.
+
+Beyond the duo, he found great success as a solo artist and actor, securing five Adult Contemporary number ones. Whether singing in a quiet stairwell or on the world's biggest stages, he remains one of the most distinctive voices in music history.
+
+Pure, ethereal and deeply moving.
+
+#ArtGarfunkel #rocknroll
+───────────────────────────────────────────────────
+
+[preview] Saved DEADIKACE-art-garfunkel.jpg and DEADIKACE-art-garfunkel.txt in preview_out/
+[birthday] PREVIEW ONLY — nothing was posted to Facebook.
+
+
+================= https://deadikace.com/artists/gram-parsons/
+[birthday] Manual PREVIEW for Gram Parsons (deceased), born 1946-11-05
+[birthday] WARNING: Gram Parsons's birthday is November 05, not today (November 04 in New York). The preview caption is written as if it were today.
+[image] reject Deadikace gallery: Gram Parsons (645x482) — too small (645x482, 4:5 crop 482px tall)
+[image] reject Deadikace profile photo (645x482) — too small (645x482, 4:5 crop 482px tall)
+[image] Wikimedia Commons: 1 file(s) tagged as depicting Q438124
+[image] Wikimedia Commons category: 3 large file(s)
+[image] reject Commons category: File:Country Music Hall of Fame (5981921715).jpg (1920x2560) — shows objects/scenery, not the artist; no single person is the main subject; 0 people visible; does not look like the reference photo; inconsistent with the artist's description; search result not confirmed as the artist; quality 4/10
+[image] reject Commons category: File:Room 8, "Gram Parsons Room" im Joshua Tree Inn  (1000x1500) — shows objects/scenery, not the artist; no single person is the main subject; 0 people visible; does not look like the reference photo; inconsistent with the artist's description; search result not confirmed as the artist
+[image] reject Commons category: File:Gram Parsons' Nudie Suit (2779766031).jpg (900x1200) — shows objects/scenery, not the artist; no single person is the main subject; 0 people visible; does not look like the reference photo; inconsistent with the artist's description; search result not confirmed as the artist; quality 4/10
+[birthday] No usable image:
+  Deadikace gallery: Gram Parsons: too small (645x482, 4:5 crop 482px tall)
+  Deadikace profile photo: too small (645x482, 4:5 crop 482px tall)
+  Commons category: File:Country Music Hall of Fame (5981921715).jpg: shows objects/scenery, not the artist; no single person is the main subject; 0 people visible; does not look like the reference photo; inconsistent with the artist's description; search result not confirmed as the artist; quality 4/10
+  Commons category: File:Room 8, "Gram Parsons Room" im Joshua Tree Inn 2011.png: shows objects/scenery, not the artist; no single person is the main subject; 0 people visible; does not look like the reference photo; inconsistent with the artist's description; search result not confirmed as the artist
+  Commons category: File:Gram Parsons' Nudie Suit (2779766031).jpg: shows objects/scenery, not the artist; no single person is the main subject; 0 people visible; does not look like the reference photo; inconsistent with the artist's description; search result not confirmed as the artist; quality 4/10
+
+
+================= https://deadikace.com/artists/ike-turner/
+[birthday] Manual PREVIEW for Ike Turner (deceased), born 1931-11-05
+[birthday] WARNING: Ike Turner's birthday is November 05, not today (November 04 in New York). The preview caption is written as if it were today.
+[gemini] Failover candidate: gemini-flash-latest (v1beta) — answered a real request
+[gemini] Failover candidate: gemini-flash-lite-latest (v1beta) — answered a real request
+[gemini] Failover candidate: gemini-pro-latest (v1beta) — HTTP 429 (exists but no quota)
+[image] ACCEPT Deadikace gallery: Ike Turner 1971 (1363x1941) — ok
+[image] reject Deadikace gallery: Ike and Tina Turner - Black Stars (961x1304) — no single person is the main subject
+[image] reject Deadikace gallery: Ike and Tina Turner 1965 (1229x1447) — no single person is the main subject
+[image] ACCEPT Deadikace profile photo (957x1024) — ok
+[image] Name/dates placed bottom right
+
+── BIRTHDAY CAPTION ───────────────────────────────
+Remembering Ike Turner on what would have been his 95th birthday.
+
+Ike Turner was a monumental figure in the evolution of modern music, often credited with recording a contender for the first rock and roll song, "Rocket 88". A native of Clarksdale, Mississippi, he was a gifted multi-instrumentalist who mastered the piano and guitar while serving as a crucial talent scout for Sun Records.
+
+His career spanned decades of innovation, from the high-energy soul of the Ike & Tina Turner Revue to his later Grammy-winning blues albums Here and Now and Risin' with the Blues. As a musician and producer, he successfully moved the raw intensity of the blues into the commercial mainstream.
+
+A technical innovator who helped bridge the gap between genres.
+
+#IkeTurner #rocknroll
+───────────────────────────────────────────────────
+
+[preview] Saved DEADIKACE-ike-turner.jpg and DEADIKACE-ike-turner.txt in preview_out/
+[birthday] PREVIEW ONLY — nothing was posted to Facebook.
+[birthday] Widget lists 8 artist(s): Ike Turner, Art Garfunkel, Gram Parsons, Peter Noone, Dennis Provisor, David Moyse, Mike Score, Bryan Adams
+[birthday] skip ike-turner: profile birth date 1931-11-05 is not November 04 (widget/profile mismatch)
+[birthday] skip art-garfunkel: profile birth date 1941-11-05 is not November 04 (widget/profile mismatch)
+[birthday] skip gram-parsons: profile birth date 1946-11-05 is not November 04 (widget/profile mismatch)
+[birthday] skip peter-noone: profile birth date 1947-11-05 is not November 04 (widget/profile mismatch)
+[birthday] skip dennis-provisor: profile birth date 1943-11-09 is not November 04 (widget/profile mismatch)
+[birthday] skip david-moyse: profile birth date 1957-11-05 is not November 04 (widget/profile mismatch)
+[birthday] skip mike-score: profile birth date 1952-11-05 is not November 04 (widget/profile mismatch)
+[birthday] skip bryan-adams: profile birth date 1959-11-05 is not November 04 (widget/profile mismatch)
+PLAN DEADIKACE []
