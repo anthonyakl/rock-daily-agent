@@ -1030,7 +1030,8 @@ def add_name_and_dates(canvas, profile, face_box=None, subject_box=None):
     name = profile["name"].upper()
     dates = format_life_dates(profile)
     margin = 40
-    max_w = CANVAS_W - 2 * margin
+    cw, ch = canvas.size
+    max_w = cw - 2 * margin
     name_size, date_size = 92, 64
     draw = ImageDraw.Draw(canvas)
     while True:
@@ -1049,9 +1050,9 @@ def add_name_and_dates(canvas, profile, face_box=None, subject_box=None):
     gray = canvas.convert("L")
     options = []
     for anchor in ("bottom_right", "bottom_left", "bottom_center", "top_right"):
-        x_right = {"bottom_right": CANVAS_W - margin, "top_right": CANVAS_W - margin,
-                   "bottom_left": margin + block_w, "bottom_center": (CANVAS_W + block_w) / 2}[anchor]
-        y_top = margin + 20 if anchor == "top_right" else CANVAS_H - margin - block_h - 10
+        x_right = {"bottom_right": cw - margin, "top_right": cw - margin,
+                   "bottom_left": margin + block_w, "bottom_center": (cw + block_w) / 2}[anchor]
+        y_top = margin + 20 if anchor == "top_right" else ch - margin - block_h - 10
         rect = (x_right - block_w, y_top, x_right, y_top + block_h)
         region = gray.crop(tuple(int(v) for v in rect))
         busy = ImageStat.Stat(region).stddev[0]
@@ -1087,9 +1088,28 @@ def add_name_and_dates(canvas, profile, face_box=None, subject_box=None):
     return out.convert("RGB")
 
 
-def render_birthday_visual(img, profile, verdict=None):
+def keep_original_format(img, verdict=None):
+    """
+    Page owner's own image (manual image URL or override file): keep its
+    original shape (square stays square), only resized to 1080 px wide.
+    """
+    w, h = img.size
+    canvas = img.resize((CANVAS_W, max(1, round(h * CANVAS_W / w))), Image.LANCZOS)
+    cw, ch = canvas.size
+
+    def to_px(b):
+        b = _box(b)
+        return (b[1] / 1000 * cw, b[0] / 1000 * ch, b[3] / 1000 * cw, b[2] / 1000 * ch) if b else None
+
+    return canvas, to_px((verdict or {}).get("face_box")), to_px((verdict or {}).get("subject_box"))
+
+
+def render_birthday_visual(img, profile, verdict=None, keep_format=False):
     pa = _agent()
-    canvas, face, subject = crop_to_canvas(img, verdict)
+    if keep_format:
+        canvas, face, subject = keep_original_format(img, verdict)
+    else:
+        canvas, face, subject = crop_to_canvas(img, verdict)
     if not profile["alive"]:
         canvas = add_name_and_dates(canvas, profile, face, subject)
     if pa.is_deadikace_target():
@@ -1262,7 +1282,12 @@ def make_post(page, profile, day, history, manual_image_url=None):
         except Exception as e:
             print(f"[image] Face location unavailable ({e}); using a centred crop")
             verdict = {}
-    image_bytes = render_birthday_visual(img, profile, verdict)
+    # The page owner's own image keeps its original format (no 4:5 crop);
+    # photos the agent picks itself are cropped to the 4:5 portrait canvas.
+    keep_format = info.get("source") in ("override", "manual")
+    if keep_format:
+        print(f"[image] Keeping the supplied image's original format ({img.width}x{img.height})")
+    image_bytes = render_birthday_visual(img, profile, verdict, keep_format=keep_format)
     caption, opener_kind = generate_birthday_caption(profile, page, day,
                                                      last_opener=_last_opener(history))
     return caption, image_bytes, info, opener_kind

@@ -172,6 +172,15 @@ class ImageRules(unittest.TestCase):
                 ok, *_ = bday.assess_candidate({"trust": "gallery"}, img, profile("art-garfunkel"), None)
                 self.assertFalse(ok)
 
+    def test_owner_supplied_square_image_is_not_cropped(self):
+        import io
+        p = profile("gram-parsons")
+        square = Image.new("RGB", (1200, 1200), (40, 40, 40))
+        out = Image.open(io.BytesIO(bday.render_birthday_visual(square, p, {}, keep_format=True)))
+        self.assertEqual((1080, 1080), out.size)
+        bottom = out.crop((0, 900, 1080, 1080)).convert("L")
+        self.assertGreater(bottom.getextrema()[1], 200)  # name/dates still drawn
+
     def test_dead_artist_visual_gets_name_and_dates(self):
         p = profile("gram-parsons")
         img = Image.new("RGB", (1600, 2000), (40, 40, 40))
