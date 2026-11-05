@@ -1,0 +1,23 @@
+name: zz probe site structure (temporary)
+on:
+  push:
+    branches: [probe/site-structure]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir out
+          UA="Mozilla/5.0"
+          curl -sSL -A "$UA" https://deadikace.com/ -o out/home.html
+          for s in art-garfunkel gram-parsons ike-turner peter-noone bryan-adams mike-score david-moyse dennis-provisor roy-buchanan grace-slick; do curl -sSL -A "$UA" "https://deadikace.com/artists/$s/" -o "out/artist-$s.html"; done
+          curl -sSL -A "$UA" https://deadikace.com/wp-json/ -o out/wpjson.json
+          curl -sSL -A "$UA" "https://deadikace.com/wp-json/wp/v2/types" -o out/types.json
+          curl -sSL -A "$UA" "https://commons.wikimedia.org/w/api.php?action=query&list=search&srsearch=Art%20Garfunkel&srnamespace=6&format=json" -o out/commons.json
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe
+          path: out
