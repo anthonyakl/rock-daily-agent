@@ -6,16 +6,24 @@
 from Rock Music News (mixing them is what caused the repeated Metallica Sphere
 and Aerosmith Hollywood Bowl posts).
 
-**Schedule (New York time, daylight saving handled by GitHub):**
+**Schedule (French time, the same on both pages, daylight saving handled by GitHub):**
 
-| Rock Music News | Deadikace |
+| Time | Post |
 |---|---|
-| Birthdays 10:04, 10:49, 12:04, 12:49, 14:19 | Birthdays 10:12, 10:57, 12:27 |
-| News 11:19, 13:34, 16:04, 18:34, 21:04 | News 11:42, 13:42, 16:12, 18:42, 21:12 |
+| 13:00 | Birthday 1 |
+| 15:00 | News 1 (strongest article) |
+| 16:00 | Birthday 2 |
+| 17:00 | News 2 |
+| 18:30 | Birthday 3 |
+| 20:00 | News 3 |
+| 21:30 | Birthday 4 |
+| 23:00 | News 4 |
+| 00:30 | Birthday 5 |
+| 02:00 | News 5 |
 
-Everything sits between 10 am and 9:15 pm Eastern (7 am – 6:15 pm Pacific).
-Posts on one page are never closer than 30 minutes. A birthday slot with
-nothing left to post exits in seconds.
+A slot with nothing to post (no more birthdays, or no article strong enough)
+is skipped. Each job starts 3 minutes early (GitHub delays jobs scheduled on
+the hour), prepares the post, then publishes on the round time.
 
 **Which article gets posted:** every eligible Deadikace article is scored 1–10
 for likely Facebook engagement (big legend + high-stakes angle score highest),

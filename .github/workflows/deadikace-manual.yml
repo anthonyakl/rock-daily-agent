@@ -1,18 +1,20 @@
 name: Deadikace — Auto + Manual Post
 
-# 5 news posts a day, New York time (GitHub handles daylight saving).
+# 5 news posts a day at 15:00, 17:00, 20:00, 23:00 and 02:00 French time
+# (alternating with the birthday posts). Each job starts 3 minutes early,
+# prepares the post, then publishes on the round time.
 on:
   schedule:
-    - cron: "42 11 * * *"   # 11:42 New York
-      timezone: "America/New_York"
-    - cron: "42 13 * * *"   # 13:42 New York
-      timezone: "America/New_York"
-    - cron: "12 16 * * *"   # 16:12 New York
-      timezone: "America/New_York"
-    - cron: "42 18 * * *"   # 18:42 New York
-      timezone: "America/New_York"
-    - cron: "12 21 * * *"   # 21:12 New York
-      timezone: "America/New_York"
+    - cron: "57 14 * * *"   # posts at 15:00 French time
+      timezone: "Europe/Paris"
+    - cron: "57 16 * * *"   # posts at 17:00 French time
+      timezone: "Europe/Paris"
+    - cron: "57 19 * * *"   # posts at 20:00 French time
+      timezone: "Europe/Paris"
+    - cron: "57 22 * * *"   # posts at 23:00 French time
+      timezone: "Europe/Paris"
+    - cron: "57 1 * * *"   # posts at 02:00 French time
+      timezone: "Europe/Paris"
 
   workflow_dispatch:
     inputs:

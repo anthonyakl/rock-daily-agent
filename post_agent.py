@@ -3194,27 +3194,26 @@ def post_comment(post_id, message):
 
 
 # ── Main ───────────────────────────────────────────────────────────────────
-# Every slot is in New York time (GitHub Actions `timezone:` handles daylight
-# saving). Window: 10:00 am - 9:15 pm Eastern = 7:00 am - 6:15 pm Pacific, so
-# nothing is posted while any mainland US state is asleep. Minutes avoid :00
-# and :30, the times GitHub delays scheduled jobs the most (the old on-the-hour
-# schedules were starting 6-7 hours late). Birthday slots come first in the
-# morning, as competitors post birthdays around 9-10 am New York time; a
-# birthday slot with nothing left to post exits in seconds.
-SCHEDULE_TIMEZONE = "America/New_York"
-SCHEDULE_SLOTS = {
-    PAGE_A: (
-        ("10:04", "birthday"), ("10:49", "birthday"), ("11:19", "news"),
-        ("12:04", "birthday"), ("12:49", "birthday"), ("13:34", "news"),
-        ("14:19", "birthday"), ("16:04", "news"), ("18:34", "news"),
-        ("21:04", "news"),
-    ),
-    PAGE_DEADIKACE: (
-        ("10:12", "birthday"), ("10:57", "birthday"), ("11:42", "news"),
-        ("12:27", "birthday"), ("13:42", "news"), ("16:12", "news"),
-        ("18:42", "news"), ("21:12", "news"),
-    ),
-}
+# Every slot is in FRENCH time (Europe/Paris), as chosen by the page owner;
+# GitHub Actions' `timezone:` handles daylight saving. Birthday and news posts
+# alternate: first birthday 13:00, top news 15:00, then 16:00 birthday, 17:00
+# news, 18:30 birthday, 20:00 news, and so on every 1h30. A slot with nothing
+# to post (no more birthdays, no strong enough article) is simply skipped.
+#
+# Posts go out on the round time. GitHub delays jobs scheduled exactly on the
+# hour (the old on-the-hour schedules started 6-7 hours late), so each job is
+# scheduled CRON_LEAD_MINUTES early, prepares the post, then waits for the
+# round time before publishing.
+SCHEDULE_TIMEZONE = "Europe/Paris"
+_ALTERNATING_SLOTS = (
+    ("13:00", "birthday"), ("15:00", "news"), ("16:00", "birthday"),
+    ("17:00", "news"), ("18:30", "birthday"), ("20:00", "news"),
+    ("21:30", "birthday"), ("23:00", "news"), ("00:30", "birthday"),
+    ("02:00", "news"),
+)
+SCHEDULE_SLOTS = {PAGE_A: _ALTERNATING_SLOTS, PAGE_DEADIKACE: _ALTERNATING_SLOTS}
+CRON_LEAD_MINUTES = 3
+MAX_SLOT_WAIT_MINUTES = 10
 
 # Posts on one page are never published closer together than this. A run that
 # GitHub started late and would land right after the previous post waits a
@@ -3224,16 +3223,48 @@ MAX_GAP_WAIT_MINUTES = 15
 
 
 def slot_cron(hhmm):
+    """Cron entry for a slot: CRON_LEAD_MINUTES before the posting time."""
     hour, minute = (int(x) for x in hhmm.split(":"))
-    return f"{minute} {hour} * * *"
+    total = (hour * 60 + minute - CRON_LEAD_MINUTES) % (24 * 60)
+    return f"{total % 60} {total // 60} * * *"
 
 
-def slot_kind_for_cron(target_page, cron):
+def _slot_for_cron(target_page, cron):
     page = PAGE_A if target_page == PAGE_A else PAGE_DEADIKACE
     for hhmm, kind in SCHEDULE_SLOTS[page]:
         if slot_cron(hhmm) == " ".join((cron or "").split()):
-            return kind
-    return None
+            return hhmm, kind
+    return None, None
+
+
+def slot_kind_for_cron(target_page, cron):
+    return _slot_for_cron(target_page, cron)[1]
+
+
+def wait_for_slot_time(cron=None, now=None, sleep=time.sleep, target_page=None):
+    """
+    Scheduled runs only: hold the post until the slot's round time (e.g.
+    15:00 French time). A run that starts late posts immediately.
+    """
+    cron = os.environ.get("SCHEDULE_CRON", "") if cron is None else cron
+    if not cron:
+        return 0
+    hhmm, _ = _slot_for_cron(TARGET_PAGE if target_page is None else target_page, cron)
+    if not hhmm:
+        return 0
+    from zoneinfo import ZoneInfo
+    tz = ZoneInfo(SCHEDULE_TIMEZONE)
+    now = now or datetime.now(tz)
+    hour, minute = (int(x) for x in hhmm.split(":"))
+    target = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
+    if (target - now).total_seconds() < -12 * 3600:   # slot just after midnight
+        target += timedelta(days=1)
+    wait = (target - now).total_seconds()
+    if wait <= 0 or wait > MAX_SLOT_WAIT_MINUTES * 60:
+        return 0
+    print(f"[schedule] Waiting {wait:.0f}s to publish at {hhmm} French time", flush=True)
+    sleep(wait)
+    return wait
 
 
 def resolve_post_kind(target_page=None):
@@ -3435,6 +3466,7 @@ def main():
         print(f"[schedule] Could not read birthday history for spacing: {e}")
         birthday_history = {}
     wait_for_post_gap(last_post_time(posted, birthday_history))
+    wait_for_slot_time()
 
     post_id = post_to_facebook(caption, image)
 

@@ -202,30 +202,45 @@ class ScheduleTests(unittest.TestCase):
             expected = [agent.slot_cron(t) for t, k in agent.SCHEDULE_SLOTS[page] if k == "news"]
             self.assertEqual(expected, crons)
             self.assertEqual(5, len(crons))
-            self.assertEqual(len(crons), text.count('timezone: "America/New_York"'))
+            self.assertEqual(len(crons), text.count('timezone: "Europe/Paris"'))
 
     def test_birthday_workflow_matches_slot_table_and_is_switched_off_by_default(self):
         crons, text = self.workflow_crons("birthday_posts.yml")
-        expected = sorted(agent.slot_cron(t) for page in agent.SCHEDULE_SLOTS
-                          for t, k in agent.SCHEDULE_SLOTS[page] if k == "birthday")
-        self.assertEqual(sorted(expected), sorted(crons))
-        self.assertEqual(2, text.count("vars.BIRTHDAY_AUTOPOST == 'true'"))
+        expected = [agent.slot_cron(t) for t, k in agent.SCHEDULE_SLOTS[agent.PAGE_A] if k == "birthday"]
+        self.assertEqual(expected, crons)
+        self.assertEqual(2, text.count("if: vars.BIRTHDAY_AUTOPOST == 'true'"))
 
-    def test_slots_never_overlap_and_stay_in_us_waking_hours(self):
-        for page, slots in agent.SCHEDULE_SLOTS.items():
-            minutes = [int(t[:2]) * 60 + int(t[3:]) for t, _ in slots]
-            self.assertEqual(minutes, sorted(minutes))
-            self.assertTrue(all(b - a >= 30 for a, b in zip(minutes, minutes[1:])), page)
-            self.assertGreaterEqual(minutes[0], 10 * 60)       # 7 am Pacific
-            self.assertLessEqual(minutes[-1], 22 * 60)         # 7 pm Pacific
-            self.assertTrue(all(m % 30 != 0 for m in minutes))  # avoid busy :00 / :30
-            birthdays = [m for m, (_, k) in zip(minutes, slots) if k == "birthday"]
-            self.assertLessEqual(max(birthdays), 14 * 60 + 30)  # birthdays early in the day
+    def test_page_owner_schedule_in_french_time(self):
+        self.assertEqual("Europe/Paris", agent.SCHEDULE_TIMEZONE)
+        expected = [("13:00", "birthday"), ("15:00", "news"), ("16:00", "birthday"),
+                    ("17:00", "news"), ("18:30", "birthday"), ("20:00", "news")]
+        for page in (agent.PAGE_A, agent.PAGE_DEADIKACE):
+            self.assertEqual(expected, list(agent.SCHEDULE_SLOTS[page][:6]))
+            kinds = [k for _, k in agent.SCHEDULE_SLOTS[page]]
+            self.assertTrue(all(a != b for a, b in zip(kinds, kinds[1:])))  # alternating
+
+    def test_jobs_start_three_minutes_early(self):
+        self.assertEqual("57 12 * * *", agent.slot_cron("13:00"))
+        self.assertEqual("27 0 * * *", agent.slot_cron("00:30"))
+        self.assertEqual("57 1 * * *", agent.slot_cron("02:00"))
 
     def test_cron_maps_back_to_slot_kind(self):
-        self.assertEqual("birthday", agent.slot_kind_for_cron(agent.PAGE_A, "4 10 * * *"))
-        self.assertEqual("news", agent.slot_kind_for_cron(agent.PAGE_DEADIKACE, "42 11 * * *"))
+        self.assertEqual("birthday", agent.slot_kind_for_cron(agent.PAGE_A, "57 12 * * *"))
+        self.assertEqual("news", agent.slot_kind_for_cron(agent.PAGE_DEADIKACE, "57 14 * * *"))
         self.assertIsNone(agent.slot_kind_for_cron(agent.PAGE_A, "0 11 * * *"))
+
+    def test_post_waits_for_round_time_but_late_runs_post_immediately(self):
+        from zoneinfo import ZoneInfo
+        tz = ZoneInfo("Europe/Paris")
+        slept = []
+        early = datetime(2026, 11, 5, 14, 58, 30, tzinfo=tz)
+        self.assertEqual(90, agent.wait_for_slot_time("57 14 * * *", early, slept.append, agent.PAGE_A))
+        late = datetime(2026, 11, 5, 15, 6, tzinfo=tz)
+        self.assertEqual(0, agent.wait_for_slot_time("57 14 * * *", late, slept.append, agent.PAGE_A))
+        before_midnight_slot = datetime(2026, 11, 6, 0, 28, tzinfo=tz)
+        self.assertEqual(120, agent.wait_for_slot_time("27 0 * * *", before_midnight_slot,
+                                                      slept.append, agent.PAGE_A))
+        self.assertEqual(0, agent.wait_for_slot_time("", early, slept.append, agent.PAGE_A))
 
     def test_gap_guard_waits_only_when_posts_would_bunch(self):
         now = datetime(2026, 11, 5, 16, 0)

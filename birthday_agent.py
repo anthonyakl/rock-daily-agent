@@ -1256,6 +1256,7 @@ def build_profile_comment(profile, day):
 def publish(page, profile, caption, image_bytes, history, day, opener_kind):
     pa = _agent()
     pa.wait_for_post_gap(pa.last_post_time(pa.load_posted(page), history.get("log", {})))
+    pa.wait_for_slot_time()
     post_id = pa.post_to_facebook(caption, image_bytes)
     print(f"[facebook] Waiting {pa.COMMENT_DELAY_SECONDS} seconds before posting the "
           f"profile link comment...", flush=True)

@@ -1,29 +1,25 @@
 name: Birthday Posts — Automatic
 
-# Morning birthday / tribute slots, New York time. Rock Music News: up to 5 a
-# day, Deadikace: up to 3. A slot with nothing left to post exits in seconds.
+# Birthday / tribute slots at 13:00, 16:00, 18:30, 21:30 and 00:30 French time
+# on both pages (alternating with the news posts). A slot with nothing left to
+# post exits in seconds. Each job starts 3 minutes early and publishes on the
+# round time.
 #
 # SAFETY SWITCH: nothing runs until the repository variable BIRTHDAY_AUTOPOST
 # is set to "true" (Settings > Secrets and variables > Actions > Variables).
 # Use the "Birthday — Manual Test / Post" workflow to check posts first.
 on:
   schedule:
-    - cron: "4 10 * * *"   # 10:04 New York (Rock Music News)
-      timezone: "America/New_York"
-    - cron: "12 10 * * *"   # 10:12 New York (Deadikace)
-      timezone: "America/New_York"
-    - cron: "49 10 * * *"   # 10:49 New York (Rock Music News)
-      timezone: "America/New_York"
-    - cron: "57 10 * * *"   # 10:57 New York (Deadikace)
-      timezone: "America/New_York"
-    - cron: "4 12 * * *"   # 12:04 New York (Rock Music News)
-      timezone: "America/New_York"
-    - cron: "27 12 * * *"   # 12:27 New York (Deadikace)
-      timezone: "America/New_York"
-    - cron: "49 12 * * *"   # 12:49 New York (Rock Music News)
-      timezone: "America/New_York"
-    - cron: "19 14 * * *"   # 14:19 New York (Rock Music News)
-      timezone: "America/New_York"
+    - cron: "57 12 * * *"   # posts at 13:00 French time
+      timezone: "Europe/Paris"
+    - cron: "57 15 * * *"   # posts at 16:00 French time
+      timezone: "Europe/Paris"
+    - cron: "27 18 * * *"   # posts at 18:30 French time
+      timezone: "Europe/Paris"
+    - cron: "27 21 * * *"   # posts at 21:30 French time
+      timezone: "Europe/Paris"
+    - cron: "27 0 * * *"   # posts at 00:30 French time
+      timezone: "Europe/Paris"
 
 permissions:
   contents: write          # commits posted_birthdays_*.json back to the repo
@@ -35,7 +31,7 @@ jobs:
     concurrency:
       group: rock-daily-agent-A
       cancel-in-progress: false
-    if: vars.BIRTHDAY_AUTOPOST == 'true' && contains(fromJSON('["4 10 * * *", "49 10 * * *", "4 12 * * *", "49 12 * * *", "19 14 * * *"]'), github.event.schedule)
+    if: vars.BIRTHDAY_AUTOPOST == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -73,7 +69,7 @@ jobs:
     concurrency:
       group: rock-daily-agent-DEADIKACE
       cancel-in-progress: false
-    if: vars.BIRTHDAY_AUTOPOST == 'true' && contains(fromJSON('["12 10 * * *", "57 10 * * *", "27 12 * * *"]'), github.event.schedule)
+    if: vars.BIRTHDAY_AUTOPOST == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
