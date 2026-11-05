@@ -3194,8 +3194,7 @@ def post_comment(post_id, message):
 
 
 # ── Main ───────────────────────────────────────────────────────────────────
-# Every slot is in FRENCH time (Europe/Paris), as chosen by the page owner;
-# GitHub Actions' `timezone:` handles daylight saving. Birthday and news posts
+# Every slot is in FRENCH time (Europe/Paris), as chosen by the page owner. Birthday and news posts
 # alternate: first birthday 13:00, top news 15:00, then 16:00 birthday, 17:00
 # news, 18:30 birthday, 20:00 news, and so on every 1h30. A slot with nothing
 # to post (no more birthdays, no strong enough article) is simply skipped.
@@ -3222,23 +3221,76 @@ MIN_POST_GAP_MINUTES = 30
 MAX_GAP_WAIT_MINUTES = 15
 
 
-def slot_cron(hhmm):
-    """Cron entry for a slot: CRON_LEAD_MINUTES before the posting time."""
+# GitHub's `timezone:` key for schedules turned out NOT to fire at all (no
+# scheduled run happened on 2026-11-05 after switching to it), so the
+# workflows use plain UTC cron entries again. France is UTC+1 in winter and
+# UTC+2 in summer: every slot has a winter entry (Oct-Mar) and a summer entry
+# (Mar-Oct). In March and October both fire; the run whose UTC time does not
+# match the current French offset exits immediately (season guard).
+WINTER_MONTHS = "1-3,10-12"
+SUMMER_MONTHS = "3-10"
+
+
+def _lead_minutes(hhmm):
     hour, minute = (int(x) for x in hhmm.split(":"))
-    total = (hour * 60 + minute - CRON_LEAD_MINUTES) % (24 * 60)
-    return f"{total % 60} {total // 60} * * *"
+    return (hour * 60 + minute - CRON_LEAD_MINUTES) % (24 * 60)
 
 
-def _slot_for_cron(target_page, cron):
+def slot_crons(hhmm):
+    """The two UTC cron entries (winter, summer) for a French-time slot."""
+    local = _lead_minutes(hhmm)
+    out = []
+    for offset_h, months in ((1, WINTER_MONTHS), (2, SUMMER_MONTHS)):
+        utc = (local - offset_h * 60) % (24 * 60)
+        out.append(f"{utc % 60} {utc // 60} * {months} *")
+    return out
+
+
+def slot_cron(hhmm):
+    """Winter UTC cron entry (kept for callers/tests)."""
+    return slot_crons(hhmm)[0]
+
+
+def _cron_paris_time(cron, now_utc=None):
+    """French local time (hh, mm) at which this UTC cron fired, for today's offset."""
+    from zoneinfo import ZoneInfo
+    from datetime import timezone as _tz
+    parts = (cron or "").split()
+    if len(parts) < 2 or not parts[0].isdigit() or not parts[1].isdigit():
+        return None
+    now_utc = now_utc or datetime.now(_tz.utc)
+    fired = now_utc.replace(hour=int(parts[1]), minute=int(parts[0]), second=0, microsecond=0)
+    if fired > now_utc + timedelta(hours=1):     # started late, after midnight UTC
+        fired -= timedelta(days=1)
+    local = fired.astimezone(ZoneInfo(SCHEDULE_TIMEZONE))
+    return local.hour * 60 + local.minute
+
+
+def _slot_for_cron(target_page, cron, now_utc=None):
     page = PAGE_A if target_page == PAGE_A else PAGE_DEADIKACE
+    cron = " ".join((cron or "").split())
+    if not any(cron in slot_crons(h) for h, _ in SCHEDULE_SLOTS[page]):
+        return None, None
+    local = _cron_paris_time(cron, now_utc)
     for hhmm, kind in SCHEDULE_SLOTS[page]:
-        if slot_cron(hhmm) == " ".join((cron or "").split()):
+        if cron in slot_crons(hhmm) and _lead_minutes(hhmm) == local:
             return hhmm, kind
     return None, None
 
 
-def slot_kind_for_cron(target_page, cron):
-    return _slot_for_cron(target_page, cron)[1]
+def slot_kind_for_cron(target_page, cron, now_utc=None):
+    return _slot_for_cron(target_page, cron, now_utc)[1]
+
+
+def scheduled_run_is_out_of_season(target_page=None, now_utc=None):
+    """True for the duplicate March/October cron entry that is an hour off."""
+    if os.environ.get("GITHUB_EVENT_NAME") != "schedule":
+        return False
+    cron = os.environ.get("SCHEDULE_CRON", "").strip()
+    if not cron:
+        return False
+    hhmm, _ = _slot_for_cron(TARGET_PAGE if target_page is None else target_page, cron, now_utc)
+    return hhmm is None
 
 
 def wait_for_slot_time(cron=None, now=None, sleep=time.sleep, target_page=None):
@@ -3249,12 +3301,13 @@ def wait_for_slot_time(cron=None, now=None, sleep=time.sleep, target_page=None):
     cron = os.environ.get("SCHEDULE_CRON", "") if cron is None else cron
     if not cron:
         return 0
-    hhmm, _ = _slot_for_cron(TARGET_PAGE if target_page is None else target_page, cron)
-    if not hhmm:
-        return 0
     from zoneinfo import ZoneInfo
     tz = ZoneInfo(SCHEDULE_TIMEZONE)
     now = now or datetime.now(tz)
+    hhmm, _ = _slot_for_cron(TARGET_PAGE if target_page is None else target_page, cron,
+                             now.astimezone(ZoneInfo("UTC")))
+    if not hhmm:
+        return 0
     hour, minute = (int(x) for x in hhmm.split(":"))
     target = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
     if (target - now).total_seconds() < -12 * 3600:   # slot just after midnight
@@ -3389,6 +3442,11 @@ def main():
     enforce_scheduled_post_time()
     print(f"[agent] Starting — {datetime.now().strftime('%Y-%m-%d %H:%M UTC')}")
     print(f"[agent] Target page: {TARGET_PAGE}")
+
+    if scheduled_run_is_out_of_season():
+        print("[schedule] This cron entry belongs to the other daylight-saving season "
+              "(France changes clocks in March/October) — nothing to do.")
+        return
 
     kind = resolve_post_kind()
     print(f"[agent] Post kind: {kind}")

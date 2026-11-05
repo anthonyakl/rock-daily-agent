@@ -234,16 +234,18 @@ class ScheduleTests(unittest.TestCase):
     def test_news_workflows_match_slot_table(self):
         for page, wf in ((agent.PAGE_A, "daily_post.yml"), (agent.PAGE_DEADIKACE, "deadikace-manual.yml")):
             crons, text = self.workflow_crons(wf)
-            expected = [agent.slot_cron(t) for t, k in agent.SCHEDULE_SLOTS[page] if k == "news"]
+            expected = [c for t, k in agent.SCHEDULE_SLOTS[page] if k == "news" for c in agent.slot_crons(t)]
             self.assertEqual(expected, crons)
-            self.assertEqual(6, len(crons))
-            self.assertEqual(len(crons), text.count('timezone: "Europe/Paris"'))
+            self.assertEqual(12, len(crons))
+            self.assertNotIn("timezone:", text)  # GitHub's timezone key never fired
 
     def test_birthday_workflow_matches_slot_table_and_is_switched_off_by_default(self):
         crons, text = self.workflow_crons("birthday_posts.yml")
-        expected = [agent.slot_cron(t) for t, k in agent.SCHEDULE_SLOTS[agent.PAGE_A] if k == "birthday"]
+        expected = [c for t, k in agent.SCHEDULE_SLOTS[agent.PAGE_A] if k == "birthday"
+                    for c in agent.slot_crons(t)]
         self.assertEqual(expected, crons)
         self.assertEqual(2, text.count("if: vars.BIRTHDAY_AUTOPOST == 'true'"))
+        self.assertNotIn("timezone:", text)
 
     def test_page_owner_schedule_in_french_time(self):
         self.assertEqual("Europe/Paris", agent.SCHEDULE_TIMEZONE)
@@ -255,26 +257,42 @@ class ScheduleTests(unittest.TestCase):
             self.assertTrue(all(a != b for a, b in zip(kinds[:-1], kinds[1:-1])))  # alternating
             self.assertEqual(("04:00", "news"), agent.SCHEDULE_SLOTS[page][-1])
 
-    def test_jobs_start_three_minutes_early(self):
-        self.assertEqual("57 12 * * *", agent.slot_cron("13:00"))
-        self.assertEqual("27 0 * * *", agent.slot_cron("00:30"))
-        self.assertEqual("57 1 * * *", agent.slot_cron("02:00"))
+    def test_utc_crons_for_winter_and_summer(self):
+        self.assertEqual(["57 11 * 1-3,10-12 *", "57 10 * 3-10 *"], agent.slot_crons("13:00"))
+        self.assertEqual(["27 23 * 1-3,10-12 *", "27 22 * 3-10 *"], agent.slot_crons("00:30"))
+        self.assertEqual(["57 0 * 1-3,10-12 *", "57 23 * 3-10 *"], agent.slot_crons("02:00"))
 
-    def test_cron_maps_back_to_slot_kind(self):
-        self.assertEqual("birthday", agent.slot_kind_for_cron(agent.PAGE_A, "57 12 * * *"))
-        self.assertEqual("news", agent.slot_kind_for_cron(agent.PAGE_DEADIKACE, "57 14 * * *"))
-        self.assertIsNone(agent.slot_kind_for_cron(agent.PAGE_A, "0 11 * * *"))
+    def test_cron_maps_back_to_slot_kind_in_each_season(self):
+        from datetime import timezone as tz
+        nov = datetime(2026, 11, 5, 12, 0, tzinfo=tz.utc)
+        july = datetime(2026, 7, 5, 11, 0, tzinfo=tz.utc)
+        self.assertEqual("birthday", agent.slot_kind_for_cron(agent.PAGE_A, "57 11 * 1-3,10-12 *", nov))
+        self.assertEqual("birthday", agent.slot_kind_for_cron(agent.PAGE_A, "57 10 * 3-10 *", july))
+        self.assertEqual("news", agent.slot_kind_for_cron(agent.PAGE_DEADIKACE, "57 13 * 1-3,10-12 *", nov))
+        self.assertIsNone(agent.slot_kind_for_cron(agent.PAGE_A, "0 11 * * *", nov))
+
+    def test_out_of_season_duplicate_exits(self):
+        from datetime import timezone as tz
+        # 2026-03-10: France still on winter time, so the summer entry is an hour early.
+        march_winter = datetime(2026, 3, 10, 11, 0, tzinfo=tz.utc)
+        self.assertIsNone(agent.slot_kind_for_cron(agent.PAGE_A, "57 10 * 3-10 *", march_winter))
+        self.assertEqual("birthday", agent.slot_kind_for_cron(agent.PAGE_A, "57 11 * 1-3,10-12 *", march_winter))
+        # 2026-10-10: France on summer time, the winter entry is the duplicate.
+        october_summer = datetime(2026, 10, 10, 12, 0, tzinfo=tz.utc)
+        self.assertIsNone(agent.slot_kind_for_cron(agent.PAGE_A, "57 11 * 1-3,10-12 *", october_summer))
+        self.assertEqual("birthday", agent.slot_kind_for_cron(agent.PAGE_A, "57 10 * 3-10 *", october_summer))
 
     def test_post_waits_for_round_time_but_late_runs_post_immediately(self):
         from zoneinfo import ZoneInfo
         tz = ZoneInfo("Europe/Paris")
         slept = []
+        cron = "57 13 * 1-3,10-12 *"  # 15:00 French time in winter
         early = datetime(2026, 11, 5, 14, 58, 30, tzinfo=tz)
-        self.assertEqual(90, agent.wait_for_slot_time("57 14 * * *", early, slept.append, agent.PAGE_A))
+        self.assertEqual(90, agent.wait_for_slot_time(cron, early, slept.append, agent.PAGE_A))
         late = datetime(2026, 11, 5, 15, 6, tzinfo=tz)
-        self.assertEqual(0, agent.wait_for_slot_time("57 14 * * *", late, slept.append, agent.PAGE_A))
+        self.assertEqual(0, agent.wait_for_slot_time(cron, late, slept.append, agent.PAGE_A))
         before_midnight_slot = datetime(2026, 11, 6, 0, 28, tzinfo=tz)
-        self.assertEqual(120, agent.wait_for_slot_time("27 0 * * *", before_midnight_slot,
+        self.assertEqual(120, agent.wait_for_slot_time("27 23 * 1-3,10-12 *", before_midnight_slot,
                                                       slept.append, agent.PAGE_A))
         self.assertEqual(0, agent.wait_for_slot_time("", early, slept.append, agent.PAGE_A))
 
