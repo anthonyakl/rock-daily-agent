@@ -1,0 +1,52 @@
+[gemini] v1beta catalogue lists 32 candidate(s): gemini-2.5-flash, gemini-2.5-pro, gemma-4-26b-a4b-it, gemma-4-31b-it, gemini-flash-latest, gemini-flash-lite-latest, gemini-pro-latest, gemini-2.5-flash-lite, gemini-3-flash-preview, gemini-3.1-pro-preview, gemini-3.1-flash-lite-preview, gemini-3.1-flash-lite ...
+[gemini] gemini-2.5-flash on v1beta not usable (HTTP 404) — trying next
+[gemini] gemini-2.5-flash-lite on v1beta not usable (HTTP 404) — trying next
+[gemini] gemini-flash-latest on v1beta not usable (HTTP 503) — trying next
+[gemini] VERIFIED model: gemini-flash-lite-latest (API v1beta) — answered a real request
+[history] Loaded 89 previously posted URLs
+[history] 89 of them carry a title usable for story deduplication
+[scraper] Fetching Deadikace...
+[scraper] Deadikace: homepage Latest News recovery found 9 article(s)
+[scraper] Deadikace: 9 articles found
+[scraper] Total: 9 articles
+[agent] Deadikace reachable with 9 article(s) — priority pool is valid
+[scraper] Raw page headline: 'Dave Grohl Says Playing With AC/DC Made Him Cry'
+[scraper] Raw page headline: 'Bob Dylan Meets Pope Leo XIV at the Vatican in Private Audience'
+[scraper] Raw page headline: 'The Doors Guitarist Robby Krieger Announces Death of Wife Lynn'
+[scraper] Raw page headline: "Pete Townshend: Springsteen, Queen, and U2 Took The Who's Audience"
+[scraper] Raw page headline: 'Steven Tyler Denies Aerosmith Retirement Rumors at Hollywood Bowl'
+[scraper] Raw page headline: 'Turnstile Turned Down Opening for Metallica, Says James Hetfield'
+[scraper] Raw page headline: "Aerosmith & Friends Night Two: Run-DMC & GN'R Setlist Highlights"
+[scraper] Raw page headline: 'Bruce Springsteen Backs Abdul El-Sayed for Senate'
+[scraper] Raw page headline: "Neal Schon Teases Journey's Future Beyond Final Frontier Tour"
+[agent] Deadikace page tiers — allowlisted within 3 days: 6, allowlisted within 5 days: 0; skipped 3 outside artist/genre policy, 0 already used, 0 outside 5 days
+[score] OK  9/10 rank 9.0 age 0.0d — Bob Dylan Meets Pope Leo XIV at the Vatican in Private Audience (Top-tier legend and a fascinating, highly unusual private Vatican meeting.)
+[score] OK  7/10 rank 6.9 age 0.1d — The Doors Guitarist Robby Krieger Announces Death of Wife Lynn (Classic rock legend facing a deeply emotional personal tragedy.)
+[score] OK  8/10 rank 7.9 age 0.1d — Steven Tyler Denies Aerosmith Retirement Rumors at Hollywood Bowl (Major classic rock legend addressing major retirement rumors directly.)
+[score] LOW 5/10 rank 4.9 age 0.1d — Turnstile Turned Down Opening for Metallica, Says James Hetfield (Legendary band with a mildly interesting modern tour rejection story.)
+[score] OK  6/10 rank 5.9 age 0.1d — Aerosmith & Friends Night Two: Run-DMC & GN'R Setlist Highlights (Classic rock legends with a star-studded and exciting concert recap.)
+[score] OK  9/10 rank 8.9 age 0.1d — Bruce Springsteen Backs Abdul El-Sayed for Senate (Household-name legend mixing music with high-stakes American political endorsement.)
+[agent] Deadikace page: selected 'Bob Dylan Meets Pope Leo XIV at the Vatican in Private Audience' (score 9, age 0.04d)
+[gemini] Requesting caption from gemini-flash-lite-latest (quality tries left 3, transient left 5)...
+[gemini] Model rejected thinkingConfig — retrying without it
+[gemini] Requesting caption from gemini-flash-lite-latest (quality tries left 3, transient left 5)...
+[gemini] Transient 429 (Google-side) — waiting 5s, 4 transient tries left
+[gemini] Failover candidate: gemini-pro-latest (v1beta) — HTTP 429 (exists but no quota)
+[gemini] Failover candidate: gemini-3-flash-preview (v1beta) — answered a real request
+[gemini] Switching to failover model gemini-pro-latest (API v1beta) after transient failure
+[gemini] Requesting caption from gemini-pro-latest (quality tries left 3, transient left 4)...
+[gemini] Transient 429 (Google-side) — waiting 10s, 3 transient tries left
+[gemini] Switching to failover model gemini-3-flash-preview (API v1beta) after transient failure
+[gemini] Requesting caption from gemini-3-flash-preview (quality tries left 3, transient left 3)...
+[gemini] Raw output (91 words):
+Bob Dylan recently met with Pope Leo XIV during a brief private audience at the Apostolic Palace in the Vatican. The 85-year-old songwriter, currently touring Europe, arrived for the meeting wearing a black hooded sweatshirt and spent time exchanging personal gifts with the pontiff. Pope Leo has previously shown his admiration for Dylan’s work by quoting a rare, unpublished 1963 protest song in a book about disarmament. This encounter marks the second time the musician has been received by a pope, following a massive performance in Italy nearly thirty years ago.
+
+[gemini] Caption accepted (91 words, 4 sentences)
+
+SELECTED: https://deadikace.com/bob-dylan-meets-with-pope-leo-xiv-in-private-vatican-audience/ 
+CAPTION:
+Bob Dylan recently met with Pope Leo XIV during a brief private audience at the Apostolic Palace in the Vatican.
+
+The 85-year-old songwriter, currently touring Europe, arrived for the meeting wearing a black hooded sweatshirt and spent time exchanging personal gifts with the pontiff. Pope Leo has previously shown his admiration for Dylan’s work by quoting a rare, unpublished 1963 protest song in a book about disarmament. This encounter marks the second time the musician has been received by a pope, following a massive performance in Italy nearly thirty years ago.
+
+Read the full story in the comments below 👇

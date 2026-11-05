@@ -1,0 +1,88 @@
+
+
+================= https://deadikace.com/artists/art-garfunkel/
+[gemini] v1beta catalogue lists 32 candidate(s): gemini-2.5-flash, gemini-2.5-pro, gemma-4-26b-a4b-it, gemma-4-31b-it, gemini-flash-latest, gemini-flash-lite-latest, gemini-pro-latest, gemini-2.5-flash-lite, gemini-3-flash-preview, gemini-3.1-pro-preview, gemini-3.1-flash-lite-preview, gemini-3.1-flash-lite ...
+[gemini] gemini-2.5-flash on v1beta not usable (HTTP 404) — trying next
+[gemini] gemini-2.5-flash-lite on v1beta not usable (HTTP 404) — trying next
+[gemini] gemini-flash-latest on v1beta not usable (HTTP 503) — trying next
+[gemini] VERIFIED model: gemini-flash-lite-latest (API v1beta) — answered a real request
+[birthday] Manual PREVIEW for Art Garfunkel (alive), born 1941-11-05
+[birthday] WARNING: Art Garfunkel's birthday is November 05, not today (November 04 in New York). The preview caption is written as if it were today.
+[image] Using page owner's override image assets/birthday_overrides/art-garfunkel.jpg
+
+── BIRTHDAY CAPTION ───────────────────────────────
+Happy 85th birthday to Art Garfunkel!
+
+Happy Birthday to Arthur Ira Garfunkel, the legendary Simon & Garfunkel singer whose soaring voice defined a generation of folk rock.
+
+Throughout the 1960s, the duo achieved great chart success with timeless tracks such as "The Sound of Silence", "Mrs. Robinson", "Scarborough Fair", "The Boxer" and "Bridge over Troubled Water". Through his solo and collaborative work, Garfunkel has earned eight Grammy Awards, including a Lifetime Achievement Award, and was inducted into the Rock and Roll Hall of Fame in 1990.
+
+A true icon of American music.
+
+#ArtGarfunkel #rocknroll
+───────────────────────────────────────────────────
+
+[preview] Saved RMN-art-garfunkel.jpg and RMN-art-garfunkel.txt in preview_out/
+[birthday] PREVIEW ONLY — nothing was posted to Facebook.
+
+
+================= https://deadikace.com/artists/peter-noone/
+[birthday] Manual PREVIEW for Peter Noone (alive), born 1947-11-05
+[birthday] WARNING: Peter Noone's birthday is November 05, not today (November 04 in New York). The preview caption is written as if it were today.
+[image] ACCEPT Deadikace gallery: Peter Noone (800x1067) — ok
+[image] reject Deadikace gallery: Peter Noone (Herman's Hermits) 1966 (577x783) — too small (577x783, 4:5 crop 721px tall)
+[image] reject Deadikace profile photo (768x1024) — too small (768x1024, 4:5 crop 960px tall)
+[gemini] Failover candidate: gemini-pro-latest (v1beta) — HTTP 429 (exists but no quota)
+[gemini] Failover candidate: gemini-3-flash-preview (v1beta) — answered a real request
+[birthday] Caption rejected (too long (119 words)) — retrying
+
+── BIRTHDAY CAPTION ───────────────────────────────
+Happy 79th birthday to Peter Noone!
+
+Peter Blair Denis Bernard Noone rose to international fame as a teen idol, leading the band through a massive string of hits that sold over 60 million records. With 14 gold singles including "I'm into Something Good" and "Mrs. Brown, You've Got a Lovely Daughter," he became a defining face of the 1960s pop scene.
+
+From the upbeat energy of "I'm Henry the Eighth, I Am" to the melodic charm of "There's a Kind of Hush," he proved himself an outstanding musician. Beyond the studio, he earned acclaim as an actor and was twice named Entertainer of the Year by Cashbox.
+
+Steadfast, honest and always true.
+
+#PeterNoone #rocknroll
+───────────────────────────────────────────────────
+
+[preview] Saved RMN-peter-noone.jpg and RMN-peter-noone.txt in preview_out/
+[birthday] PREVIEW ONLY — nothing was posted to Facebook.
+
+
+================= https://deadikace.com/artists/bryan-adams/
+[birthday] Manual PREVIEW for Bryan Adams (alive), born 1959-11-05
+[birthday] WARNING: Bryan Adams's birthday is November 05, not today (November 04 in New York). The preview caption is written as if it were today.
+[image] reject Deadikace gallery: Bryan Adams Hamburg MG 0631 flickr (1280x854) — too small (1280x854, 4:5 crop 854px tall)
+[image] reject Deadikace gallery: BryAdamsPryzm040319-20 (40328489883) (1920x1087) — 15 people visible
+[image] ACCEPT Deadikace gallery: Bryan Adams in Sofia 2023 (1502x2154) — ok
+[image] reject Deadikace gallery: Bryan Adams FB Ülker Arena Konseri 18.10.2024 4 (1920x3413) — 3 people visible; quality 5/10
+[image] reject Deadikace gallery: Bryan Adams FB Ülker Arena Konseri 18.10.2024 5 (1920x3413) — quality 4/10
+[image] reject Deadikace profile photo (731x1024) — too small (731x1024, 4:5 crop 914px tall)
+
+── BIRTHDAY CAPTION ───────────────────────────────
+The legendary Canadian singer-songwriter and musician turns 67 today!
+
+Bryan Guy Adams rose to fame in North America with the 1983 top ten album Cuts Like a Knife and the smash album Reckless, cementing his status as a global star with anthems like "Summer of '69" and "Run to You".
+
+His incredible career features massive achievements, including the worldwide number one hit "(Everything I Do) I Do It for You", 20 Juno Awards, and a Grammy Award.
+
+Fearless, rebellious and unapologetically himself.
+
+#BryanAdams #rocknroll
+───────────────────────────────────────────────────
+
+[preview] Saved RMN-bryan-adams.jpg and RMN-bryan-adams.txt in preview_out/
+[birthday] PREVIEW ONLY — nothing was posted to Facebook.
+[birthday] Widget lists 8 artist(s): Ike Turner, Art Garfunkel, Gram Parsons, Peter Noone, Dennis Provisor, David Moyse, Mike Score, Bryan Adams
+[birthday] skip ike-turner: profile birth date 1931-11-05 is not November 04 (widget/profile mismatch)
+[birthday] skip art-garfunkel: profile birth date 1941-11-05 is not November 04 (widget/profile mismatch)
+[birthday] skip gram-parsons: profile birth date 1946-11-05 is not November 04 (widget/profile mismatch)
+[birthday] skip peter-noone: profile birth date 1947-11-05 is not November 04 (widget/profile mismatch)
+[birthday] skip dennis-provisor: profile birth date 1943-11-09 is not November 04 (widget/profile mismatch)
+[birthday] skip david-moyse: profile birth date 1957-11-05 is not November 04 (widget/profile mismatch)
+[birthday] skip mike-score: profile birth date 1952-11-05 is not November 04 (widget/profile mismatch)
+[birthday] skip bryan-adams: profile birth date 1959-11-05 is not November 04 (widget/profile mismatch)
+PLAN A []
