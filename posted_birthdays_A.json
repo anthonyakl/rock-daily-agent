@@ -39,7 +39,9 @@
           "rmn": true
         }
       },
-      "failed": [],
+      "failed": [
+        "gram-parsons"
+      ],
       "plan": [
         "art-garfunkel",
         "bryan-adams",
@@ -50,11 +52,12 @@
       "planned_at": "2026-11-05T17:35:31.838359",
       "posted": [
         "art-garfunkel",
-        "bryan-adams"
+        "bryan-adams",
+        "ike-turner"
       ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "would_have_been",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -68,6 +71,13 @@
       "opener": "happy_birthday",
       "post_id": "126970343838153_122284232828060884",
       "posted_at": "2026-11-05T17:40:02.133657"
+    },
+    "ike-turner:2026": {
+      "artist": "Ike Turner",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Iketurner1997-957x1024.jpg",
+      "opener": "would_have_been",
+      "post_id": "126970343838153_122284253084060884",
+      "posted_at": "2026-11-05T22:49:53.674285"
     }
   }
 }
