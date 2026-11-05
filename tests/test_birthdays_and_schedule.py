@@ -116,6 +116,30 @@ class BirthdayCaptionValidation(unittest.TestCase):
         self.assertIn("number", bday.validate_birthday_body(body2, self.p, NOV5))
 
 
+class ProfileComment(unittest.TestCase):
+    def test_alive_artist_on_tour_gets_next_show(self):
+        p = profile("art-garfunkel")
+        p["shows"] = [{"date": date(2026, 11, 6), "city": "Morristown", "us": True}]
+        p["sections"] = {"listen free", "discography"}
+        text = bday.build_profile_comment(p, NOV5)
+        self.assertTrue(text.startswith("🎟️ Art Garfunkel is still on the road! Next show: Nov 6 in Morristown."))
+        self.assertTrue(text.endswith("\nhttps://deadikace.com/artists/art-garfunkel/"))
+
+    def test_tribute_comment_uses_real_bands_and_sections(self):
+        p = profile("gram-parsons")
+        p["sections"] = {"career timeline", "listen free"}
+        text = bday.build_profile_comment(p, NOV5)
+        self.assertEqual("🕯️ From The Byrds to The Flying Burrito Brothers, relive Gram Parsons' whole "
+                         "story, with the career timeline and the essential songs to stream for free 👇\n"
+                         "https://deadikace.com/artists/gram-parsons/", text)
+
+    def test_past_shows_are_ignored(self):
+        p = profile("art-garfunkel")
+        p["shows"] = [{"date": date(2026, 1, 1), "city": "Austin"}]
+        p["sections"] = set()
+        self.assertTrue(bday.build_profile_comment(p, NOV5).startswith("🎸 Explore Art Garfunkel's whole story"))
+
+
 class ImageRules(unittest.TestCase):
     def test_crop_floor(self):
         self.assertEqual(1067, bday.max_crop_height(1600, 1067))      # horizontal: full height

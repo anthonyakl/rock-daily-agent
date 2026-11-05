@@ -51,7 +51,7 @@ jobs:
 
       - run: pip install requests Pillow beautifulsoup4
 
-      - run: python post_agent.py
+      - run: python -u post_agent.py
         env:
           GEMINI_API_KEY:          ${{ secrets.GEMINI_API_KEY }}
           FB_PAGE_ID:              ${{ secrets.FB_PAGE_ID }}
@@ -89,7 +89,7 @@ jobs:
 
       - run: pip install requests Pillow beautifulsoup4
 
-      - run: python post_agent.py
+      - run: python -u post_agent.py
         env:
           GEMINI_API_KEY:          ${{ secrets.GEMINI_API_KEY }}
           FB_PAGE_ID:              ${{ secrets.FB_PAGE_ID }}

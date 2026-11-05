@@ -245,10 +245,24 @@ def parse_artist_profile(html, url):
                 "creator": item.get("creator", ""),
             })
 
+    sections = {h.get_text(" ", strip=True).lower() for h in soup.select(".dk-panel__head")}
+    shows = []
+    for row in soup.select(".dk-shows__row"):
+        when = parse_long_date((row.select_one(".dk-shows__date") or row).get_text(" ", strip=True))
+        loc = row.select_one(".dk-shows__venue-loc")
+        loc_text = loc.get_text(" ", strip=True) if loc else ""
+        city = loc_text.split(",")[0].strip()
+        if when:
+            shows.append({"date": when, "city": city,
+                          "us": "united states" in loc_text.lower()})
+
     return {
         "name": name,
         "url": url,
         "slug": slug_from_url(url),
+        "sections": sections,
+        "shows": shows,
+        "tracks_count": len(pilot.get("tracks") or []),
         "born": born,
         "died": died,
         "died_year": died_year,
@@ -1152,13 +1166,67 @@ def write_preview(page, profile, caption, image_bytes, info):
     print(f"[preview] Saved {base}.jpg and {base}.txt in preview_out/")
 
 
+# ── Profile-link comment ─────────────────────────────────────────────────────
+def _possessive(name):
+    return f"{name}'" if name.endswith("s") else f"{name}'s"
+
+
+def _join(items):
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def build_profile_comment(profile, day):
+    """
+    The first comment, with the profile link. Instead of a generic "discover
+    more", it promises what is really on that profile page (tour dates, career
+    timeline, discography, free listening), so the click feels worth it.
+    """
+    name, url = profile["name"], profile["url"]
+    sections = profile.get("sections") or set()
+    listen = "listen free" in sections and profile.get("tracks_count", 1) > 0
+    upcoming = [sh for sh in profile.get("shows") or [] if sh["date"] >= day]
+
+    if profile["alive"] and upcoming:
+        # The audience is mostly American: name the next US date when there is one.
+        nxt = next((sh for sh in upcoming if sh.get("us")), upcoming[0])
+        where = f" in {nxt['city']}" if nxt.get("city") else ""
+        offer = ("All upcoming tour dates, the full story and the greatest songs to stream for free"
+                 if listen else "All upcoming tour dates and the full story")
+        return (f"🎟️ {name} is still on the road! Next show: {nxt['date']:%b} {nxt['date'].day}{where}. "
+                f"{offer} here 👇\n{url}")
+
+    goodies = []
+    if "career timeline" in sections and profile.get("timeline"):
+        goodies.append("the career timeline")
+    if "discography" in sections:
+        goodies.append("the full discography")
+    if listen:
+        goodies.append("the essential songs to stream for free")
+
+    bands = profile.get("bands") or []
+    if not profile["alive"]:
+        if len(bands) >= 2:
+            lead = f"🕯️ From {bands[0]} to {bands[-1]}, relive {_possessive(name)} whole story"
+        elif bands:
+            lead = f"🕯️ Relive {_possessive(name)} story with {bands[0]} and beyond"
+        else:
+            lead = f"🕯️ Relive {_possessive(name)} whole story"
+    else:
+        lead = f"🎸 Explore {_possessive(name)} whole story"
+    if goodies:
+        lead += ", with " + _join(goodies)
+    return f"{lead} 👇\n{url}"
+
+
 # ── Posting ──────────────────────────────────────────────────────────────────
 def publish(page, profile, caption, image_bytes, history, day, opener_kind):
     pa = _agent()
     pa.wait_for_post_gap(pa.last_post_time(pa.load_posted(page), history.get("log", {})))
     post_id = pa.post_to_facebook(caption, image_bytes)
+    print(f"[facebook] Waiting {pa.COMMENT_DELAY_SECONDS} seconds before posting the "
+          f"profile link comment...", flush=True)
     pa.time.sleep(pa.COMMENT_DELAY_SECONDS)
-    pa.post_comment(post_id, f"Discover more about {profile['name']} here: {profile['url']}")
+    pa.post_comment(post_id, build_profile_comment(profile, day))
     now = datetime.now().isoformat()
     history["log"][f"{profile['slug']}:{day.year}"] = {
         "posted_at": now, "artist": profile["name"], "opener": opener_kind, "post_id": post_id,
@@ -1231,8 +1299,11 @@ def run_manual(page, artist_url, image_url, preview):
 
     print("\n── BIRTHDAY CAPTION ───────────────────────────────")
     print(caption)
+    print("── FIRST COMMENT (posted 1 minute after the post) ──")
+    print(build_profile_comment(profile, day))
     print("───────────────────────────────────────────────────\n")
-    write_preview(page, profile, caption, image_bytes, info)
+    write_preview(page, profile, caption + "\n\n[First comment]\n" + build_profile_comment(profile, day),
+                  image_bytes, info)
     if preview:
         print("[birthday] PREVIEW ONLY — nothing was posted to Facebook.")
         return

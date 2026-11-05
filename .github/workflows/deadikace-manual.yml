@@ -46,7 +46,7 @@ jobs:
       - run: pip install requests Pillow beautifulsoup4
 
       - name: Post one Deadikace article
-        run: python post_agent.py
+        run: python -u post_agent.py
         env:
           GEMINI_API_KEY:          ${{ secrets.GEMINI_API_KEY }}
           FB_PAGE_ID:              ${{ secrets.FB_PAGE_ID }}
