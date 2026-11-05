@@ -1,6 +1,6 @@
 name: Rock Music News — News Posts
 
-# 5 news posts a day at 15:00, 17:00, 20:00, 23:00 and 02:00 French time
+# 6 news posts a day at 15:00, 17:00, 20:00, 23:00, 02:00 and 04:00 French time
 # (alternating with the birthday posts). Each job starts 3 minutes early,
 # prepares the post, then publishes on the round time.
 on:
@@ -14,6 +14,8 @@ on:
     - cron: "57 22 * * *"   # posts at 23:00 French time
       timezone: "Europe/Paris"
     - cron: "57 1 * * *"   # posts at 02:00 French time
+      timezone: "Europe/Paris"
+    - cron: "57 3 * * *"   # posts at 04:00 French time
       timezone: "Europe/Paris"
 
   workflow_dispatch:

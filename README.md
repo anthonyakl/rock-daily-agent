@@ -20,6 +20,7 @@ and Aerosmith Hollywood Bowl posts).
 | 23:00 | News 4 |
 | 00:30 | Birthday 5 |
 | 02:00 | News 5 |
+| 04:00 | News 6 |
 
 A slot with nothing to post (no more birthdays, or no article strong enough)
 is skipped. Each job starts 3 minutes early (GitHub delays jobs scheduled on

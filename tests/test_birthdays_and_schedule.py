@@ -201,7 +201,7 @@ class ScheduleTests(unittest.TestCase):
             crons, text = self.workflow_crons(wf)
             expected = [agent.slot_cron(t) for t, k in agent.SCHEDULE_SLOTS[page] if k == "news"]
             self.assertEqual(expected, crons)
-            self.assertEqual(5, len(crons))
+            self.assertEqual(6, len(crons))
             self.assertEqual(len(crons), text.count('timezone: "Europe/Paris"'))
 
     def test_birthday_workflow_matches_slot_table_and_is_switched_off_by_default(self):
@@ -217,7 +217,8 @@ class ScheduleTests(unittest.TestCase):
         for page in (agent.PAGE_A, agent.PAGE_DEADIKACE):
             self.assertEqual(expected, list(agent.SCHEDULE_SLOTS[page][:6]))
             kinds = [k for _, k in agent.SCHEDULE_SLOTS[page]]
-            self.assertTrue(all(a != b for a, b in zip(kinds, kinds[1:])))  # alternating
+            self.assertTrue(all(a != b for a, b in zip(kinds[:-1], kinds[1:-1])))  # alternating
+            self.assertEqual(("04:00", "news"), agent.SCHEDULE_SLOTS[page][-1])
 
     def test_jobs_start_three_minutes_early(self):
         self.assertEqual("57 12 * * *", agent.slot_cron("13:00"))

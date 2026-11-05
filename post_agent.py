@@ -3209,7 +3209,7 @@ _ALTERNATING_SLOTS = (
     ("13:00", "birthday"), ("15:00", "news"), ("16:00", "birthday"),
     ("17:00", "news"), ("18:30", "birthday"), ("20:00", "news"),
     ("21:30", "birthday"), ("23:00", "news"), ("00:30", "birthday"),
-    ("02:00", "news"),
+    ("02:00", "news"), ("04:00", "news"),
 )
 SCHEDULE_SLOTS = {PAGE_A: _ALTERNATING_SLOTS, PAGE_DEADIKACE: _ALTERNATING_SLOTS}
 CRON_LEAD_MINUTES = 3
