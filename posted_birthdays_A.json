@@ -1,20 +1,73 @@
 {
   "days": {
     "2026-11-05": {
+      "decisions": {
+        "art-garfunkel": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Household name legend of folk rock and 1960s singer-songwriter era.",
+          "rmn": true
+        },
+        "bryan-adams": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous arena rock star, but too pop-oriented for Deadikace's strict criteria.",
+          "rmn": true
+        },
+        "david-moyse": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Side member of soft-rock band Air Supply; fame level too low.",
+          "rmn": false
+        },
+        "gram-parsons": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Highly influential pioneer of country rock and Americana; central to Deadikace.",
+          "rmn": true
+        },
+        "ike-turner": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Rock and roll pioneer and blues legend; fits both page profiles.",
+          "rmn": true
+        },
+        "peter-noone": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "British Invasion pop-rock star; fits RMN but not Deadikace's core genres.",
+          "rmn": true
+        }
+      },
       "failed": [],
-      "plan": [],
+      "plan": [
+        "art-garfunkel",
+        "bryan-adams",
+        "gram-parsons",
+        "ike-turner",
+        "peter-noone"
+      ],
+      "planned_at": "2026-11-05T17:35:31.838359",
       "posted": [
-        "art-garfunkel"
+        "art-garfunkel",
+        "bryan-adams"
       ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "happy_birthday",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
       "opener": "turns_today",
       "post_id": "126970343838153_122284169522060884",
       "posted_at": "2026-11-05T05:44:48.207623"
+    },
+    "bryan-adams:2026": {
+      "artist": "Bryan Adams",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Bryan%20Adams%20in%20Sofia%202023.jpg?width=1600",
+      "opener": "happy_birthday",
+      "post_id": "126970343838153_122284232828060884",
+      "posted_at": "2026-11-05T17:40:02.133657"
     }
   }
 }
