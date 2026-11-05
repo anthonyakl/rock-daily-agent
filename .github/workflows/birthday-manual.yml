@@ -1,0 +1,100 @@
+name: Birthday — Manual Test / Post
+
+# Paste an artist profile URL (https://deadikace.com/artists/...).
+# PREVIEW (default) builds the caption and the finished image without posting:
+# read the caption in the run summary, download the image from the
+# "birthday-preview" artifact or open it on the birthday-previews branch.
+# Untick "preview only" to publish it for real (only on the artist's birthday).
+on:
+  workflow_dispatch:
+    inputs:
+      page:
+        description: "Facebook page"
+        required: true
+        type: choice
+        options:
+          - Deadikace
+          - Rock Music News
+      artist_url:
+        description: "Deadikace artist profile URL"
+        required: true
+        type: string
+      image_url:
+        description: "Optional image URL to use (otherwise the agent picks a verified photo)"
+        required: false
+        type: string
+      preview_only:
+        description: "Preview only — do NOT post to Facebook"
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  birthday:
+    # One posting job per page at a time (each page has its own history files).
+    concurrency:
+      group: rock-daily-agent-${{ inputs.page == 'Rock Music News' && 'A' || 'DEADIKACE' }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          # Scheduled events can be queued with an older event SHA. Always run
+          # the current main-branch code when the job actually starts.
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - run: pip install requests Pillow beautifulsoup4
+
+      - name: Build (and optionally post) the birthday post
+        run: python post_agent.py
+        env:
+          GEMINI_API_KEY:          ${{ secrets.GEMINI_API_KEY }}
+          FB_PAGE_ID:              ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN:           ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID_DEADIKACE:    ${{ vars.FB_PAGE_ID_DEADIKACE || secrets.FB_PAGE_ID_DEADIKACE }}
+          FB_PAGE_TOKEN_DEADIKACE: ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
+          LASTFM_API_KEY:          ${{ secrets.LASTFM_API_KEY }}
+          WP_API_BASE_URL:         ${{ vars.WP_API_BASE_URL || secrets.WP_API_BASE_URL }}
+          WP_PROXY_TOKEN:          ${{ secrets.WP_PROXY_TOKEN }}
+          SCHEDULE_CRON:           ${{ github.event.schedule }}
+          TARGET_PAGE: ${{ inputs.page == 'Rock Music News' && 'A' || 'DEADIKACE' }}
+          POST_KIND: "birthday"
+          BIRTHDAY_ARTIST_URL: ${{ inputs.artist_url }}
+          BIRTHDAY_IMAGE_URL:  ${{ inputs.image_url }}
+          PREVIEW_ONLY:        ${{ inputs.preview_only }}
+          GITHUB_TOKEN:        ${{ secrets.GITHUB_TOKEN }}
+          SMTP_USERNAME:       ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD:       ${{ secrets.SMTP_PASSWORD }}
+
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('preview_out/*') != ''
+        with:
+          name: birthday-preview
+          path: preview_out
+
+      - name: Save preview to the birthday-previews branch
+        if: always() && hashFiles('preview_out/*') != ''
+        run: |
+          cp -r preview_out /tmp/preview_out
+          git config user.email actions@github.com
+          git config user.name "GitHub Actions"
+          git stash -u -q || true
+          if git fetch -q origin birthday-previews; then
+            git checkout -q -B birthday-previews FETCH_HEAD
+          else
+            git checkout -q --orphan birthday-previews
+            git rm -rq --cached . && git clean -fdxq -e preview_out
+          fi
+          mkdir -p previews
+          cp /tmp/preview_out/* previews/
+          git add previews
+          git commit -qm "Birthday preview: ${{ inputs.artist_url }}" && git push -q origin birthday-previews

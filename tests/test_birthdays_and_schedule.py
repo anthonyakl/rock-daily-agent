@@ -1,0 +1,257 @@
+import os
+import re
+import sys
+import types
+import unittest
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from unittest import mock
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+os.environ.setdefault("GEMINI_API_KEY", "test")
+os.environ.setdefault("FB_PAGE_ID", "1")
+os.environ.setdefault("FB_PAGE_TOKEN", "test")
+os.environ.setdefault("FB_PAGE_ID_DEADIKACE", "2")
+os.environ.setdefault("FB_PAGE_TOKEN_DEADIKACE", "test")
+
+import post_agent as agent  # noqa: E402
+import birthday_agent as bday  # noqa: E402
+
+FIX = ROOT / "tests" / "fixtures"
+NOV5 = date(2026, 11, 5)
+
+
+def profile(slug):
+    html = (FIX / f"artist_{slug.replace('-', '_')}.html").read_text()
+    return bday.parse_artist_profile(html, f"https://deadikace.com/artists/{slug}/")
+
+
+class WidgetAndProfileParsing(unittest.TestCase):
+    def test_widget_lists_both_pages_of_birthdays(self):
+        entries = bday.parse_birthday_widget((FIX / "home_birthdays.html").read_text())
+        names = [e["name"] for e in entries]
+        self.assertEqual(8, len(entries))
+        self.assertIn("Art Garfunkel", names)
+        self.assertIn("Bryan Adams", names)  # second widget page
+        ike = entries[names.index("Ike Turner")]
+        self.assertEqual((1931, 2007, None), (ike["born_year"], ike["died_year"], ike["age"]))
+        art = entries[names.index("Art Garfunkel")]
+        self.assertEqual(85, art["age"])
+
+    def test_dead_artist_profile_has_full_dates_genres_and_gallery(self):
+        p = profile("gram-parsons")
+        self.assertEqual("Gram Parsons", p["name"])
+        self.assertFalse(p["alive"])
+        self.assertEqual(date(1946, 11, 5), p["born"])
+        self.assertEqual(date(1973, 9, 19), p["died"])
+        self.assertIn("Country Rock", p["genres"])
+        self.assertIn("The Byrds", p["bands"])
+        self.assertTrue(p["gallery"])
+        self.assertTrue(bday.is_birthday_on(p, NOV5))
+        self.assertEqual(80, bday.age_on(p, NOV5))
+        self.assertEqual("NOV 5, 1946 - SEPT 19, 1973", bday.format_life_dates(p))
+
+    def test_alive_artist_profile(self):
+        p = profile("art-garfunkel")
+        self.assertTrue(p["alive"])
+        self.assertEqual(85, bday.age_on(p, NOV5))
+        self.assertEqual([], p["bands"])  # "—" placeholder is not a band
+        self.assertIn("Simon & Garfunkel", p["bio"])
+
+
+class Openers(unittest.TestCase):
+    def test_alive_openers(self):
+        p = profile("art-garfunkel")
+        self.assertEqual("Happy 85th birthday to Art Garfunkel!",
+                         bday.build_opener("happy_birthday", p, NOV5))
+        self.assertEqual("Art Garfunkel turns 85 today!", bday.build_opener("turns_today", p, NOV5))
+        self.assertEqual("The legendary Simon & Garfunkel singer turns 85 today!",
+                         bday.build_opener("legendary_turns", p, NOV5,
+                                           descriptor="Simon & Garfunkel singer"))
+
+    def test_tribute_openers(self):
+        p = profile("gram-parsons")
+        self.assertEqual("Remembering Gram Parsons on what would have been his 80th birthday.",
+                         bday.build_opener("would_have_been", p, NOV5, pronoun="his"))
+        self.assertEqual("Gram Parsons was born on this day in 1946.",
+                         bday.build_opener("born_this_day", p, NOV5))
+
+    def test_ordinals(self):
+        self.assertEqual(["1st", "2nd", "3rd", "11th", "12th", "13th", "21st", "82nd", "113th"],
+                         [bday.ordinal(n) for n in (1, 2, 3, 11, 12, 13, 21, 82, 113)])
+
+    def test_descriptor_must_come_from_profile(self):
+        p = profile("art-garfunkel")
+        self.assertTrue(bday.descriptor_is_grounded("Simon & Garfunkel singer", p))
+        self.assertFalse(bday.descriptor_is_grounded("Beatles singer", p))
+        self.assertFalse(bday.descriptor_is_grounded("Simon & Garfunkel", p))  # no role word
+
+    def test_hashtags(self):
+        self.assertEqual("#ArtGarfunkel", bday.hashtag_for("Art Garfunkel"))
+        self.assertEqual("#GunsNRoses", bday.hashtag_for("Guns N' Roses"))
+
+
+class BirthdayCaptionValidation(unittest.TestCase):
+    def setUp(self):
+        self.p = profile("art-garfunkel")
+
+    def test_good_body_passes(self):
+        body = ("Art Garfunkel gave Simon & Garfunkel its soaring, angelic voice on classics like "
+                "\"The Sound of Silence\", \"Mrs. Robinson\" and \"Bridge over Troubled Water\".\n\n"
+                "Eight Grammy Awards and a place in the Rock and Roll Hall of Fame later, that "
+                "voice still gives people chills. A true treasure of American music.")
+        self.assertIsNone(bday.validate_birthday_body(body, self.p, NOV5))
+
+    def test_invented_quote_or_number_is_rejected(self):
+        body = ("Art Garfunkel once said \"music is the only thing that ever made sense to me\" and "
+                "he meant it. His voice carried Simon & Garfunkel through the sixties and beyond, "
+                "and it still moves fans all over the world today. A true treasure.")
+        self.assertIn("quote", bday.validate_birthday_body(body, self.p, NOV5))
+        body2 = ("Art Garfunkel sold 300 million records with Simon & Garfunkel and his voice still "
+                 "moves fans all over the world today. From The Boxer to Scarborough Fair, those "
+                 "harmonies defined an era. A true treasure of American music.")
+        self.assertIn("number", bday.validate_birthday_body(body2, self.p, NOV5))
+
+
+class ImageRules(unittest.TestCase):
+    def test_crop_floor(self):
+        self.assertEqual(1067, bday.max_crop_height(1600, 1067))      # horizontal: full height
+        self.assertEqual(2000, bday.max_crop_height(1600, 2000))      # exact 4:5
+        self.assertLess(bday.max_crop_height(684, 1024), bday.MIN_SOURCE_CROP_HEIGHT)
+
+    def test_search_results_need_positive_identification(self):
+        img = Image.new("RGB", (1600, 2000))
+        verdict = {"is_real_photograph": True, "person_is_main_subject": True, "people_count": 1,
+                   "only_objects_or_scenery": False, "same_person_as_reference": "unsure",
+                   "consistent_with_description": "yes", "quality": 9}
+        with mock.patch.object(bday, "verify_image", return_value=verdict):
+            ok, *_ = bday.assess_candidate({"trust": "gallery"}, img, profile("art-garfunkel"), None)
+            self.assertTrue(ok)
+            ok, *_ = bday.assess_candidate({"trust": "search"}, img, profile("art-garfunkel"), None)
+            self.assertFalse(ok)
+
+    def test_objects_wrong_person_and_crowds_are_rejected(self):
+        img = Image.new("RGB", (1600, 2000))
+        base = {"is_real_photograph": True, "person_is_main_subject": True, "people_count": 1,
+                "only_objects_or_scenery": False, "same_person_as_reference": "yes",
+                "consistent_with_description": "yes", "quality": 9}
+        for change in ({"only_objects_or_scenery": True, "person_is_main_subject": False},
+                       {"same_person_as_reference": "no"},
+                       {"people_count": 5},
+                       {"is_real_photograph": False},
+                       {"quality": 4}):
+            with self.subTest(change=change), mock.patch.object(
+                    bday, "verify_image", return_value={**base, **change}):
+                ok, *_ = bday.assess_candidate({"trust": "gallery"}, img, profile("art-garfunkel"), None)
+                self.assertFalse(ok)
+
+    def test_dead_artist_visual_gets_name_and_dates(self):
+        p = profile("gram-parsons")
+        img = Image.new("RGB", (1600, 2000), (40, 40, 40))
+        out = bday.render_birthday_visual(img, p, {"face_box": [100, 300, 400, 700]})
+        rendered = Image.open(__import__("io").BytesIO(out))
+        self.assertEqual((1080, 1350), rendered.size)
+        bottom = rendered.crop((0, 1150, 1080, 1350)).convert("L")
+        self.assertGreater(bottom.getextrema()[1], 200)  # white text drawn at the bottom
+
+
+class ScheduleTests(unittest.TestCase):
+    def workflow_crons(self, name):
+        text = (ROOT / ".github" / "workflows" / name).read_text()
+        return re.findall(r'cron:\s*"([^"]+)"', text), text
+
+    def test_news_workflows_match_slot_table(self):
+        for page, wf in ((agent.PAGE_A, "daily_post.yml"), (agent.PAGE_DEADIKACE, "deadikace-manual.yml")):
+            crons, text = self.workflow_crons(wf)
+            expected = [agent.slot_cron(t) for t, k in agent.SCHEDULE_SLOTS[page] if k == "news"]
+            self.assertEqual(expected, crons)
+            self.assertEqual(5, len(crons))
+            self.assertEqual(len(crons), text.count('timezone: "America/New_York"'))
+
+    def test_birthday_workflow_matches_slot_table_and_is_switched_off_by_default(self):
+        crons, text = self.workflow_crons("birthday_posts.yml")
+        expected = sorted(agent.slot_cron(t) for page in agent.SCHEDULE_SLOTS
+                          for t, k in agent.SCHEDULE_SLOTS[page] if k == "birthday")
+        self.assertEqual(sorted(expected), sorted(crons))
+        self.assertEqual(2, text.count("vars.BIRTHDAY_AUTOPOST == 'true'"))
+
+    def test_slots_never_overlap_and_stay_in_us_waking_hours(self):
+        for page, slots in agent.SCHEDULE_SLOTS.items():
+            minutes = [int(t[:2]) * 60 + int(t[3:]) for t, _ in slots]
+            self.assertEqual(minutes, sorted(minutes))
+            self.assertTrue(all(b - a >= 30 for a, b in zip(minutes, minutes[1:])), page)
+            self.assertGreaterEqual(minutes[0], 10 * 60)       # 7 am Pacific
+            self.assertLessEqual(minutes[-1], 22 * 60)         # 7 pm Pacific
+            self.assertTrue(all(m % 30 != 0 for m in minutes))  # avoid busy :00 / :30
+            birthdays = [m for m, (_, k) in zip(minutes, slots) if k == "birthday"]
+            self.assertLessEqual(max(birthdays), 14 * 60 + 30)  # birthdays early in the day
+
+    def test_cron_maps_back_to_slot_kind(self):
+        self.assertEqual("birthday", agent.slot_kind_for_cron(agent.PAGE_A, "4 10 * * *"))
+        self.assertEqual("news", agent.slot_kind_for_cron(agent.PAGE_DEADIKACE, "42 11 * * *"))
+        self.assertIsNone(agent.slot_kind_for_cron(agent.PAGE_A, "0 11 * * *"))
+
+    def test_gap_guard_waits_only_when_posts_would_bunch(self):
+        now = datetime(2026, 11, 5, 16, 0)
+        slept = []
+        self.assertEqual(0, agent.wait_for_post_gap(now - timedelta(minutes=45), now, slept.append))
+        waited = agent.wait_for_post_gap(now - timedelta(minutes=20), now, slept.append)
+        self.assertEqual(10, round(waited))
+        waited = agent.wait_for_post_gap(now - timedelta(minutes=2), now, slept.append)
+        self.assertEqual(agent.MAX_GAP_WAIT_MINUTES, round(waited))
+
+    def test_comment_wait_is_short(self):
+        self.assertLessEqual(agent.COMMENT_DELAY_SECONDS, 90)
+
+
+class NewsSelectionTests(unittest.TestCase):
+    def test_rock_music_news_uses_deadikace_only(self):
+        self.assertEqual(["Deadikace"], [name for name, _, _ in agent.SOURCES])
+
+    def test_weak_topics_are_skipped_and_fresh_strong_news_wins(self):
+        now = datetime.now()
+        arts = [
+            {"title": "PETA bids for Paul McCartney childhood home", "url": "u1", "source": "Deadikace",
+             "_age_days": 0.2, "_published_at": now, "_engagement": 4, "_main_artist": "PETA"},
+            {"title": "Glenn Hughes home after heart surgery", "url": "u2", "source": "Deadikace",
+             "_age_days": 1.5, "_published_at": now - timedelta(days=1.5), "_engagement": 9,
+             "_main_artist": "Glenn Hughes"},
+            {"title": "Pink Floyd archive release", "url": "u3", "source": "Deadikace",
+             "_age_days": 0.1, "_published_at": now, "_engagement": 9, "_main_artist": "Pink Floyd"},
+        ]
+        ranked = agent.rank_by_engagement(arts, {}, agent.PAGE_A, scored=True)
+        self.assertEqual(["u3", "u2"], [a["url"] for a in ranked])
+
+    def test_same_artist_is_not_posted_back_to_back(self):
+        now = datetime.now()
+        posted = {"x": {"posted_at": (now - timedelta(hours=2)).isoformat(), "title": "t",
+                        "artist": "Pete Townshend"}}
+        arts = [
+            {"title": "Pete Townshend story two", "url": "a", "source": "Deadikace", "_age_days": 0.1,
+             "_published_at": now, "_engagement": 8, "_main_artist": "Pete Townshend"},
+            {"title": "Steven Tyler story", "url": "b", "source": "Deadikace", "_age_days": 0.3,
+             "_published_at": now, "_engagement": 7, "_main_artist": "Steven Tyler"},
+        ]
+        ranked = agent.rank_by_engagement(arts, posted, agent.PAGE_A, scored=True)
+        self.assertEqual("b", ranked[0]["url"])
+
+    def test_history_keeps_artist_field(self):
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, agent.DATA_FILE_A)
+            with open(path, "w") as f:
+                json.dump({"u": {"posted_at": "2026-11-05T10:00:00", "title": "t", "artist": "Queen"}}, f)
+            cwd = os.getcwd()
+            os.chdir(d)
+            try:
+                self.assertEqual("Queen", agent.load_posted("A")["u"]["artist"])
+            finally:
+                os.chdir(cwd)
+
+
+if __name__ == "__main__":
+    unittest.main()

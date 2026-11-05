@@ -31,6 +31,15 @@ if "bs4" not in sys.modules:
 import post_agent as agent
 
 
+def _offline_gemini(*args, **kwargs):
+    raise RuntimeError("Gemini is not called in the offline unit tests")
+
+
+# Engagement scoring falls back to newest-first ordering when Gemini is
+# unavailable, which is exactly the behaviour these selection tests pin down.
+agent.gemini_json = _offline_gemini
+
+
 def article(title, age, url, source="Deadikace"):
     return {
         "title": title,
@@ -516,9 +525,6 @@ class ImageRuleTests(unittest.TestCase):
 
 
 class ScheduleGuardTests(unittest.TestCase):
-    def test_schedule_slots_include_two_new_page_a_slots(self):
-        self.assertEqual({11, 13, 16, 20, 22}, agent.SCHEDULED_POST_HOURS_UTC)
-
     def test_delayed_scheduled_runner_is_tolerated(self):
         with mock.patch.dict(os.environ, {"GITHUB_EVENT_NAME": "schedule"}):
             agent.enforce_scheduled_post_time(datetime(2026, 9, 3, 22, 1))

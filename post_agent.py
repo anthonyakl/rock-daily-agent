@@ -156,11 +156,12 @@ SOURCES = [
     # old wp-block-post-title selector matched nothing at all. Its dedicated
     # news-card links are the Latest News pool. Hero slides, feature cards,
     # birthday widgets, and history rows are deliberately excluded.
+    #
+    # Since November 2026 BOTH Facebook pages publish Deadikace articles only.
+    # Mixing outside outlets (Loudwire, Rolling Stone, Louder, UCR) is what
+    # produced the repeated Metallica Sphere / Aerosmith Hollywood Bowl posts:
+    # the same event arrived again and again under different headlines.
     ("Deadikace", "https://deadikace.com/category/rock-music-trends/", DEADIKACE_LATEST_NEWS_SELECTOR),
-    ("Loudwire", "https://loudwire.com/category/news/", "em a, article a[href*='loudwire.com']"),
-    ("RollingStone", "https://www.rollingstone.com/music/music-news/", "h2 a, h3 a, article a"),
-    ("LouderSound", "https://www.loudersound.com/classic-rock", "h2 a, h3 a, article a"),
-    ("UltimateClassicRock", "https://ultimateclassicrock.com/category/news/", "em a, article a[href*='ultimateclassicrock.com']"),
 ]
 
 # The one source that always wins when it has anything eligible.
@@ -189,7 +190,7 @@ COOLDOWN_DAYS = 4
 
 # Articles older than this are never selected, unless literally nothing
 # scraped from any source is within this window.
-MAX_ARTICLE_AGE_DAYS = 8
+MAX_ARTICLE_AGE_DAYS = 5
 
 # How far back the semantic (same-story-different-publisher) check looks.
 # Older entries are ignored so a genuine anniversary/follow-up story a
@@ -829,7 +830,10 @@ def load_posted(target_page):
     else:
         for url, entry in raw.items():
             if isinstance(entry, dict):
+                # Keep every stored field (artist, kind, ...) and normalise
+                # the two the selection logic relies on.
                 data[url] = {
+                    **entry,
                     "posted_at": entry.get("posted_at", ""),
                     "title": entry.get("title", "") or "",
                 }
@@ -852,40 +856,46 @@ def save_posted(posted, target_page):
     print(f"[history] Saved {len(posted)} URLs to {filename}")
 
 
-def commit_posted_history(target_page):
-    """Commit history file back to repo so it persists between runs.
+def commit_files(filenames, message):
+    """Commit files back to the repo so they persist between runs.
 
     IMPORTANT: this raises on failure instead of silently continuing.
     A failed push here is the #1 cause of duplicate posts, because the
-    next run has no idea today's article was already used.
+    next run has no idea what was already used.
     """
-    filename = DATA_FILE_A if target_page == "A" else DATA_FILE_DEADIKACE
     try:
         subprocess.run(["git", "config", "user.email", "actions@github.com"], check=True)
         subprocess.run(["git", "config", "user.name", "GitHub Actions"], check=True)
 
         # Pull any changes made by a concurrent/previous run before pushing,
         # to avoid non-fast-forward rejections. --autostash is required
-        # because the history file is already modified at this point, which
-        # made every previous run fail with "cannot pull with rebase: You
-        # have unstaged changes".
+        # because the history file is already modified at this point.
         subprocess.run(["git", "pull", "--rebase", "--autostash"], check=False)
 
-        subprocess.run(["git", "add", filename], check=True)
+        subprocess.run(["git", "add", *filenames], check=True)
         result = subprocess.run(["git", "diff", "--cached", "--quiet"], capture_output=True)
         if result.returncode != 0:
-            subprocess.run(["git", "commit", "-m", f"chore: update posted history [{target_page}]"], check=True)
-            push = subprocess.run(["git", "push"], capture_output=True, text=True)
+            subprocess.run(["git", "commit", "-m", message], check=True)
+            # The two pages run in separate concurrency groups, so another
+            # page's job may push between our pull and our push. Retry with a
+            # fresh rebase instead of losing the history update.
+            for attempt in range(4):
+                push = subprocess.run(["git", "push"], capture_output=True, text=True)
+                if push.returncode == 0:
+                    break
+                print(f"[history] Push attempt {attempt + 1} rejected — rebasing and retrying")
+                time.sleep(3 + 4 * attempt)
+                subprocess.run(["git", "pull", "--rebase", "--autostash"], check=False)
             if push.returncode != 0:
                 print("=" * 70)
                 print("[history] !!! GIT PUSH FAILED — HISTORY WAS NOT SAVED !!!")
                 print(f"[history] stdout: {push.stdout}")
                 print(f"[history] stderr: {push.stderr}")
-                print("[history] The next run WILL repost today's article unless this is fixed.")
+                print("[history] The next run WILL repost this item unless this is fixed.")
                 print("[history] Check workflow 'permissions: contents: write' and token scope.")
                 print("=" * 70)
                 raise RuntimeError("git push failed — see log above")
-            print(f"[history] Committed and pushed {filename} ✓")
+            print(f"[history] Committed and pushed {', '.join(filenames)} ✓")
         else:
             print("[history] No changes to commit")
     except subprocess.CalledProcessError as e:
@@ -893,6 +903,11 @@ def commit_posted_history(target_page):
         print(f"[history] !!! GIT COMMIT FAILED — HISTORY WAS NOT SAVED !!! {e}")
         print("=" * 70)
         raise
+
+
+def commit_posted_history(target_page):
+    filename = DATA_FILE_A if target_page == "A" else DATA_FILE_DEADIKACE
+    commit_files([filename], f"chore: update posted history [{target_page}]")
 
 
 # ── Semantic story deduplication ───────────────────────────────────────────
@@ -1594,49 +1609,203 @@ def _scan_pool(pool, posted, scan_limit, max_days, label, enforce_recency=True):
     return None, reason
 
 
+# ── Engagement scoring (topic + artist), shared by both pages ─────────────
+# Picking the newest article is not enough: some stories reliably underperform
+# on Facebook regardless of the caption. Every eligible candidate is scored
+# 1-10 by Gemini against a rubric built from the pages' own best and worst
+# posts, then ranked by score with a freshness penalty so hot news still goes
+# out first. Weak topics below the page's bar are skipped entirely.
+ENGAGEMENT_MIN_SCORE = {PAGE_A: 5, PAGE_DEADIKACE: 6}
+ENGAGEMENT_AGE_PENALTY_PER_DAY = 1.0
+SAME_ARTIST_PENALTY = 3.0
+SAME_ARTIST_WINDOW_HOURS = 12
+ENGAGEMENT_MAX_CANDIDATES = 15
+
+ENGAGEMENT_RUBRIC = """\
+You rank rock-music news articles by how well each will perform as a Facebook
+post (reactions, comments, shares, clicks). The audience is mostly American,
+aged roughly 35-70, and loves classic rock, blues rock, folk rock, Americana,
+prog and 70s/80s rock legends.
+
+Evidence from this page's own results:
+- TOP performers: Glenn Hughes home after a 10-hour open-heart surgery (legend,
+  health scare survived); Iron Maiden's Nicko McBrain turned down golf with
+  Donald Trump (legend + Trump); Queen's 1986 Budapest concert film heads to
+  IMAX (legendary band, Freddie Mercury nostalgia, historic footage); Roger
+  Waters will not perform on his own Pink Floyd tour led by his son (surprising
+  twist, divisive, huge comment count); Bruce Springsteen live release from a
+  tour meant to defend democracy (legend + politics).
+- WEAK performers: Dropkick Murphys' Ken Casey launches interview series with
+  Springsteen (a side figure is the actor, the legend is secondary); PETA wants
+  Paul McCartney's childhood home (the legend is only the object, not doing
+  anything; UK-local property story priced in pounds); Mike Love returns frail
+  to the stage (sad decline with no clear outcome; divisive figure).
+
+Scoring (integer 1-10):
+ 9-10 household-name legend AND a high-stakes angle: death, serious health
+      news, a clash with Trump/politics, a feud, a farewell/retirement/"last
+      ever" moment, a reunion, a shocking twist, historic unseen footage or
+      archive of a legendary band.
+ 7-8  household-name legend with solid news (new music, major tour, big
+      anniversary release, an interview with a strong or surprising claim), or a
+      high-stakes story about a well-known but not legendary artist.
+ 5-6  well-known artist with routine news; a legend with minor news.
+ 3-4  niche or younger artists, the legend only mentioned in passing, side
+      musicians, festival line-ups, minor reissues, local non-US stories with
+      little American interest.
+ 1-2  not really about rock music, or irrelevant to this audience.
+
+For every article also give main_artist: the single artist or band the story
+is really about (as written in the headline), and a reason of at most 12 words.
+"""
+
+
+def _heuristic_engagement_score(article):
+    """Offline fallback: keep the old keyword/legend scoring, mapped to 1-10."""
+    raw = score_story(article.get("title", ""))
+    return max(1, min(10, round(4 + raw / 3)))
+
+
+def score_articles_for_engagement(candidates, target_page=None):
+    """
+    Adds article["_engagement"] (1-10), ["_main_artist"] and ["_score_reason"].
+    Returns True when Gemini scored the batch, False when the offline fallback
+    was used (selection then degrades to the previous newest-first behaviour).
+    """
+    if not candidates:
+        return True
+    lines = []
+    for i, a in enumerate(candidates):
+        excerpt = re.sub(r"\s+", " ", a.get("excerpt", "") or "")[:420]
+        lines.append(f"[{i}] HEADLINE: {a.get('title', '')}\n    EXCERPT: {excerpt}")
+    prompt = (
+        "Score each article below.\n\n" + "\n\n".join(lines) +
+        '\n\nReturn JSON: [{"id": <int>, "score": <1-10>, "main_artist": "<name>", '
+        '"reason": "<short>"}] with one entry per article.'
+    )
+    try:
+        data = gemini_json(prompt, system=ENGAGEMENT_RUBRIC, temperature=0.2)
+        by_id = {int(item["id"]): item for item in data if isinstance(item, dict) and "id" in item}
+        for i, a in enumerate(candidates):
+            item = by_id.get(i)
+            if not item:
+                raise ValueError(f"no score returned for article {i}")
+            a["_engagement"] = max(1, min(10, int(round(float(item.get("score", 0))))))
+            a["_main_artist"] = (item.get("main_artist") or "").strip()
+            a["_score_reason"] = (item.get("reason") or "").strip()
+        return True
+    except Exception as e:
+        print(f"[score] Gemini engagement scoring unavailable ({_redact(e)}) — "
+              f"falling back to newest-first selection")
+        for a in candidates:
+            a["_engagement"] = _heuristic_engagement_score(a)
+            a["_main_artist"] = ""
+            a["_score_reason"] = "heuristic fallback"
+        return False
+
+
+def _recent_page_artists(posted, hours=SAME_ARTIST_WINDOW_HOURS):
+    keys = set()
+    for entry in posted.values():
+        if not isinstance(entry, dict):
+            continue
+        if days_since(entry.get("posted_at", "")) * 24 > hours:
+            continue
+        artist = entry.get("artist") or ""
+        if artist:
+            keys.add(_artist_match_key(artist))
+    return keys
+
+
+def rank_by_engagement(candidates, posted, target_page=None, scored=True):
+    """
+    Orders already-scored candidates and drops weak topics. Returns the list
+    best-first. When Gemini scoring was unavailable, keeps newest-first order
+    and applies no threshold (the pre-November behaviour).
+    """
+    page = TARGET_PAGE if target_page is None else target_page
+    page_key = PAGE_A if page == PAGE_A else PAGE_DEADIKACE
+    if not scored:
+        return sorted(candidates, key=_deadikace_article_sort_value, reverse=True)
+
+    bar = ENGAGEMENT_MIN_SCORE[page_key]
+    recent_artists = _recent_page_artists(posted)
+    ranked = []
+    for a in candidates:
+        age = a.get("_age_days") or 0
+        rank = a["_engagement"] - ENGAGEMENT_AGE_PENALTY_PER_DAY * max(0.0, age)
+        artist_key = _artist_match_key(a.get("_main_artist", ""))
+        if artist_key and artist_key in recent_artists:
+            rank -= SAME_ARTIST_PENALTY
+            a["_same_artist_recent"] = True
+        a["_rank"] = rank
+        verdict = "OK " if a["_engagement"] >= bar else "LOW"
+        print(f"[score] {verdict} {a['_engagement']}/10 rank {rank:.1f} age "
+              f"{age:.1f}d — {a.get('title', '')[:70]} ({a.get('_score_reason', '')})")
+        if a["_engagement"] >= bar:
+            ranked.append(a)
+    ranked.sort(key=lambda a: (a["_rank"], _deadikace_article_sort_value(a)), reverse=True)
+    if not ranked:
+        print(f"[score] No candidate reached this page's bar of {bar}/10 — "
+              f"skipping rather than posting a weak topic")
+    return ranked
+
+
+def _load_candidate_details(article):
+    if "excerpt" not in article or "_age_days" not in article:
+        pub_date, excerpt, page_title = fetch_article_details(article["url"])
+        article["excerpt"] = excerpt
+        article["_age_days"] = _article_age_days(pub_date)
+        article["_published_at"] = pub_date
+        if page_title and len(page_title.split()) >= 4:
+            article["title"] = page_title
+
+
 def choose_article(articles, posted):
     """
-    Picks the single article to post. Deadikace is a HARD priority: if any
-    eligible recent Deadikace article exists it is chosen, and external
-    sources are never even considered. Gemini has no say in this.
+    Rock Music News (Page A) selection. Deadikace Latest News ONLY.
 
-    Order of attempts:
-      1. Deadikace pool, score order (legendary-artist bonus), <= 8 days
-      2. External pool, score order, <= 8 days
-      3. Deadikace pool with the recency rule relaxed
-      4. External pool with the recency rule relaxed
+    Candidates: never posted on this page, published within
+    MAX_ARTICLE_AGE_DAYS, not the same story as a recent post. They are then
+    engagement-scored and the best-ranked one is returned. Returns
+    (article_or_None, forced_repeat=False).
     """
-    candidates, forced_repeat = select_candidate_pool(articles, posted)
-    candidates = sorted(candidates, key=lambda x: x.get("score", 0), reverse=True)
+    pool = []
+    skipped_age = skipped_history = skipped_dupe = 0
+    for a in articles:
+        if a.get("source") != PRIORITY_SOURCE:
+            continue
+        if a["url"] in posted:
+            skipped_history += 1
+            continue
+        _load_candidate_details(a)
+        age = a.get("_age_days")
+        if age is None or age < -0.5 or age > MAX_ARTICLE_AGE_DAYS:
+            skipped_age += 1
+            continue
+        dupe_of = is_duplicate_story(a["title"], posted)
+        if dupe_of:
+            skipped_dupe += 1
+            print(f"[dedup] Skipping '{a['title'][:70]}' — same story as '{dupe_of[:70]}'")
+            continue
+        pool.append(a)
 
-    deadikace = [a for a in candidates if a["source"] == PRIORITY_SOURCE]
-    external = [a for a in candidates if a["source"] != PRIORITY_SOURCE]
+    print(f"[agent] Rock Music News pool: {len(pool)} candidate(s); skipped "
+          f"{skipped_history} already posted, {skipped_age} older than "
+          f"{MAX_ARTICLE_AGE_DAYS} days, {skipped_dupe} duplicate stories")
+    if not pool:
+        return None, False
 
-    print(f"[agent] Pools — {PRIORITY_SOURCE}: {len(deadikace)}, external: {len(external)}")
-
-    chosen, _ = _scan_pool(deadikace, posted, DEADIKACE_SCAN_LIMIT,
-                           MAX_ARTICLE_AGE_DAYS, f"{PRIORITY_SOURCE} (priority)")
-    if chosen:
-        return chosen, forced_repeat
-
-    print(f"[agent] No eligible recent {PRIORITY_SOURCE} article — falling back to external sources")
-    chosen, _ = _scan_pool(external, posted, EXTERNAL_SCAN_LIMIT,
-                           MAX_ARTICLE_AGE_DAYS, "External")
-    if chosen:
-        return chosen, forced_repeat
-
-    print(f"[agent] WARNING: nothing within {MAX_ARTICLE_AGE_DAYS} days anywhere — "
-          f"relaxing the recency rule ({PRIORITY_SOURCE} still first)")
-    chosen, _ = _scan_pool(deadikace, posted, DEADIKACE_SCAN_LIMIT,
-                           MAX_ARTICLE_AGE_DAYS, f"{PRIORITY_SOURCE} (relaxed)",
-                           enforce_recency=False)
-    if chosen:
-        return chosen, forced_repeat
-
-    chosen, _ = _scan_pool(external, posted, EXTERNAL_SCAN_LIMIT,
-                           MAX_ARTICLE_AGE_DAYS, "External (relaxed)",
-                           enforce_recency=False)
-    return chosen, forced_repeat
+    pool.sort(key=_deadikace_article_sort_value, reverse=True)
+    pool = pool[:ENGAGEMENT_MAX_CANDIDATES]
+    scored = score_articles_for_engagement(pool, PAGE_A)
+    ranked = rank_by_engagement(pool, posted, PAGE_A, scored=scored)
+    if not ranked:
+        return None, False
+    chosen = ranked[0]
+    print(f"[agent] Rock Music News: selected '{chosen['title'][:70]}' "
+          f"(score {chosen.get('_engagement')}, age {round(chosen.get('_age_days') or 0, 2)}d)")
+    return chosen, False
 
 
 def _deadikace_article_sort_value(article):
@@ -1711,22 +1880,32 @@ def choose_deadikace_page_article(articles, page_posted, _rmn_posted=None):
         else:
             fallback.append(article)
 
-    primary.sort(key=_deadikace_article_sort_value, reverse=True)
-    fallback.sort(key=_deadikace_article_sort_value, reverse=True)
-    eligible = primary or fallback
-
     print(f"[agent] Deadikace page tiers — allowlisted within 3 days: {len(primary)}, "
           f"allowlisted within 5 days: {len(fallback)}; skipped "
           f"{skipped_policy} outside artist/genre policy, {skipped_history} already used, "
           f"{skipped_age} outside 5 days")
 
-    if not eligible:
+    candidates = primary + fallback
+    if not candidates:
         return None, False
 
-    chosen = eligible[0]
-    tier = "allowlisted three-day priority" if primary else "allowlisted five-day fallback"
-    print(f"[agent] Deadikace page ({tier}): selected '{chosen['title'][:70]}' "
-          f"(age {round(chosen['_age_days'], 2)}d)")
+    candidates.sort(key=_deadikace_article_sort_value, reverse=True)
+    candidates = candidates[:ENGAGEMENT_MAX_CANDIDATES]
+    scored = score_articles_for_engagement(candidates, PAGE_DEADIKACE)
+    if scored:
+        ranked = rank_by_engagement(candidates, page_posted, PAGE_DEADIKACE, scored=True)
+    else:
+        # Scoring unavailable: previous behaviour — three-day tier newest
+        # first, then the four-to-five-day tier.
+        primary.sort(key=_deadikace_article_sort_value, reverse=True)
+        fallback.sort(key=_deadikace_article_sort_value, reverse=True)
+        ranked = primary or fallback
+    if not ranked:
+        return None, False
+
+    chosen = ranked[0]
+    print(f"[agent] Deadikace page: selected '{chosen['title'][:70]}' "
+          f"(score {chosen.get('_engagement')}, age {round(chosen['_age_days'], 2)}d)")
     return chosen, False
 
 
@@ -1736,30 +1915,47 @@ DEADIKACE_CTA = "Read the full story in the comments below 👇"
 SYSTEM_PROMPT = """\
 You write Facebook captions for a rock music news page. You are given ONE
 article: its headline and a cleaned excerpt of its body. Write the caption
-for that article.
+for that article. The goal is to make people stop scrolling AND want to click
+through to read the full article, so the caption must hook and tease, not
+summarise everything.
 
-STYLE
-- Sentence 1 is a direct, eye-catching, mildly clickbait-ish opener that is
-  100% factual and completely understandable without seeing the headline.
-  It must immediately say WHAT HAPPENED and name the main artist or band,
-  using the full name on first mention.
-- Never begin with an unexplained reference such as "the record", "the
-  project", "the musician", "the band", "he", "she" or "they". Name the
-  subject first, then explain the story.
-- Clearly identify the central people and bands named in the headline. For a
-  collaboration, relationship or meeting story, name both sides and explain
-  their connection before moving into background details.
-- Then 2 to 4 more sentences of context and detail.
-- 3 to 5 sentences total, roughly 70-130 words.
-- Every sentence must add NEW information. Never restate a fact you have
-  already given, even if the headline and the article intro both say it.
+THE HOOK (sentence 1)
+- Sentence 1 is a direct, eye-catching, scroll-stopping opener that is 100%
+  factual and completely understandable without seeing the headline.
+- Lead with the biggest, most famous name in the story, even if a lesser
+  figure is the one acting (write "Bruce Springsteen has opened up about ... in
+  a new series hosted by Dropkick Murphys' Ken Casey", not "Ken Casey launched
+  a series ... with Springsteen").
+- If the excerpt contains a controversial or high-stakes element (Donald
+  Trump or politics, a feud, a health scare, a death, a farewell or "last
+  time", a shocking twist, money, a lawsuit), it MUST appear in sentence 1.
+  Put the most surprising or emotional true detail up front, the way the best
+  YouTube/Instagram creators write hooks.
+- Use the full name on first mention. Never begin with an unexplained
+  reference such as "the record", "the project", "the musician", "the band",
+  "he", "she" or "they".
+
+THE BODY (2 or 3 more sentences)
+- Add context and the most interesting details, but TEASE rather than tell:
+  keep the single most specific payoff for the article. Mention that something
+  happened without giving away every specific (e.g. "the pair exchanged
+  traditional gifts" rather than listing the gifts; "a rare protest song he
+  wrote in 1963 and never released" rather than its title; "more big names are
+  lined up" rather than listing them). Hold back one or two specifics a reader
+  would want to know.
+- 3 to 4 sentences total, roughly 55-100 words. Slightly shorter than a full
+  summary, never cryptic or vague: every sentence still states real facts.
+- Every sentence must add NEW information. Never restate a fact already given.
 - Rewrite everything in your own words. Never paste or lightly reword the
-  headline. Never copy sentences from the excerpt.
+  headline. Never copy sentences from the excerpt (a short quote in quotation
+  marks is fine when it is the strongest line).
 - Plain, confident, natural language. No marketing voice.
 
 HARD RULES
-- Never invent, embellish or exaggerate anything. If the excerpt does not
-  state it, do not write it.
+- Never invent, embellish or exaggerate anything. Every fact, name, number and
+  quote must come from the headline or excerpt. Do not add outside knowledge
+  (no "long-running feud" unless the excerpt says so). A hook may choose WHICH
+  true fact leads; it may never create one.
 - No questions addressed to the reader. Never write "What do you think?",
   "What's your take?", "Agree or disagree?" or anything similar.
 - No engagement call-to-action of any kind.
@@ -1769,7 +1965,26 @@ HARD RULES
   notices, newsletter or subscription blurbs, magazine contents, photo
   credits, navigation text, "related articles" links.
 
-Return ONLY the caption text. No labels, no preamble, no quotation marks.
+STYLE REFERENCES (approved by the page owner; match the tone and length, never
+reuse their facts):
+
+Legendary songwriter Bob Dylan recently met with Pope Leo XIV during a brief
+private audience at the Vatican. The pontiff had already quoted Dylan in his
+book, Disarmed and Disarming: Peace Is a Gift, pulling lines from a rare
+protest song Dylan wrote in 1963 and never officially released. During their
+gathering, the pair exchanged traditional gifts, and Dylan isn't the only
+music icon the Pope has welcomed this year.
+
+Bruce Springsteen has opened up about why he chose to speak out against
+President Trump, in the very first episode of a new interview series hosted by
+Dropkick Murphys frontman Ken Casey. Titled Home of the Brave Backstage, the
+show features musicians discussing the Trump administration, authoritarianism
+and the future of the country. Springsteen told Casey he grew up with "a deep
+love and respect for what the country could be," and explained what he sees as
+his job as an artist.
+
+Return ONLY the caption text. No labels, no preamble, no quotation marks
+around the whole caption.
 """
 
 # Reader-directed / generic engagement phrasing that must never survive.
@@ -1807,11 +2022,13 @@ CAPTION_TRANSIENT_RETRIES = 5
 TRANSIENT_RETRY_WAITS = [5, 10, 20, 30, 45]
 TRANSIENT_HTTP_STATUSES = {429, 500, 502, 503, 504}
 
-CAPTION_MIN_WORDS = 60
-CAPTION_MAX_WORDS = 130
-CAPTION_HARD_MAX_WORDS = 145
+# Slightly shorter than before (was 60-130 words / 3-5 sentences) so captions
+# tease the article instead of giving away most of it.
+CAPTION_MIN_WORDS = 45
+CAPTION_MAX_WORDS = 100
+CAPTION_HARD_MAX_WORDS = 112
 CAPTION_MIN_SENTENCES = 3
-CAPTION_MAX_SENTENCES = 5
+CAPTION_MAX_SENTENCES = 4
 
 # The opening should anchor readers immediately. Checking only whether the
 # first sentence contained *some* proper noun let locations such as "Spanish"
@@ -1827,7 +2044,9 @@ CAPTION_VAGUE_LEAD_RE = re.compile(
 )
 
 # The comment is deliberately posted after the photo post, not alongside it.
-COMMENT_DELAY_SECONDS = 5 * 60
+# Shortened from 5 minutes to 1 minute to keep the private repository within
+# its GitHub Actions minutes allowance (the job is billed while it waits).
+COMMENT_DELAY_SECONDS = int(os.environ.get("COMMENT_DELAY_SECONDS", "60"))
 
 
 def _normalise_for_compare(text):
@@ -2013,11 +2232,12 @@ HEADLINE: {article['title']}
 ARTICLE EXCERPT:
 {excerpt}
 
-Remember: 3-5 sentences, roughly 70-130 words. The first sentence must make
-sense on its own, state what happened, and promptly use the full name of a
-central person or band from the headline. Clearly identify the headline's
-other central people/bands too. Every sentence adds new information; no
-reader questions, call-to-action, hashtags, links or emoji.
+Remember: 3-4 sentences, roughly 55-100 words. The first sentence is the hook:
+it must make sense on its own, lead with the most famous name in the story,
+and include any controversial or high-stakes element from the excerpt. Clearly
+identify the headline's other central people/bands too. Tease: keep one or two
+specific payoffs for the article. Never add a fact that is not in the headline
+or excerpt. No reader questions, call-to-action, hashtags, links or emoji.
 Return only the caption text.
 """
 
@@ -2147,7 +2367,7 @@ Return only the caption text.
                 # resending an identical prompt and hoping for a different roll.
                 corrective = (
                     f"\n\nIMPORTANT: your previous attempt was rejected because it was "
-                    f"{reason}. Write 3 to 5 COMPLETE sentences totalling 70 to 130 words. "
+                    f"{reason}. Write 3 to 4 COMPLETE sentences totalling 55 to 100 words. "
                     f"Do not stop after one sentence."
                 )
                 if finish == "MAX_TOKENS":
@@ -2179,6 +2399,88 @@ Return only the caption text.
     print(f"[gemini] Gave up — quality tries left {quality_left}, transient tries left "
           f"{transient_left} (last reason: {last_reason})")
     return None
+
+
+# ── Generic Gemini helpers (scoring, birthday planning, image checks) ────────
+def gemini_generate(parts, system=None, temperature=0.4, json_mode=False,
+                    max_output_tokens=4096, timeout=90):
+    """
+    One Gemini generateContent call with the same model resolution, transient
+    retries and failover as caption generation. `parts` is a list of Gemini
+    content parts ({"text": ...} or {"inline_data": {...}}) or a plain string.
+    Returns the response text. Raises RuntimeError when every attempt fails.
+    """
+    if isinstance(parts, str):
+        parts = [{"text": parts}]
+    _, model, url = resolve_gemini_endpoint()
+    failover = None
+    send_thinking_config = True
+    last = None
+    for attempt in range(6):
+        config = {"maxOutputTokens": max_output_tokens, "temperature": temperature}
+        if json_mode:
+            config["responseMimeType"] = "application/json"
+        if send_thinking_config:
+            config["thinkingConfig"] = {"thinkingBudget": 0}
+        payload = {"contents": [{"parts": parts}], "generationConfig": config}
+        if system:
+            payload["system_instruction"] = {"parts": [{"text": system}]}
+        try:
+            r = requests.post(url, params={"key": GEMINI_API_KEY},
+                              headers={"Content-Type": "application/json"},
+                              data=json.dumps(payload), timeout=timeout)
+            if r.status_code == 400 and send_thinking_config:
+                send_thinking_config = False
+                continue
+            if r.status_code == 404 or r.status_code in TRANSIENT_HTTP_STATUSES:
+                last = f"HTTP {r.status_code} from {model}"
+                time.sleep(TRANSIENT_RETRY_WAITS[min(attempt, len(TRANSIENT_RETRY_WAITS) - 1)])
+                if failover is None:
+                    failover = _discover_gemini_failover_endpoints(model, url)
+                if failover:
+                    _, model, url = failover.pop(0)
+                    send_thinking_config = True
+                continue
+            r.raise_for_status()
+            data = r.json()
+            candidates = data.get("candidates") or []
+            if not candidates:
+                last = f"no candidates: {str(data)[:200]}"
+                continue
+            text = "".join(p.get("text", "") for p in
+                           candidates[0].get("content", {}).get("parts", [])).strip()
+            if text:
+                return text
+            last = f"empty response (finishReason={candidates[0].get('finishReason')})"
+        except Exception as e:
+            last = _redact(e)
+            time.sleep(TRANSIENT_RETRY_WAITS[min(attempt, len(TRANSIENT_RETRY_WAITS) - 1)])
+    raise RuntimeError(f"Gemini call failed: {last}")
+
+
+def _parse_json_text(text):
+    text = (text or "").strip()
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text)
+    try:
+        return json.loads(text)
+    except ValueError:
+        match = re.search(r"(\[.*\]|\{.*\})", text, re.S)
+        if not match:
+            raise
+        return json.loads(match.group(1))
+
+
+def gemini_json(parts, system=None, temperature=0.3, max_output_tokens=4096):
+    """gemini_generate in JSON mode, parsed. Retries once on unparseable JSON."""
+    last_error = None
+    for _ in range(2):
+        text = gemini_generate(parts, system=system, temperature=temperature,
+                               json_mode=True, max_output_tokens=max_output_tokens)
+        try:
+            return _parse_json_text(text)
+        except ValueError as e:
+            last_error = e
+    raise RuntimeError(f"Gemini returned invalid JSON: {last_error}")
 
 
 def _format_caption_paragraphs(caption):
@@ -2862,25 +3164,111 @@ def post_comment(post_id, message):
 
 
 # ── Main ───────────────────────────────────────────────────────────────────
-SCHEDULED_POST_HOURS_UTC = frozenset((11, 13, 16, 20, 22))
+# Every slot is in New York time (GitHub Actions `timezone:` handles daylight
+# saving). Window: 10:00 am - 9:15 pm Eastern = 7:00 am - 6:15 pm Pacific, so
+# nothing is posted while any mainland US state is asleep. Minutes avoid :00
+# and :30, the times GitHub delays scheduled jobs the most (the old on-the-hour
+# schedules were starting 6-7 hours late). Birthday slots come first in the
+# morning, as competitors post birthdays around 9-10 am New York time; a
+# birthday slot with nothing left to post exits in seconds.
+SCHEDULE_TIMEZONE = "America/New_York"
+SCHEDULE_SLOTS = {
+    PAGE_A: (
+        ("10:04", "birthday"), ("10:49", "birthday"), ("11:19", "news"),
+        ("12:04", "birthday"), ("12:49", "birthday"), ("13:34", "news"),
+        ("14:19", "birthday"), ("16:04", "news"), ("18:34", "news"),
+        ("21:04", "news"),
+    ),
+    PAGE_DEADIKACE: (
+        ("10:12", "birthday"), ("10:57", "birthday"), ("11:42", "news"),
+        ("12:27", "birthday"), ("13:42", "news"), ("16:12", "news"),
+        ("18:42", "news"), ("21:12", "news"),
+    ),
+}
+
+# Posts on one page are never published closer together than this. A run that
+# GitHub started late and would land right after the previous post waits a
+# little (up to MAX_GAP_WAIT_MINUTES) instead of bunching.
+MIN_POST_GAP_MINUTES = 30
+MAX_GAP_WAIT_MINUTES = 15
+
+
+def slot_cron(hhmm):
+    hour, minute = (int(x) for x in hhmm.split(":"))
+    return f"{minute} {hour} * * *"
+
+
+def slot_kind_for_cron(target_page, cron):
+    page = PAGE_A if target_page == PAGE_A else PAGE_DEADIKACE
+    for hhmm, kind in SCHEDULE_SLOTS[page]:
+        if slot_cron(hhmm) == " ".join((cron or "").split()):
+            return kind
+    return None
+
+
+def resolve_post_kind(target_page=None):
+    """news | birthday, from POST_KIND, the manual URL, or the cron slot."""
+    page = TARGET_PAGE if target_page is None else target_page
+    explicit = os.environ.get("POST_KIND", "").strip().lower()
+    if explicit in ("news", "birthday"):
+        return explicit
+    if MANUAL_ARTICLE_URL:
+        return "news"
+    cron = os.environ.get("SCHEDULE_CRON", "").strip()
+    if cron:
+        kind = slot_kind_for_cron(page, cron)
+        if kind:
+            return kind
+        print(f"[schedule] Unknown schedule {cron!r} — treating as a news slot")
+    return "news"
 
 
 def enforce_scheduled_post_time(now=None):
     """
-    Compatibility hook retained for callers/tests.
-
-    GitHub Actions cron is the schedule authority. GitHub may queue a valid
-    schedule event and start its runner minutes or hours after the requested
-    minute, so rejecting on runner wall-clock time makes automatic posting
-    impossible. Manual workflow_dispatch runs remain unaffected.
+    Compatibility hook retained for callers/tests. GitHub Actions cron is the
+    schedule authority and may start a run late; late runs still proceed.
     """
     if os.environ.get("GITHUB_EVENT_NAME") == "schedule":
-        current = now or datetime.utcnow()
-        if current.minute != 0 or current.hour not in SCHEDULED_POST_HOURS_UTC:
-            print(
-                "[schedule] GitHub started this valid scheduled event late at "
-                f"{current.strftime('%Y-%m-%d %H:%M:%S')} UTC; proceeding."
-            )
+        cron = os.environ.get("SCHEDULE_CRON", "")
+        print(f"[schedule] Scheduled run for slot {cron!r} started at "
+              f"{(now or datetime.utcnow()).strftime('%Y-%m-%d %H:%M:%S')} UTC")
+
+
+def _parse_iso(value):
+    try:
+        return datetime.fromisoformat(value) if value else None
+    except ValueError:
+        return None
+
+
+def last_post_time(*histories):
+    """Latest posted_at across news/birthday history dicts (naive UTC-ish)."""
+    latest = None
+    for history in histories:
+        for entry in (history or {}).values():
+            if not isinstance(entry, dict):
+                continue
+            when = _parse_iso(entry.get("posted_at", ""))
+            if when and when.tzinfo:
+                when = when.replace(tzinfo=None)
+            if when and (latest is None or when > latest):
+                latest = when
+    return latest
+
+
+def wait_for_post_gap(last_posted_at, now=None, sleep=time.sleep):
+    """Sleep briefly if the previous post on this page was too recent."""
+    if not last_posted_at:
+        return 0
+    now = now or datetime.now()
+    elapsed = (now - last_posted_at).total_seconds() / 60
+    if elapsed >= MIN_POST_GAP_MINUTES or elapsed < 0:
+        return 0
+    wait = min(MIN_POST_GAP_MINUTES - elapsed, MAX_GAP_WAIT_MINUTES)
+    print(f"[schedule] Previous post on this page was {elapsed:.0f} min ago — "
+          f"waiting {wait:.0f} min to keep posts spread out")
+    sleep(wait * 60)
+    return wait
 
 
 def choose_manual_deadikace_article(url, posted):
@@ -2941,6 +3329,13 @@ def main():
     print(f"[agent] Starting — {datetime.now().strftime('%Y-%m-%d %H:%M UTC')}")
     print(f"[agent] Target page: {TARGET_PAGE}")
 
+    kind = resolve_post_kind()
+    print(f"[agent] Post kind: {kind}")
+    if kind == "birthday":
+        import birthday_agent
+        birthday_agent.run()
+        return
+
     # Resolve the Gemini model up front. If captions cannot be generated
     # there is no point scraping or posting — and failing here is loud,
     # which is what the silent 404 needed to be.
@@ -2966,19 +3361,12 @@ def main():
             article, forced_repeat = choose_article(articles, posted)
 
     if not article:
-        if is_deadikace_target():
-            print(
-                "[agent] No eligible Deadikace Latest News article was found "
-                "within the five-day allowlisted window after Deadikace-only "
-                "deduplication. Nothing was posted; ending this run cleanly "
-                "so the next schedule can try again."
-            )
-            return
-        else:
-            raise RuntimeError(
-                "No eligible article found in any source after deduplication — "
-                "aborting rather than posting a repeat or something stale."
-            )
+        print(
+            "[agent] No eligible Deadikace article for this page right now "
+            "(nothing new, already posted, too old, or below the engagement bar). "
+            "Nothing was posted; ending this run cleanly so the next slot can try again."
+        )
+        return
 
     article_url = article["url"]
     source_name = article["source"]
@@ -3010,10 +3398,18 @@ def main():
             img.save(buf, format="JPEG")
             image = make_vertical(buf.getvalue())
 
+    try:
+        import birthday_agent
+        birthday_history = birthday_agent.load_birthday_history(TARGET_PAGE).get("log", {})
+    except Exception as e:
+        print(f"[schedule] Could not read birthday history for spacing: {e}")
+        birthday_history = {}
+    wait_for_post_gap(last_post_time(posted, birthday_history))
+
     post_id = post_to_facebook(caption, image)
 
     if article_url:
-        print(f"[facebook] Waiting {COMMENT_DELAY_SECONDS // 60} minutes before "
+        print(f"[facebook] Waiting {COMMENT_DELAY_SECONDS} seconds before "
               f"posting the article link comment...")
         time.sleep(COMMENT_DELAY_SECONDS)
         post_comment(post_id, f"Read more here: {article_url}")
@@ -3022,6 +3418,8 @@ def main():
         posted[article_url] = {
             "posted_at": datetime.now().isoformat(),
             "title": article["title"],
+            "artist": article.get("_main_artist", ""),
+            "score": article.get("_engagement"),
         }
         save_posted(posted, TARGET_PAGE)
         commit_posted_history(TARGET_PAGE)  # raises loudly on failure
