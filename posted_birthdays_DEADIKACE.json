@@ -1,20 +1,73 @@
 {
   "days": {
     "2026-11-05": {
-      "failed": [],
-      "plan": [],
+      "decisions": {
+        "art-garfunkel": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Household name legend of folk rock and 1960s singer-songwriter era.",
+          "rmn": true
+        },
+        "bryan-adams": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Arena rock star with massive hits; too pop-rock for Deadikace.",
+          "rmn": true
+        },
+        "david-moyse": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Side member of Air Supply; fame level too low for both pages.",
+          "rmn": false
+        },
+        "gram-parsons": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Highly influential pioneer of country rock and Americana; central to Deadikace.",
+          "rmn": true
+        },
+        "ike-turner": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Rock and roll pioneer and blues-rock legend; fits both pages perfectly.",
+          "rmn": true
+        },
+        "peter-noone": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "British Invasion pop-rock star; fits RMN but not Deadikace's strict criteria.",
+          "rmn": true
+        }
+      },
+      "failed": [
+        "gram-parsons"
+      ],
+      "plan": [
+        "art-garfunkel",
+        "gram-parsons",
+        "ike-turner"
+      ],
+      "planned_at": "2026-11-05T17:35:32.143484",
       "posted": [
-        "art-garfunkel"
+        "art-garfunkel",
+        "ike-turner"
       ]
     }
   },
-  "last_opener": "legendary_turns",
+  "last_opener": "remembering",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
       "opener": "legendary_turns",
       "post_id": "105408620838450_1739585564836021",
       "posted_at": "2026-11-05T05:09:43.941516"
+    },
+    "ike-turner:2026": {
+      "artist": "Ike Turner",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Ike%20Turner%201971.jpg?width=1600",
+      "opener": "remembering",
+      "post_id": "105408620838450_1740224634772114",
+      "posted_at": "2026-11-05T17:37:35.440662"
     }
   }
 }
