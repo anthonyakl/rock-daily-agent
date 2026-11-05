@@ -907,12 +907,17 @@ def gather_candidates(profile):
     return cands
 
 
-def choose_birthday_image(profile):
+def choose_birthday_image(profile, prefer_second=False, avoid_urls=()):
     """
     Returns (PIL image, info dict) or (None, {"reasons": [...]}).
     Order: manual override file -> Deadikace gallery -> Deadikace profile photo
     -> Wikimedia Commons files tagged as depicting the artist. Every automatic
     candidate is checked by Gemini vision before it can be used.
+
+    The two pages use DIFFERENT photos of the same artist when possible:
+    Deadikace takes the best verified photo, Rock Music News the second best
+    (prefer_second), and a photo the other page already used (avoid_urls) is
+    only reused when it is the only good one.
     """
     override = override_image_path(profile["slug"])
     if override:
@@ -922,14 +927,20 @@ def choose_birthday_image(profile):
 
     reasons = []
     reference_img = _download(profile["portrait"]) if profile.get("portrait") else None
+    avoid_urls = set(u for u in avoid_urls if u)
     candidates = gather_candidates(profile)
+    candidates.sort(key=lambda c: c["url"] in avoid_urls)   # already-used photos last
+    needed = 2 if prefer_second else 1
     checked = 0
-    best = None
+    accepted = []
+
+    def excellent_count():
+        return sum(1 for a in accepted if a[3] and a[2]["url"] not in avoid_urls)
 
     def consider(cands):
-        nonlocal checked, best
+        nonlocal checked
         for cand in cands:
-            if checked >= MAX_VISION_CHECKS:
+            if checked >= MAX_VISION_CHECKS or excellent_count() >= needed:
                 return
             img = _download(cand["url"])
             if img is None:
@@ -943,17 +954,15 @@ def choose_birthday_image(profile):
             if not ok:
                 reasons.append(f"{cand['label']}: {why}")
                 continue
-            if best is None or score > best[0]:
-                best = (score, img, {"source": cand["trust"], "label": cand["label"],
-                                     "url": cand["url"], "verdict": verdict})
             # An excellent, vertical, curated photo is good enough: stop early
-            # to save Gemini quota.
-            if (int(verdict.get("quality") or 0) >= 8 and img.width / img.height < 0.9
-                    and cand["trust"] in ("gallery", "portrait")):
-                return
+            # once we have as many as this page needs, to save Gemini quota.
+            excellent = (int(verdict.get("quality") or 0) >= 8 and img.width / img.height < 0.9
+                         and cand["trust"] in ("gallery", "portrait"))
+            accepted.append((score, img, {"source": cand["trust"], "label": cand["label"],
+                                          "url": cand["url"], "verdict": verdict}, excellent))
 
     consider(candidates)
-    if best is None:
+    if not accepted:
         qid = wikidata_qid(profile["name"])
         if qid:
             seen_urls = {c["url"] for c in candidates}
@@ -961,7 +970,7 @@ def choose_birthday_image(profile):
             print(f"[image] Wikimedia Commons: {len(found)} file(s) tagged as depicting {qid}")
             consider([{**f, "trust": "search", "label": f"Commons: {f['title']}"} for f in found
                       if max_crop_height(f.get("width") or 1, f.get("height") or 1) >= MIN_SOURCE_CROP_HEIGHT])
-            if best is None:
+            if not accepted:
                 seen_urls |= {f["url"] for f in found}
                 category = [f for f in commons_category_files(qid) if f["url"] not in seen_urls]
                 print(f"[image] Wikimedia Commons category: {len(category)} large file(s)")
@@ -969,9 +978,15 @@ def choose_birthday_image(profile):
                           for f in category])
         else:
             reasons.append("Wikidata: no musician entry found for a Commons search")
-    if best is None:
+    if not accepted:
         return None, {"reasons": reasons or ["no candidate images at all"]}
-    return best[1], best[2]
+
+    fresh = [a for a in accepted if a[2]["url"] not in avoid_urls] or accepted
+    fresh.sort(key=lambda a: a[0], reverse=True)
+    pick = fresh[1] if prefer_second and len(fresh) >= 2 else fresh[0]
+    if len(fresh) < len(accepted) or (prefer_second and len(fresh) >= 2):
+        print("[image] Using a different photo from the other page")
+    return pick[1], pick[2]
 
 
 # ── Rendering ────────────────────────────────────────────────────────────────
@@ -1253,7 +1268,7 @@ def build_profile_comment(profile, day):
 
 
 # ── Posting ──────────────────────────────────────────────────────────────────
-def publish(page, profile, caption, image_bytes, history, day, opener_kind):
+def publish(page, profile, caption, image_bytes, history, day, opener_kind, image_url=None):
     pa = _agent()
     pa.wait_for_post_gap(pa.last_post_time(pa.load_posted(page), history.get("log", {})))
     pa.wait_for_slot_time()
@@ -1265,6 +1280,7 @@ def publish(page, profile, caption, image_bytes, history, day, opener_kind):
     now = datetime.now().isoformat()
     history["log"][f"{profile['slug']}:{day.year}"] = {
         "posted_at": now, "artist": profile["name"], "opener": opener_kind, "post_id": post_id,
+        "image_url": image_url,
     }
     day_state = history["days"].setdefault(day.isoformat(), {"plan": [], "posted": [], "failed": []})
     if profile["slug"] not in day_state["posted"]:
@@ -1285,7 +1301,14 @@ def make_post(page, profile, day, history, manual_image_url=None):
             raise RuntimeError(f"Could not download the supplied image: {manual_image_url}")
         info = {"source": "manual", "label": f"supplied image {manual_image_url}", "verdict": {}}
     else:
-        img, info = choose_birthday_image(profile)
+        other = "DEADIKACE" if page == "A" else "A"
+        try:
+            other_entry = load_birthday_history(other).get("log", {}).get(
+                f"{profile['slug']}:{day.year}") or {}
+        except Exception:
+            other_entry = {}
+        img, info = choose_birthday_image(profile, prefer_second=(page == "A"),
+                                          avoid_urls=[other_entry.get("image_url")])
         if img is None:
             return None, None, info, None
     verdict = info.get("verdict") or {}
@@ -1347,7 +1370,7 @@ def run_manual(page, artist_url, image_url, preview):
     if preview:
         print("[birthday] PREVIEW ONLY — nothing was posted to Facebook.")
         return
-    publish(page, profile, caption, image_bytes, history, day, opener_kind)
+    publish(page, profile, caption, image_bytes, history, day, opener_kind, info.get("url"))
     save_birthday_history(page, history)
     commit_birthday_history(page, f"chore: birthday post {profile['slug']} [{page}]")
     print("[birthday] Done ✓")
@@ -1404,7 +1427,7 @@ def run_scheduled(page):
         print("\n── BIRTHDAY CAPTION ───────────────────────────────")
         print(caption)
         print("───────────────────────────────────────────────────\n")
-        publish(page, profile, caption, image_bytes, history, day, opener_kind)
+        publish(page, profile, caption, image_bytes, history, day, opener_kind, info.get("url"))
         dirty = True
         break
 

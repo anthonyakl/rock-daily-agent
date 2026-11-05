@@ -181,6 +181,41 @@ class ImageRules(unittest.TestCase):
         bottom = out.crop((0, 900, 1080, 1080)).convert("L")
         self.assertGreater(bottom.getextrema()[1], 200)  # name/dates still drawn
 
+    def test_pages_get_different_photos_when_possible(self):
+        p = profile("ike-turner") if (FIX / "artist_ike_turner.html").exists() else profile("gram-parsons")
+        p["gallery"] = [{"url": "u1", "title": "one"}, {"url": "u2", "title": "two"}]
+        p["portrait"] = None
+        imgs = {"u1": Image.new("RGB", (1600, 2000), (10, 10, 10)),
+                "u2": Image.new("RGB", (1600, 2000), (200, 200, 200))}
+        verdict = {"is_real_photograph": True, "person_is_main_subject": True, "people_count": 1,
+                   "only_objects_or_scenery": False, "same_person_as_reference": "yes",
+                   "consistent_with_description": "yes"}
+
+        def fake_verify(img, profile, reference_img=None):
+            return {**verdict, "quality": 9 if img.getpixel((0, 0))[0] == 10 else 8}
+
+        with mock.patch.object(bday, "_download", side_effect=lambda u, *a, **k: imgs.get(u)), \
+                mock.patch.object(bday, "verify_image", side_effect=fake_verify):
+            _, deadikace = bday.choose_birthday_image(p)
+            _, rmn = bday.choose_birthday_image(p, prefer_second=True)
+            _, rmn_after = bday.choose_birthday_image(p, avoid_urls=["u1"])
+        self.assertEqual("u1", deadikace["url"])
+        self.assertEqual("u2", rmn["url"])
+        self.assertEqual("u2", rmn_after["url"])
+
+    def test_only_photo_is_shared_rather_than_skipping(self):
+        p = profile("gram-parsons")
+        p["gallery"] = [{"url": "u1", "title": "one"}]
+        p["portrait"] = None
+        img = Image.new("RGB", (1600, 2000))
+        verdict = {"is_real_photograph": True, "person_is_main_subject": True, "people_count": 1,
+                   "only_objects_or_scenery": False, "same_person_as_reference": "yes",
+                   "consistent_with_description": "yes", "quality": 9}
+        with mock.patch.object(bday, "_download", return_value=img), \
+                mock.patch.object(bday, "verify_image", return_value=verdict):
+            _, info = bday.choose_birthday_image(p, prefer_second=True, avoid_urls=["u1"])
+        self.assertEqual("u1", info["url"])
+
     def test_dead_artist_visual_gets_name_and_dates(self):
         p = profile("gram-parsons")
         img = Image.new("RGB", (1600, 2000), (40, 40, 40))
