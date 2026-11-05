@@ -144,7 +144,9 @@ class ImageRules(unittest.TestCase):
     def test_crop_floor(self):
         self.assertEqual(1067, bday.max_crop_height(1600, 1067))      # horizontal: full height
         self.assertEqual(2000, bday.max_crop_height(1600, 2000))      # exact 4:5
-        self.assertLess(bday.max_crop_height(684, 1024), bday.MIN_SOURCE_CROP_HEIGHT)
+        self.assertLess(bday.max_crop_height(645, 482), bday.MIN_SOURCE_CROP_HEIGHT)
+        # Deadikace's own 731x1024 profile photos are now allowed.
+        self.assertGreaterEqual(bday.max_crop_height(731, 1024), bday.MIN_SOURCE_CROP_HEIGHT)
 
     def test_search_results_need_positive_identification(self):
         img = Image.new("RGB", (1600, 2000))
@@ -166,7 +168,10 @@ class ImageRules(unittest.TestCase):
                        {"same_person_as_reference": "no"},
                        {"people_count": 5},
                        {"is_real_photograph": False},
-                       {"quality": 4}):
+                       {"quality": 4},
+                       {"framing": "distant"},
+                       {"framing": "full_body"},
+                       {"face_clearly_visible": False}):
             with self.subTest(change=change), mock.patch.object(
                     bday, "verify_image", return_value={**base, **change}):
                 ok, *_ = bday.assess_candidate({"trust": "gallery"}, img, profile("art-garfunkel"), None)
@@ -261,6 +266,25 @@ class ScheduleTests(unittest.TestCase):
         self.assertEqual(["57 11 * 1-3,10-12 *", "57 10 * 3-10 *"], agent.slot_crons("13:00"))
         self.assertEqual(["27 23 * 1-3,10-12 *", "27 22 * 3-10 *"], agent.slot_crons("00:30"))
         self.assertEqual(["57 0 * 1-3,10-12 *", "57 23 * 3-10 *"], agent.slot_crons("02:00"))
+
+    def test_owner_can_nudge_a_cron_minute(self):
+        from datetime import timezone as tz
+        nov = datetime(2026, 11, 5, 12, 0, tzinfo=tz.utc)
+        self.assertEqual("birthday", agent.slot_kind_for_cron(agent.PAGE_A, "56 11 * 1-3,10-12 *", nov))
+        self.assertEqual("news", agent.slot_kind_for_cron(agent.PAGE_A, "50 13 * 1-3,10-12 *", nov))
+        self.assertIsNone(agent.slot_kind_for_cron(agent.PAGE_A, "30 13 * 1-3,10-12 *", nov))
+
+    def test_close_up_beats_distant_stage_shot(self):
+        img = Image.new("RGB", (1600, 2000))
+        base = {"is_real_photograph": True, "person_is_main_subject": True, "people_count": 1,
+                "only_objects_or_scenery": False, "same_person_as_reference": "yes",
+                "consistent_with_description": "yes", "quality": 8, "face_clearly_visible": True}
+        with mock.patch.object(bday, "verify_image", return_value={**base, "framing": "close_up"}):
+            ok1, s1, *_ = bday.assess_candidate({"trust": "gallery"}, img, profile("art-garfunkel"), None)
+        with mock.patch.object(bday, "verify_image", return_value={**base, "framing": "medium"}):
+            ok2, s2, *_ = bday.assess_candidate({"trust": "gallery"}, img, profile("art-garfunkel"), None)
+        self.assertTrue(ok1 and ok2)
+        self.assertGreater(s1, s2)
 
     def test_cron_maps_back_to_slot_kind_in_each_season(self):
         from datetime import timezone as tz

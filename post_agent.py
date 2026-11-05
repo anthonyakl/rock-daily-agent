@@ -3252,7 +3252,7 @@ def slot_cron(hhmm):
 
 
 def _cron_paris_time(cron, now_utc=None):
-    """French local time (hh, mm) at which this UTC cron fired, for today's offset."""
+    """French local time (minutes after midnight) at which this UTC cron fired."""
     from zoneinfo import ZoneInfo
     from datetime import timezone as _tz
     parts = (cron or "").split()
@@ -3266,14 +3266,25 @@ def _cron_paris_time(cron, now_utc=None):
     return local.hour * 60 + local.minute
 
 
+# A cron entry belongs to a slot when it fires up to this many minutes before
+# the slot's French time (so the page owner can nudge a cron minute, e.g. to
+# re-register the schedule under their own account, without breaking it).
+SLOT_MATCH_WINDOW_MINUTES = 15
+
+
 def _slot_for_cron(target_page, cron, now_utc=None):
     page = PAGE_A if target_page == PAGE_A else PAGE_DEADIKACE
-    cron = " ".join((cron or "").split())
-    if not any(cron in slot_crons(h) for h, _ in SCHEDULE_SLOTS[page]):
+    parts = " ".join((cron or "").split()).split(" ")
+    if len(parts) != 5:
         return None, None
     local = _cron_paris_time(cron, now_utc)
+    if local is None:
+        return None, None
     for hhmm, kind in SCHEDULE_SLOTS[page]:
-        if cron in slot_crons(hhmm) and _lead_minutes(hhmm) == local:
+        months_ok = parts[3] in {c.split(" ")[3] for c in slot_crons(hhmm)}
+        hour, minute = (int(x) for x in hhmm.split(":"))
+        before = (hour * 60 + minute - local) % (24 * 60)
+        if months_ok and 0 <= before <= SLOT_MATCH_WINDOW_MINUTES:
             return hhmm, kind
     return None, None
 

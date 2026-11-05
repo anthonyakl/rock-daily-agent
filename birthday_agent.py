@@ -62,7 +62,7 @@ FONT_EXTRABOLD = os.path.join(ROOT, "assets", "fonts", "OpenSans-ExtraBold.ttf")
 PREVIEW_DIR = os.path.join(ROOT, "preview_out")
 
 CANVAS_W, CANVAS_H = 1080, 1350          # 4:5 portrait, like the reference posts
-MIN_SOURCE_CROP_HEIGHT = 1000            # "very high definition" floor after 4:5 crop
+MIN_SOURCE_CROP_HEIGHT = 850             # sharp-enough floor after the 4:5 crop
 MIN_IMAGE_QUALITY = 6                    # Gemini 1-10 photo quality floor
 MAX_VISION_CHECKS = 8
 NEW_YORK = "America/New_York"
@@ -783,7 +783,9 @@ def override_image_path(slug):
 VISION_PROMPT = """\
 You are checking whether a photo can be used for a Facebook birthday/tribute
 post about a specific musician. Be strict: a wrong person, a guitar, an empty
-stage, a poster, an album cover or a crowd shot must be rejected.
+stage, a poster, an album cover or a crowd shot must be rejected. The page
+wants CLOSE-UP photos where the artist's face is large, sharp, well lit and
+shows emotion; a dark, far-away concert shot is a poor choice.
 
 THE MUSICIAN: {description}
 {reference_note}
@@ -795,7 +797,9 @@ Look at the CANDIDATE image and answer in JSON:
  "only_objects_or_scenery": true/false, // instrument, stage, building, crowd with no clear subject
  "same_person_as_reference": "yes"|"no"|"unsure"|"no_reference",
  "consistent_with_description": "yes"|"no"|"unsure", // gender, era/age, style plausible for this musician
- "quality": <1-10>,                     // sharp, well lit, face clearly visible, flattering, attractive for a tribute
+ "framing": "close_up"|"medium"|"full_body"|"distant", // close_up = head and shoulders fill the frame; distant = small figure on a stage or far away
+ "face_clearly_visible": true/false,    // face large, sharp, well lit, expression readable
+ "quality": <1-10>,                     // sharp, well lit, face clearly visible, emotional, flattering, attractive for a tribute; a dark or far-away stage shot is 4 or less
  "subject_box": [ymin, xmin, ymax, xmax], // main person, 0-1000 scale
  "face_box": [ymin, xmin, ymax, xmax],    // their face, 0-1000 scale
  "problems": "<short>"
@@ -880,17 +884,25 @@ def assess_candidate(candidate, img, profile, reference_img):
         problems.append("search result not confirmed as the artist")
     if quality < MIN_IMAGE_QUALITY:
         problems.append(f"quality {quality}/10")
+    framing = str(verdict.get("framing", "")).lower()
+    if framing in ("full_body", "distant"):
+        problems.append(f"not a close-up ({framing.replace('_', ' ')})")
+    if verdict.get("face_clearly_visible") is False:
+        problems.append("face not clearly visible")
     subject = _box(verdict.get("subject_box"))
     face = _box(verdict.get("face_box"))
     if subject and (subject[2] - subject[0]) * (subject[3] - subject[1]) < 0.12 * 1_000_000:
         problems.append("the artist is too small in the frame")
-    elif face and (face[2] - face[0]) < 75:
+    elif face and (face[2] - face[0]) < 120:
         problems.append("the artist's face is too small in the frame")
     if problems:
         return False, 0, verdict, "; ".join(problems)
 
     orientation = w / h
     score = quality * 10
+    score += {"close_up": 30, "medium": 12}.get(framing, 0)
+    if face:
+        score += min(20, (face[2] - face[0]) / 15)      # bigger face = better
     score += 15 if orientation < 0.9 else (8 if orientation <= 1.15 else 0)
     score += min(crop_h, 2000) / 200
     score -= 12 if people == 2 else 0
@@ -957,6 +969,7 @@ def choose_birthday_image(profile, prefer_second=False, avoid_urls=()):
             # An excellent, vertical, curated photo is good enough: stop early
             # once we have as many as this page needs, to save Gemini quota.
             excellent = (int(verdict.get("quality") or 0) >= 8 and img.width / img.height < 0.9
+                         and str(verdict.get("framing", "")).lower() == "close_up"
                          and cand["trust"] in ("gallery", "portrait"))
             accepted.append((score, img, {"source": cand["trust"], "label": cand["label"],
                                           "url": cand["url"], "verdict": verdict}, excellent))
