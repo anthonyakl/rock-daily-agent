@@ -127,11 +127,12 @@
       ],
       "planned_at": "2026-11-06T14:59:03.405087",
       "posted": [
-        "doug-sahm"
+        "doug-sahm",
+        "paul-gilbert"
       ]
     }
   },
-  "last_opener": "born_this_day",
+  "last_opener": "happy_birthday",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -160,6 +161,14 @@
       "opener": "would_have_been",
       "post_id": "126970343838153_122284253084060884",
       "posted_at": "2026-11-05T22:49:53.674285"
+    },
+    "paul-gilbert:2026": {
+      "artist": "Paul Gilbert",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Mr.-Big-Wacken-Open-Air-2024-04-937x1024.jpg",
+      "opener": "happy_birthday",
+      "post_id": "126970343838153_122284366874060884",
+      "posted_at": "2026-11-06T20:34:27.564818",
+      "slot": "2026-11-06 21:30"
     },
     "peter-noone:2026": {
       "artist": "Peter Noone",
