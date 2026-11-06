@@ -56,6 +56,77 @@
         "ike-turner",
         "peter-noone"
       ]
+    },
+    "2026-11-06": {
+      "decisions": {
+        "doug-sahm": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Sir Douglas Quintet leader; key figure in Tex-Mex and country rock.",
+          "rmn": true
+        },
+        "eugene-pitt": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Doo-wop singer; fame level below requirements for both pages.",
+          "rmn": false
+        },
+        "george-young": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Easybeats founder and AC/DC producer; essential classic rock figure.",
+          "rmn": true
+        },
+        "glenn-frey": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Eagles founder and household name; central to classic and country rock.",
+          "rmn": true
+        },
+        "jim-pike": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Vocal pop singer; genre and fame level do not meet criteria.",
+          "rmn": false
+        },
+        "p-j-proby": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "60s rock and roll/pop singer; meets RMN fame and genre criteria.",
+          "rmn": true
+        },
+        "paul-gilbert": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Mr. Big and Racer X guitarist; famous among hard rock fans.",
+          "rmn": true
+        },
+        "ray-conniff": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Big Band and easy listening conductor; not a rock artist.",
+          "rmn": false
+        },
+        "stonewall-jackson": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Pure country/honky-tonk artist; not rock-related enough for either page.",
+          "rmn": false
+        }
+      },
+      "failed": [
+        "glenn-frey",
+        "george-young"
+      ],
+      "plan": [
+        "glenn-frey",
+        "george-young",
+        "doug-sahm",
+        "paul-gilbert",
+        "p-j-proby"
+      ],
+      "planned_at": "2026-11-06T14:59:03.405087",
+      "posted": []
     }
   },
   "last_opener": "turns_today",
