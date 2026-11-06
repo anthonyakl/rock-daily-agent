@@ -126,10 +126,12 @@
         "p-j-proby"
       ],
       "planned_at": "2026-11-06T14:59:03.405087",
-      "posted": []
+      "posted": [
+        "doug-sahm"
+      ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "born_this_day",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -143,6 +145,14 @@
       "opener": "happy_birthday",
       "post_id": "126970343838153_122284232828060884",
       "posted_at": "2026-11-05T17:40:02.133657"
+    },
+    "doug-sahm:2026": {
+      "artist": "Doug Sahm",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Doug%20Sahm%20in%201973.jpg?width=1600",
+      "opener": "born_this_day",
+      "post_id": "126970343838153_122284340300060884",
+      "posted_at": "2026-11-06T17:32:31.120805",
+      "slot": "2026-11-06 18:30"
     },
     "ike-turner:2026": {
       "artist": "Ike Turner",
