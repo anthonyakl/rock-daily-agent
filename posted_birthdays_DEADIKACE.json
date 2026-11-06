@@ -52,15 +52,94 @@
         "art-garfunkel",
         "ike-turner"
       ]
+    },
+    "2026-11-06": {
+      "decisions": {
+        "doug-sahm": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Sir Douglas Quintet leader; key figure in Tex-Mex and country rock.",
+          "rmn": true
+        },
+        "eugene-pitt": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Doo-wop singer; fame level too low for both pages.",
+          "rmn": false
+        },
+        "george-young": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Easybeats founder and AC/DC producer; essential classic rock figure.",
+          "rmn": true
+        },
+        "glenn-frey": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Eagles co-founder and household name; central to classic and country rock.",
+          "rmn": true
+        },
+        "jim-pike": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Vocal pop; genre and fame level do not meet requirements.",
+          "rmn": false
+        },
+        "p-j-proby": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "60s rock and roll/pop singer; fits RMN's looser rock criteria.",
+          "rmn": true
+        },
+        "paul-gilbert": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Mr. Big guitarist; famous in hard rock circles but not Deadikace level.",
+          "rmn": true
+        },
+        "ray-conniff": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Big Band and easy listening; not a rock-related genre.",
+          "rmn": false
+        },
+        "stonewall-jackson": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Pure honky-tonk country; not a rock-related genre for either page.",
+          "rmn": false
+        }
+      },
+      "failed": [
+        "glenn-frey",
+        "george-young"
+      ],
+      "plan": [
+        "glenn-frey",
+        "george-young",
+        "doug-sahm"
+      ],
+      "planned_at": "2026-11-06T14:59:04.368527",
+      "posted": [
+        "doug-sahm"
+      ]
     }
   },
-  "last_opener": "remembering",
+  "last_opener": "would_have_been",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
       "opener": "legendary_turns",
       "post_id": "105408620838450_1739585564836021",
       "posted_at": "2026-11-05T05:09:43.941516"
+    },
+    "doug-sahm:2026": {
+      "artist": "Doug Sahm",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Doug%20Sahm%20in%201973.jpg?width=1600",
+      "opener": "would_have_been",
+      "post_id": "105408620838450_1741262248001686",
+      "posted_at": "2026-11-06T15:01:32.270933",
+      "slot": "2026-11-06 16:00"
     },
     "ike-turner:2026": {
       "artist": "Ike Turner",
