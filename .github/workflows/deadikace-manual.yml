@@ -25,6 +25,10 @@ on:
         description: "Optional Deadikace article URL to post directly"
         required: false
         type: string
+      slot:
+        description: "Set automatically by the slot trigger (HH:MM French time). Leave empty."
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -64,4 +68,5 @@ jobs:
           SCHEDULE_CRON:           ${{ github.event.schedule }}
           TARGET_PAGE: "DEADIKACE"
           POST_KIND: "news"
+          SCHEDULE_SLOT: ${{ github.event.inputs.slot || '' }}
           MANUAL_ARTICLE_URL:      ${{ github.event.inputs.article_url || '' }}

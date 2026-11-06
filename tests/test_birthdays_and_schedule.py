@@ -320,6 +320,43 @@ class ScheduleTests(unittest.TestCase):
                                                       slept.append, agent.PAGE_A))
         self.assertEqual(0, agent.wait_for_slot_time("", early, slept.append, agent.PAGE_A))
 
+    def test_worker_slots_match_agent_schedule(self):
+        js = (ROOT / "cloudflare" / "slot-trigger-worker.js").read_text()
+        worker = dict(re.findall(r'"(\d\d:\d\d)": "(news|birthday)"', js))
+        self.assertEqual(dict(agent.SCHEDULE_SLOTS[agent.PAGE_A]), worker)
+        self.assertEqual(agent.SCHEDULE_SLOTS[agent.PAGE_A], agent.SCHEDULE_SLOTS[agent.PAGE_DEADIKACE])
+
+    def test_slot_input_sets_kind(self):
+        with mock.patch.dict(os.environ, {"SCHEDULE_SLOT": "15:00", "SCHEDULE_CRON": ""}):
+            self.assertEqual(("15:00", "news"), agent.current_slot(agent.PAGE_A))
+        with mock.patch.dict(os.environ, {"SCHEDULE_SLOT": "13:00", "SCHEDULE_CRON": ""}):
+            self.assertEqual(("13:00", "birthday"), agent.current_slot(agent.PAGE_DEADIKACE))
+
+    def test_late_runs_are_skipped_not_posted_at_wrong_time(self):
+        from zoneinfo import ZoneInfo
+        tz = ZoneInfo("Europe/Paris")
+        with mock.patch.dict(os.environ, {"SCHEDULE_SLOT": "", "SCHEDULE_CRON": "57 0 * 1-3,10-12 *"}):
+            # The 02:00 slot started by GitHub at 08:26 (what happened on 2026-11-06).
+            ok, _ = agent.slot_guard([{}], datetime(2026, 11, 6, 8, 26, tzinfo=tz))
+            self.assertFalse(ok)
+            ok, key = agent.slot_guard([{}], datetime(2026, 11, 6, 1, 58, tzinfo=tz))
+            self.assertTrue(ok)
+            self.assertEqual("2026-11-06 02:00", key)
+
+    def test_each_slot_posts_once(self):
+        from zoneinfo import ZoneInfo
+        now = datetime(2026, 11, 6, 14, 58, tzinfo=ZoneInfo("Europe/Paris"))
+        history = {"u": {"posted_at": "x", "slot": "2026-11-06 15:00"}}
+        with mock.patch.dict(os.environ, {"SCHEDULE_SLOT": "15:00", "SCHEDULE_CRON": ""}):
+            self.assertEqual((False, None), agent.slot_guard([history], now))
+            self.assertTrue(agent.slot_guard([{}], now)[0])
+
+    def test_slot_just_after_midnight_belongs_to_the_right_night(self):
+        from zoneinfo import ZoneInfo
+        tz = ZoneInfo("Europe/Paris")
+        self.assertEqual("2026-11-07 00:30", agent.slot_key("00:30", datetime(2026, 11, 7, 0, 27, tzinfo=tz)))
+        self.assertEqual("2026-11-06 23:00", agent.slot_key("23:00", datetime(2026, 11, 7, 0, 10, tzinfo=tz)))
+
     def test_gap_guard_waits_only_when_posts_would_bunch(self):
         now = datetime(2026, 11, 5, 16, 0)
         slept = []

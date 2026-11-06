@@ -23,8 +23,14 @@ and Aerosmith Hollywood Bowl posts).
 | 04:00 | News 6 |
 
 A slot with nothing to post (no more birthdays, or no article strong enough)
-is skipped. Each job starts 3 minutes early (GitHub delays jobs scheduled on
-the hour), prepares the post, then publishes on the round time.
+is skipped.
+
+**Timing:** GitHub's own scheduler started jobs 4-7 hours late, so slots are
+triggered by a Cloudflare Worker (`cloudflare/slot-trigger-worker.js`, setup
+steps at the top of the file) 3 minutes before each slot; the job prepares the
+post and publishes on the round time. GitHub's schedule remains as a backup,
+but any run more than 30 minutes late for its slot is skipped, and each slot
+is posted at most once per page.
 
 **Which article gets posted:** every eligible Deadikace article is scored 1–10
 for likely Facebook engagement (big legend + high-stakes angle score highest),

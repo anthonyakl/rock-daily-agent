@@ -345,6 +345,7 @@ def load_birthday_history(page):
 
 
 def save_birthday_history(page, history, keep_days=21):
+    history.pop("_current_slot", None)
     days = sorted(history.get("days", {}))
     for old in days[:-keep_days]:
         history["days"].pop(old, None)
@@ -1294,6 +1295,7 @@ def publish(page, profile, caption, image_bytes, history, day, opener_kind, imag
     history["log"][f"{profile['slug']}:{day.year}"] = {
         "posted_at": now, "artist": profile["name"], "opener": opener_kind, "post_id": post_id,
         "image_url": image_url,
+        "slot": history.pop("_current_slot", None),
     }
     day_state = history["days"].setdefault(day.isoformat(), {"plan": [], "posted": [], "failed": []})
     if profile["slug"] not in day_state["posted"]:
@@ -1393,6 +1395,11 @@ def run_scheduled(page):
     pa = _agent()
     day = today_new_york()
     history = load_birthday_history(page)
+    proceed, key = pa.slot_guard([history.get("log", {})])
+    if not proceed:
+        return
+    if key:
+        history["_current_slot"] = key
     state = history["days"].setdefault(day.isoformat(), {"plan": [], "posted": [], "failed": []})
     state.setdefault("posted", [])
     state.setdefault("failed", [])

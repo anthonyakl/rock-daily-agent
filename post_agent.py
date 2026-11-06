@@ -2041,7 +2041,7 @@ CAPTION_MAX_OUTPUT_TOKENS = 2048
 
 # Rejected-caption retries and Google-side outage retries are tracked
 # separately: a bad caption should not eat the budget reserved for 503s.
-CAPTION_QUALITY_RETRIES = 3
+CAPTION_QUALITY_RETRIES = 4
 CAPTION_TRANSIENT_RETRIES = 5
 TRANSIENT_RETRY_WAITS = [5, 10, 20, 30, 45]
 TRANSIENT_HTTP_STATUSES = {429, 500, 502, 503, 504}
@@ -3304,31 +3304,109 @@ def scheduled_run_is_out_of_season(target_page=None, now_utc=None):
     return hhmm is None
 
 
-def wait_for_slot_time(cron=None, now=None, sleep=time.sleep, target_page=None):
-    """
-    Scheduled runs only: hold the post until the slot's round time (e.g.
-    15:00 French time). A run that starts late posts immediately.
-    """
-    cron = os.environ.get("SCHEDULE_CRON", "") if cron is None else cron
-    if not cron:
-        return 0
+# GitHub's own scheduler turned out to be unreliable for this repository:
+# on 2026-11-05/06 scheduled runs started 4-7 hours late (the 02:00 slot ran
+# at 08:30, the 04:00 slot at 10:57). Slots are therefore triggered on time by
+# an external Cloudflare Worker (cloudflare/slot-trigger-worker.js) that calls
+# workflow_dispatch with `slot=HH:MM`. GitHub's schedule stays only as a
+# backup, and ANY run more than MAX_SLOT_LATENESS_MINUTES after its slot is
+# skipped instead of posting at a wrong time. Each slot is posted once at
+# most (the Worker run and a backup run cannot both post).
+MAX_SLOT_LATENESS_MINUTES = 30
+
+
+def _paris_now(now=None):
     from zoneinfo import ZoneInfo
     tz = ZoneInfo(SCHEDULE_TIMEZONE)
-    now = now or datetime.now(tz)
-    hhmm, _ = _slot_for_cron(TARGET_PAGE if target_page is None else target_page, cron,
-                             now.astimezone(ZoneInfo("UTC")))
-    if not hhmm:
-        return 0
+    return now.astimezone(tz) if now else datetime.now(tz)
+
+
+def current_slot(target_page=None, now=None):
+    """(HH:MM, kind) of the slot this run belongs to, or (None, None) for manual runs."""
+    slot = os.environ.get("SCHEDULE_SLOT", "").strip()
+    page = PAGE_A if (TARGET_PAGE if target_page is None else target_page) == PAGE_A else PAGE_DEADIKACE
+    if slot:
+        for hhmm, kind in SCHEDULE_SLOTS[page]:
+            if hhmm == slot:
+                return hhmm, kind
+        return None, None
+    cron = os.environ.get("SCHEDULE_CRON", "").strip()
+    if cron:
+        from zoneinfo import ZoneInfo
+        return _slot_for_cron(page, cron, _paris_now(now).astimezone(ZoneInfo("UTC")))
+    return None, None
+
+
+def slot_datetime(hhmm, now=None):
+    """The occurrence of a French-time slot this run belongs to."""
+    now = _paris_now(now)
     hour, minute = (int(x) for x in hhmm.split(":"))
     target = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
-    if (target - now).total_seconds() < -12 * 3600:   # slot just after midnight
+    if (target - now).total_seconds() > 20 * 60:      # e.g. 23:58 run for the 00:30 slot is fine,
+        target -= timedelta(days=1)                   # but a 00:40 run belongs to yesterday's 23:00
+    elif (target - now).total_seconds() < -12 * 3600:
         target += timedelta(days=1)
-    wait = (target - now).total_seconds()
+    return target
+
+
+def slot_key(hhmm, now=None):
+    return f"{slot_datetime(hhmm, now):%Y-%m-%d} {hhmm}"
+
+
+def slot_lateness_minutes(hhmm, now=None):
+    return (_paris_now(now) - slot_datetime(hhmm, now)).total_seconds() / 60
+
+
+def slot_already_done(key, *histories):
+    for history in histories:
+        for entry in (history or {}).values():
+            if isinstance(entry, dict) and entry.get("slot") == key:
+                return True
+    return False
+
+
+def wait_for_slot_time(cron=None, now=None, sleep=time.sleep, target_page=None):
+    """
+    Slot runs only: hold the post until the slot's round time (e.g. 15:00
+    French time). Late runs post immediately (very late ones were already
+    skipped by the lateness guard).
+    """
+    if cron is not None:
+        from zoneinfo import ZoneInfo
+        hhmm, _ = _slot_for_cron(PAGE_A if (TARGET_PAGE if target_page is None else target_page) == PAGE_A
+                                 else PAGE_DEADIKACE, cron,
+                                 _paris_now(now).astimezone(ZoneInfo("UTC"))) if cron else (None, None)
+    else:
+        hhmm, _ = current_slot(target_page, now)
+    if not hhmm:
+        return 0
+    now = _paris_now(now)
+    wait = (slot_datetime(hhmm, now) - now).total_seconds()
     if wait <= 0 or wait > MAX_SLOT_WAIT_MINUTES * 60:
         return 0
     print(f"[schedule] Waiting {wait:.0f}s to publish at {hhmm} French time", flush=True)
     sleep(wait)
     return wait
+
+
+def slot_guard(history_sets, now=None):
+    """
+    Returns (proceed, slot_key_or_None). Skips runs that are too late for
+    their slot, and slots that were already posted by another run.
+    """
+    hhmm, _ = current_slot(now=now)
+    if not hhmm:
+        return True, None
+    late = slot_lateness_minutes(hhmm, now)
+    if late > MAX_SLOT_LATENESS_MINUTES:
+        print(f"[schedule] This run is {late:.0f} minutes late for the {hhmm} slot "
+              f"(GitHub started it late) — skipping instead of posting at the wrong time.")
+        return False, None
+    key = slot_key(hhmm, now)
+    if slot_already_done(key, *history_sets):
+        print(f"[schedule] The {hhmm} slot was already posted by another run — nothing to do.")
+        return False, None
+    return True, key
 
 
 def resolve_post_kind(target_page=None):
@@ -3339,6 +3417,9 @@ def resolve_post_kind(target_page=None):
         return explicit
     if MANUAL_ARTICLE_URL:
         return "news"
+    _, slot_kind = current_slot(page)
+    if slot_kind:
+        return slot_kind
     cron = os.environ.get("SCHEDULE_CRON", "").strip()
     if cron:
         kind = slot_kind_for_cron(page, cron)
@@ -3461,6 +3542,14 @@ def main():
 
     kind = resolve_post_kind()
     print(f"[agent] Post kind: {kind}")
+    hhmm, slot_kind = current_slot()
+    if hhmm:
+        print(f"[schedule] Slot {hhmm} French time ({slot_kind})")
+        if slot_lateness_minutes(hhmm) > MAX_SLOT_LATENESS_MINUTES:
+            print(f"[schedule] This run started {slot_lateness_minutes(hhmm):.0f} minutes after "
+                  f"the {hhmm} slot (GitHub started it late) — skipping instead of posting "
+                  f"at the wrong time.")
+            return
     if kind == "birthday":
         import birthday_agent
         birthday_agent.run()
@@ -3534,6 +3623,9 @@ def main():
     except Exception as e:
         print(f"[schedule] Could not read birthday history for spacing: {e}")
         birthday_history = {}
+    proceed, this_slot = slot_guard([posted])
+    if not proceed:
+        return
     wait_for_post_gap(last_post_time(posted, birthday_history))
     wait_for_slot_time()
 
@@ -3551,6 +3643,7 @@ def main():
             "title": article["title"],
             "artist": article.get("_main_artist", ""),
             "score": article.get("_engagement"),
+            "slot": this_slot,
         }
         save_posted(posted, TARGET_PAGE)
         commit_posted_history(TARGET_PAGE)  # raises loudly on failure

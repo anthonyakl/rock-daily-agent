@@ -20,6 +20,11 @@ on:
     - cron: "57 1 * 3-10 *"   # 04:00 French time (summer, UTC+2)
 
   workflow_dispatch:
+    inputs:
+      slot:
+        description: "Set automatically by the slot trigger (HH:MM French time). Leave empty."
+        required: false
+        type: string
 
 permissions:
   contents: write          # commits posted_articles_A.json back to the repo
@@ -58,3 +63,4 @@ jobs:
           SCHEDULE_CRON:           ${{ github.event.schedule }}
           TARGET_PAGE: "A"
           POST_KIND: "news"
+          SCHEDULE_SLOT: ${{ github.event.inputs.slot || '' }}
