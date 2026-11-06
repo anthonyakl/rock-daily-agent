@@ -53,11 +53,12 @@
       "posted": [
         "art-garfunkel",
         "bryan-adams",
-        "ike-turner"
+        "ike-turner",
+        "peter-noone"
       ]
     }
   },
-  "last_opener": "would_have_been",
+  "last_opener": "turns_today",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -78,6 +79,13 @@
       "opener": "would_have_been",
       "post_id": "126970343838153_122284253084060884",
       "posted_at": "2026-11-05T22:49:53.674285"
+    },
+    "peter-noone:2026": {
+      "artist": "Peter Noone",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Peter%20Noone.jpg?width=1600",
+      "opener": "turns_today",
+      "post_id": "126970343838153_122284260632060884",
+      "posted_at": "2026-11-06T01:02:25.196262"
     }
   }
 }
