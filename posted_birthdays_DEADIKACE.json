@@ -158,11 +158,12 @@
       ],
       "planned_at": "2026-11-07T11:58:53.866228",
       "posted": [
-        "joni-mitchell"
+        "joni-mitchell",
+        "johnny-rivers"
       ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "happy_birthday",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -184,6 +185,14 @@
       "opener": "remembering",
       "post_id": "105408620838450_1740224634772114",
       "posted_at": "2026-11-05T17:37:35.440662"
+    },
+    "johnny-rivers:2026": {
+      "artist": "Johnny Rivers",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Johnny%20Rivers%201975.JPG?width=1600",
+      "opener": "happy_birthday",
+      "post_id": "105408620838450_1742420824552495",
+      "posted_at": "2026-11-07T15:01:13.246905",
+      "slot": "2026-11-07 16:00"
     },
     "joni-mitchell:2026": {
       "artist": "Joni Mitchell",
