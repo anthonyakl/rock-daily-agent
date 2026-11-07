@@ -130,9 +130,46 @@
         "doug-sahm",
         "paul-gilbert"
       ]
+    },
+    "2026-11-07": {
+      "decisions": {
+        "al-hirt": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Dixieland jazz trumpeter, genre not relevant to rock pages.",
+          "rmn": false
+        },
+        "dee-clark": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Known primarily for 'Raindrops', fame too low for either page.",
+          "rmn": false
+        },
+        "johnny-rivers": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Major 1960s/70s rock and roll hitmaker with classic rock and blues-rock credentials.",
+          "rmn": true
+        },
+        "joni-mitchell": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Legendary singer-songwriter and folk-rock pioneer, absolute household name.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "joni-mitchell",
+        "johnny-rivers"
+      ],
+      "planned_at": "2026-11-07T12:00:18.901692",
+      "posted": [
+        "joni-mitchell"
+      ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "turns_today",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -161,6 +198,14 @@
       "opener": "would_have_been",
       "post_id": "126970343838153_122284253084060884",
       "posted_at": "2026-11-05T22:49:53.674285"
+    },
+    "joni-mitchell:2026": {
+      "artist": "Joni Mitchell",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Joni%20Mitchell%201143%2002.jpg?width=1600",
+      "opener": "turns_today",
+      "post_id": "126970343838153_122284485422060884",
+      "posted_at": "2026-11-07T12:02:45.826942",
+      "slot": "2026-11-07 13:00"
     },
     "paul-gilbert:2026": {
       "artist": "Paul Gilbert",
