@@ -165,11 +165,12 @@
       ],
       "planned_at": "2026-11-07T12:00:18.901692",
       "posted": [
-        "joni-mitchell"
+        "joni-mitchell",
+        "johnny-rivers"
       ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "happy_birthday",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -198,6 +199,14 @@
       "opener": "would_have_been",
       "post_id": "126970343838153_122284253084060884",
       "posted_at": "2026-11-05T22:49:53.674285"
+    },
+    "johnny-rivers:2026": {
+      "artist": "Johnny Rivers",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Johnny-Rivers-1975.jpg",
+      "opener": "happy_birthday",
+      "post_id": "126970343838153_122284502228060884",
+      "posted_at": "2026-11-07T15:01:33.023424",
+      "slot": "2026-11-07 16:00"
     },
     "joni-mitchell:2026": {
       "artist": "Joni Mitchell",
