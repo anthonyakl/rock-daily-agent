@@ -123,9 +123,46 @@
       "posted": [
         "doug-sahm"
       ]
+    },
+    "2026-11-07": {
+      "decisions": {
+        "al-hirt": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Famous jazz/dixieland trumpeter, but genres are not rock-related.",
+          "rmn": false
+        },
+        "dee-clark": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Known for million-seller 'Raindrops'; fits RMN's looser rock/soul criteria.",
+          "rmn": true
+        },
+        "johnny-rivers": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Famous rock and roll/blues rock artist with multiple major 1960s hits.",
+          "rmn": true
+        },
+        "joni-mitchell": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Legendary singer-songwriter and folk icon; household name and highly influential.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "joni-mitchell",
+        "johnny-rivers"
+      ],
+      "planned_at": "2026-11-07T11:58:53.866228",
+      "posted": [
+        "joni-mitchell"
+      ]
     }
   },
-  "last_opener": "would_have_been",
+  "last_opener": "turns_today",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -147,6 +184,14 @@
       "opener": "remembering",
       "post_id": "105408620838450_1740224634772114",
       "posted_at": "2026-11-05T17:37:35.440662"
+    },
+    "joni-mitchell:2026": {
+      "artist": "Joni Mitchell",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Joni-Mitchell-2021-Kennedy-Center-Honors-cropped-769x1024.jpg",
+      "opener": "turns_today",
+      "post_id": "105408620838450_1742253137902597",
+      "posted_at": "2026-11-07T12:01:11.360950",
+      "slot": "2026-11-07 13:00"
     }
   }
 }
