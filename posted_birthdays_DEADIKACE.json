@@ -209,11 +209,12 @@
       ],
       "planned_at": "2026-11-08T11:58:53.727714",
       "posted": [
-        "bonnie-raitt"
+        "bonnie-raitt",
+        "roy-wood"
       ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "legendary_turns",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -259,6 +260,14 @@
       "post_id": "105408620838450_1742253137902597",
       "posted_at": "2026-11-07T12:01:11.360950",
       "slot": "2026-11-07 13:00"
+    },
+    "roy-wood:2026": {
+      "artist": "Roy Wood",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Roy%20Wood%20in%20December%202010.jpg?width=1600",
+      "opener": "legendary_turns",
+      "post_id": "105408620838450_1743757271085517",
+      "posted_at": "2026-11-08T17:31:13.957024",
+      "slot": "2026-11-08 18:30"
     }
   }
 }
