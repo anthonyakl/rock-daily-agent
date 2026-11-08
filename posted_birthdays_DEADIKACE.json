@@ -161,15 +161,73 @@
         "joni-mitchell",
         "johnny-rivers"
       ]
+    },
+    "2026-11-08": {
+      "decisions": {
+        "bonnie-bramlett": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Key figure in Delaney & Bonnie; central to classic rock and blue-eyed soul.",
+          "rmn": true
+        },
+        "bonnie-raitt": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Household name, Grammy winner, and legend of blues, folk, and rock music.",
+          "rmn": true
+        },
+        "gerald-alston": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Lead singer of The Manhattans; pure R&B/Soul is outside the rock scope.",
+          "rmn": false
+        },
+        "minnie-riperton": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Famous soul singer but genres (disco, funk, soul) are not rock-related.",
+          "rmn": false
+        },
+        "rickie-lee-jones": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Famous for 'Chuck E.'s in Love'; genre-blending style fits RMN but not Deadikace.",
+          "rmn": true
+        },
+        "roy-wood": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Co-founder of ELO and The Move; highly influential figure in progressive and glam rock.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "bonnie-raitt",
+        "roy-wood",
+        "bonnie-bramlett"
+      ],
+      "planned_at": "2026-11-08T11:58:53.727714",
+      "posted": [
+        "bonnie-raitt"
+      ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "turns_today",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
       "opener": "legendary_turns",
       "post_id": "105408620838450_1739585564836021",
       "posted_at": "2026-11-05T05:09:43.941516"
+    },
+    "bonnie-raitt:2026": {
+      "artist": "Bonnie Raitt",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Bonnie%20Raitt%20%282087274657%29.jpg?width=1600",
+      "opener": "turns_today",
+      "post_id": "105408620838450_1743422847785626",
+      "posted_at": "2026-11-08T12:01:15.979023",
+      "slot": "2026-11-08 13:00"
     },
     "doug-sahm:2026": {
       "artist": "Doug Sahm",
