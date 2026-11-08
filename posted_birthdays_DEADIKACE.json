@@ -210,17 +210,26 @@
       "planned_at": "2026-11-08T11:58:53.727714",
       "posted": [
         "bonnie-raitt",
-        "roy-wood"
+        "roy-wood",
+        "bonnie-bramlett"
       ]
     }
   },
-  "last_opener": "legendary_turns",
+  "last_opener": "happy_birthday",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
       "opener": "legendary_turns",
       "post_id": "105408620838450_1739585564836021",
       "posted_at": "2026-11-05T05:09:43.941516"
+    },
+    "bonnie-bramlett:2026": {
+      "artist": "Bonnie Bramlett",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Bonnie%20Bramlett%20%287314671558%29.jpg?width=1600",
+      "opener": "happy_birthday",
+      "post_id": "105408620838450_1744044191056825",
+      "posted_at": "2026-11-08T23:31:13.355063",
+      "slot": "2026-11-09 00:30"
     },
     "bonnie-raitt:2026": {
       "artist": "Bonnie Raitt",
