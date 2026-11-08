@@ -218,17 +218,26 @@
       "planned_at": "2026-11-08T11:58:49.044770",
       "posted": [
         "bonnie-raitt",
-        "roy-wood"
+        "roy-wood",
+        "bonnie-bramlett"
       ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "legendary_turns",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
       "opener": "turns_today",
       "post_id": "126970343838153_122284169522060884",
       "posted_at": "2026-11-05T05:44:48.207623"
+    },
+    "bonnie-bramlett:2026": {
+      "artist": "Bonnie Bramlett",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Bonnie_Bramlett_28731467155829-2-685x1024.jpg",
+      "opener": "legendary_turns",
+      "post_id": "126970343838153_122284793216060884",
+      "posted_at": "2026-11-08T20:31:08.111633",
+      "slot": "2026-11-08 21:30"
     },
     "bonnie-raitt:2026": {
       "artist": "Bonnie Raitt",
