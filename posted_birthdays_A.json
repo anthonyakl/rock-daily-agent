@@ -168,15 +168,74 @@
         "joni-mitchell",
         "johnny-rivers"
       ]
+    },
+    "2026-11-08": {
+      "decisions": {
+        "bonnie-bramlett": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Iconic blue-eyed soul and classic rock singer from Delaney & Bonnie.",
+          "rmn": true
+        },
+        "bonnie-raitt": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Household name, Grammy winner, and legend of blues, folk, and rock music.",
+          "rmn": true
+        },
+        "gerald-alston": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Lead singer of The Manhattans; pure R&B/Soul is outside the rock scope.",
+          "rmn": false
+        },
+        "minnie-riperton": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Soul and disco singer; genres are not rock-related enough for either page.",
+          "rmn": false
+        },
+        "rickie-lee-jones": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Famous for 'Chuck E.'s in Love'; genre-blending style fits RMN but not Deadikace.",
+          "rmn": true
+        },
+        "roy-wood": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Co-founder of ELO and The Move; highly influential figure in progressive and glam rock.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "bonnie-raitt",
+        "roy-wood",
+        "bonnie-bramlett",
+        "rickie-lee-jones"
+      ],
+      "planned_at": "2026-11-08T11:58:49.044770",
+      "posted": [
+        "bonnie-raitt"
+      ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "turns_today",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
       "opener": "turns_today",
       "post_id": "126970343838153_122284169522060884",
       "posted_at": "2026-11-05T05:44:48.207623"
+    },
+    "bonnie-raitt:2026": {
+      "artist": "Bonnie Raitt",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Bonnie%20Raitt%20%282087274657%29.jpg?width=1600",
+      "opener": "turns_today",
+      "post_id": "126970343838153_122284668530060884",
+      "posted_at": "2026-11-08T12:01:12.591211",
+      "slot": "2026-11-08 13:00"
     },
     "bryan-adams:2026": {
       "artist": "Bryan Adams",
