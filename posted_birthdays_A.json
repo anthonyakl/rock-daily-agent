@@ -219,11 +219,12 @@
       "posted": [
         "bonnie-raitt",
         "roy-wood",
-        "bonnie-bramlett"
+        "bonnie-bramlett",
+        "rickie-lee-jones"
       ]
     }
   },
-  "last_opener": "legendary_turns",
+  "last_opener": "turns_today",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -299,6 +300,14 @@
       "opener": "turns_today",
       "post_id": "126970343838153_122284260632060884",
       "posted_at": "2026-11-06T01:02:25.196262"
+    },
+    "rickie-lee-jones:2026": {
+      "artist": "Rickie Lee Jones",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Rickie%20Lee%20Jones%20at%20French%20Quarter%20Festival%202022%20-%2003.jpg?width=1600",
+      "opener": "turns_today",
+      "post_id": "126970343838153_122284842818060884",
+      "posted_at": "2026-11-08T23:31:11.790601",
+      "slot": "2026-11-09 00:30"
     },
     "roy-wood:2026": {
       "artist": "Roy Wood",
