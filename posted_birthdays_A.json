@@ -222,6 +222,68 @@
         "bonnie-bramlett",
         "rickie-lee-jones"
       ]
+    },
+    "2026-11-09": {
+      "decisions": {
+        "alan-gratzer": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Founding drummer of REO Speedwagon; arena rock is RMN material only.",
+          "rmn": true
+        },
+        "joe-bouchard": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Original bassist for Blue Oyster Cult; famous for hits but a side member.",
+          "rmn": true
+        },
+        "lee-graziano": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Drummer for The American Breed; fame level below the required threshold.",
+          "rmn": false
+        },
+        "mark-speer": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Modern psych-funk guitarist; fame level too low for these specific classic-rock pages.",
+          "rmn": false
+        },
+        "mary-travers": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Household name legend of the 1960s folk revival and Peter, Paul and Mary.",
+          "rmn": true
+        },
+        "susan-tedeschi": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Modern blues-rock and Americana icon; highly relevant to the core audience.",
+          "rmn": true
+        },
+        "tom-fogerty": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Rhythm guitarist for CCR; Hall of Fame member and classic rock staple.",
+          "rmn": true
+        }
+      },
+      "failed": [
+        "mary-travers",
+        "tom-fogerty",
+        "susan-tedeschi",
+        "alan-gratzer",
+        "joe-bouchard"
+      ],
+      "plan": [
+        "mary-travers",
+        "tom-fogerty",
+        "susan-tedeschi",
+        "alan-gratzer",
+        "joe-bouchard"
+      ],
+      "planned_at": "2026-11-09T11:58:54.671818",
+      "posted": []
     }
   },
   "last_opener": "turns_today",
