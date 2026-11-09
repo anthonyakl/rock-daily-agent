@@ -213,6 +213,64 @@
         "roy-wood",
         "bonnie-bramlett"
       ]
+    },
+    "2026-11-09": {
+      "decisions": {
+        "alan-gratzer": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "REO Speedwagon founder; arena rock is RMN material but not Deadikace.",
+          "rmn": true
+        },
+        "joe-bouchard": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Blue Oyster Cult bassist; famous band but side member; RMN only.",
+          "rmn": true
+        },
+        "lee-graziano": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Member of The American Breed; fame level too low for either page.",
+          "rmn": false
+        },
+        "mark-speer": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Khruangbin guitarist; niche modern act; fame level too low for these pages.",
+          "rmn": false
+        },
+        "mary-travers": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Household name of 60s folk; central to Deadikace and RMN audiences.",
+          "rmn": true
+        },
+        "susan-tedeschi": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Modern blues-rock and Americana icon; highly relevant to both pages.",
+          "rmn": true
+        },
+        "tom-fogerty": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "CCR rhythm guitarist; Hall of Fame member; core classic rock artist.",
+          "rmn": true
+        }
+      },
+      "failed": [
+        "mary-travers",
+        "tom-fogerty",
+        "susan-tedeschi"
+      ],
+      "plan": [
+        "mary-travers",
+        "tom-fogerty",
+        "susan-tedeschi"
+      ],
+      "planned_at": "2026-11-09T11:58:51.534485",
+      "posted": []
     }
   },
   "last_opener": "happy_birthday",
