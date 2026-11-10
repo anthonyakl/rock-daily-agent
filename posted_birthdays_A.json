@@ -284,9 +284,50 @@
       ],
       "planned_at": "2026-11-09T11:58:54.671818",
       "posted": []
+    },
+    "2026-11-10": {
+      "decisions": {
+        "dave-loggins": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Singer-songwriter known for the classic hit Please Come to Boston.",
+          "rmn": true
+        },
+        "donna-fargo": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Country-pop artist; genre not suitable for these rock-focused pages.",
+          "rmn": false
+        },
+        "glenn-buxton": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Lead guitarist for Alice Cooper; Rock and Roll Hall of Fame inductee.",
+          "rmn": true
+        },
+        "ronnie-hammond": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Lead singer of Atlanta Rhythm Section; voice of several major 70s rock hits.",
+          "rmn": true
+        }
+      },
+      "failed": [
+        "glenn-buxton",
+        "ronnie-hammond"
+      ],
+      "plan": [
+        "glenn-buxton",
+        "ronnie-hammond",
+        "dave-loggins"
+      ],
+      "planned_at": "2026-11-10T11:59:32.094426",
+      "posted": [
+        "dave-loggins"
+      ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "remembering",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -316,6 +357,14 @@
       "opener": "happy_birthday",
       "post_id": "126970343838153_122284232828060884",
       "posted_at": "2026-11-05T17:40:02.133657"
+    },
+    "dave-loggins:2026": {
+      "artist": "Dave Loggins",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/1000x1000-000000-80-0-0-154.jpg",
+      "opener": "remembering",
+      "post_id": "126970343838153_122285113658060884",
+      "posted_at": "2026-11-10T12:01:11.611758",
+      "slot": "2026-11-10 13:00"
     },
     "doug-sahm:2026": {
       "artist": "Doug Sahm",
