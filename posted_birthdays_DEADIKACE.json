@@ -271,6 +271,42 @@
       ],
       "planned_at": "2026-11-09T11:58:51.534485",
       "posted": []
+    },
+    "2026-11-10": {
+      "decisions": {
+        "dave-loggins": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Singer-songwriter known for 'Please Come to Boston'; soft rock and pop-rock relevance.",
+          "rmn": true
+        },
+        "donna-fargo": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Country pop artist; genre not suitable for rock-focused pages.",
+          "rmn": false
+        },
+        "glenn-buxton": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Lead guitarist for Alice Cooper; Rock and Roll Hall of Fame inductee.",
+          "rmn": true
+        },
+        "ronnie-hammond": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Lead singer of Atlanta Rhythm Section; voice of several 70s rock hits.",
+          "rmn": true
+        }
+      },
+      "failed": [
+        "glenn-buxton"
+      ],
+      "plan": [
+        "glenn-buxton"
+      ],
+      "planned_at": "2026-11-10T11:58:49.995176",
+      "posted": []
     }
   },
   "last_opener": "happy_birthday",
