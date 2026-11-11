@@ -307,6 +307,68 @@
       ],
       "planned_at": "2026-11-10T11:58:49.995176",
       "posted": []
+    },
+    "2026-11-11": {
+      "decisions": {
+        "chris-dreja": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Yardbirds rhythm guitarist and Rock Hall inductee; core classic rock legend.",
+          "rmn": true
+        },
+        "jim-peterik": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Survivor founder and songwriter for 38 Special; AOR/Arena rock is RMN only.",
+          "rmn": true
+        },
+        "lavern-baker": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Rock Hall of Fame R&B and rock & roll pioneer; highly influential.",
+          "rmn": true
+        },
+        "mac-kissoon": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Pop/Soul singer; fame level too low and genre not rock-related.",
+          "rmn": false
+        },
+        "marshall-crenshaw": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Power pop and college rock favorite; fame level fits RMN criteria.",
+          "rmn": true
+        },
+        "paul-cowsill": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Member of The Cowsills; 60s pop-rock fits RMN but not Deadikace.",
+          "rmn": true
+        },
+        "roger-lavern": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Side member of The Tornados; fame level too low for both pages.",
+          "rmn": false
+        },
+        "vincent-martell": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Vanilla Fudge guitarist; famous for 'You Keep Me Hangin' On' cover.",
+          "rmn": true
+        }
+      },
+      "failed": [
+        "chris-dreja",
+        "lavern-baker"
+      ],
+      "plan": [
+        "chris-dreja",
+        "lavern-baker"
+      ],
+      "planned_at": "2026-11-11T11:58:57.396633",
+      "posted": []
     }
   },
   "last_opener": "happy_birthday",
