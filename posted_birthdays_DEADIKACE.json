@@ -359,16 +359,20 @@
           "rmn": true
         }
       },
-      "failed": [],
+      "failed": [
+        "chris-dreja"
+      ],
       "plan": [
         "chris-dreja",
         "lavern-baker"
       ],
       "planned_at": "2026-11-11T11:58:57.396633",
-      "posted": []
+      "posted": [
+        "lavern-baker"
+      ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "born_this_day",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -422,6 +426,14 @@
       "post_id": "105408620838450_1742253137902597",
       "posted_at": "2026-11-07T12:01:11.360950",
       "slot": "2026-11-07 13:00"
+    },
+    "lavern-baker:2026": {
+      "artist": "LaVern Baker",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/LaVern%20Baker%201956.jpg?width=1600",
+      "opener": "born_this_day",
+      "post_id": "105408620838450_1747397347388176",
+      "posted_at": "2026-11-11T17:34:18.257053",
+      "slot": "2026-11-11 18:30"
     },
     "roy-wood:2026": {
       "artist": "Roy Wood",
