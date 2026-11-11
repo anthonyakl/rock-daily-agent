@@ -377,7 +377,12 @@
           "rmn": true
         }
       },
-      "failed": [],
+      "failed": [
+        "chris-dreja",
+        "lavern-baker",
+        "marshall-crenshaw",
+        "vincent-martell"
+      ],
       "plan": [
         "jim-peterik",
         "chris-dreja",
