@@ -325,9 +325,73 @@
       "posted": [
         "dave-loggins"
       ]
+    },
+    "2026-11-11": {
+      "decisions": {
+        "chris-dreja": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Yardbirds rhythm guitarist and Rock Hall inductee; core classic rock and blues rock.",
+          "rmn": true
+        },
+        "jim-peterik": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Survivor founder and songwriter for 38 Special; AOR/Arena rock is not Deadikace material.",
+          "rmn": true
+        },
+        "lavern-baker": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Rock Hall of Fame inductee; essential early rock and roll and R&B pioneer.",
+          "rmn": true
+        },
+        "mac-kissoon": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Pop and soul singer; fame level too low and genre not rock-related.",
+          "rmn": false
+        },
+        "marshall-crenshaw": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Power pop and college rock songwriter; fame level and genre exclude from Deadikace.",
+          "rmn": true
+        },
+        "paul-cowsill": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Member of The Cowsills; 60s pop-rock fits RMN but not Deadikace.",
+          "rmn": true
+        },
+        "roger-lavern": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Keyboardist for The Tornados; fame level too low for both pages.",
+          "rmn": false
+        },
+        "vincent-martell": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Vanilla Fudge guitarist; moderately recognized for psychedelic rock hits but fame below 4.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "jim-peterik",
+        "chris-dreja",
+        "lavern-baker",
+        "marshall-crenshaw",
+        "vincent-martell"
+      ],
+      "planned_at": "2026-11-11T11:58:54.199416",
+      "posted": [
+        "jim-peterik"
+      ]
     }
   },
-  "last_opener": "remembering",
+  "last_opener": "happy_birthday",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -380,6 +444,14 @@
       "opener": "would_have_been",
       "post_id": "126970343838153_122284253084060884",
       "posted_at": "2026-11-05T22:49:53.674285"
+    },
+    "jim-peterik:2026": {
+      "artist": "Jim Peterik",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Peterik-Jim-2012-0403-852x1024.jpg",
+      "opener": "happy_birthday",
+      "post_id": "126970343838153_122285337866060884",
+      "posted_at": "2026-11-11T12:01:08.833683",
+      "slot": "2026-11-11 13:00"
     },
     "johnny-rivers:2026": {
       "artist": "Johnny Rivers",
