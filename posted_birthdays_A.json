@@ -377,7 +377,9 @@
           "rmn": true
         }
       },
-      "failed": [],
+      "failed": [
+        "chris-dreja"
+      ],
       "plan": [
         "jim-peterik",
         "chris-dreja",
@@ -387,11 +389,12 @@
       ],
       "planned_at": "2026-11-11T11:58:54.199416",
       "posted": [
-        "jim-peterik"
+        "jim-peterik",
+        "lavern-baker"
       ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "remembering",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -468,6 +471,14 @@
       "post_id": "126970343838153_122284485422060884",
       "posted_at": "2026-11-07T12:02:45.826942",
       "slot": "2026-11-07 13:00"
+    },
+    "lavern-baker:2026": {
+      "artist": "LaVern Baker",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/LaVern%20Baker%201956.jpg?width=1600",
+      "opener": "remembering",
+      "post_id": "126970343838153_122285389124060884",
+      "posted_at": "2026-11-11T17:36:12.021125",
+      "slot": "2026-11-11 18:30"
     },
     "paul-gilbert:2026": {
       "artist": "Paul Gilbert",
