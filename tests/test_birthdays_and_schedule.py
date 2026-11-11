@@ -144,9 +144,15 @@ class ImageRules(unittest.TestCase):
     def test_crop_floor(self):
         self.assertEqual(1067, bday.max_crop_height(1600, 1067))      # horizontal: full height
         self.assertEqual(2000, bday.max_crop_height(1600, 2000))      # exact 4:5
-        self.assertLess(bday.max_crop_height(645, 482), bday.MIN_SOURCE_CROP_HEIGHT)
-        # Deadikace's own 731x1024 profile photos are now allowed.
-        self.assertGreaterEqual(bday.max_crop_height(731, 1024), bday.MIN_SOURCE_CROP_HEIGHT)
+        # Big enough photos get the 4:5 portrait crop.
+        self.assertAlmostEqual(0.8, bday.output_plan(1600, 2000))
+        self.assertAlmostEqual(0.8, bday.output_plan(682, 768))     # LaVern Baker profile photo
+        # Smaller/landscape photos keep their own shape instead of being rejected.
+        self.assertAlmostEqual(960 / 638, bday.output_plan(960, 638))  # Susan Tedeschi
+        self.assertAlmostEqual(1.91, bday.output_plan(1024, 500))      # Glenn Buxton
+        # Genuinely tiny photos are still rejected.
+        self.assertIsNone(bday.output_plan(409, 500))
+        self.assertIsNone(bday.output_plan(188, 260))
 
     def test_search_results_need_positive_identification(self):
         img = Image.new("RGB", (1600, 2000))
@@ -220,6 +226,13 @@ class ImageRules(unittest.TestCase):
                 mock.patch.object(bday, "verify_image", return_value=verdict):
             _, info = bday.choose_birthday_image(p, prefer_second=True, avoid_urls=["u1"])
         self.assertEqual("u1", info["url"])
+
+    def test_landscape_photo_keeps_landscape_shape(self):
+        import io
+        out = Image.open(io.BytesIO(bday.render_birthday_visual(
+            Image.new("RGB", (1024, 500), (60, 60, 60)), profile("gram-parsons"), {})))
+        self.assertEqual(1080, out.size[0])
+        self.assertEqual(round(1080 / 1.91), out.size[1])
 
     def test_dead_artist_visual_gets_name_and_dates(self):
         p = profile("gram-parsons")

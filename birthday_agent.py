@@ -62,7 +62,9 @@ FONT_EXTRABOLD = os.path.join(ROOT, "assets", "fonts", "OpenSans-ExtraBold.ttf")
 PREVIEW_DIR = os.path.join(ROOT, "preview_out")
 
 CANVAS_W, CANVAS_H = 1080, 1350          # 4:5 portrait, like the reference posts
-MIN_SOURCE_CROP_HEIGHT = 850             # sharp-enough floor after the 4:5 crop
+MIN_SOURCE_CROP_HEIGHT = 750             # 4:5 portrait crop needs at least this many px tall
+MIN_SOURCE_WIDTH = 600                   # otherwise keep the photo's own shape if this wide
+MAX_LANDSCAPE_RATIO = 1.91               # widest image Facebook shows without cropping
 MIN_IMAGE_QUALITY = 6                    # Gemini 1-10 photo quality floor
 MAX_VISION_CHECKS = 8
 NEW_YORK = "America/New_York"
@@ -460,9 +462,9 @@ def collect_todays_profiles(day):
                   f"{profile.get('born')} is not {day:%B %d} (widget/profile mismatch)")
             continue
         if entry.get("born_year") and profile["born"].year != entry["born_year"]:
-            print(f"[birthday] skip {profile['slug']}: widget says born {entry['born_year']} but "
-                  f"profile says {profile['born'].year} — age would be unreliable")
-            continue
+            # The profile has the full date and matches today, so it wins.
+            print(f"[birthday] note {profile['slug']}: widget says born {entry['born_year']} but "
+                  f"the profile says {profile['born']:%B %d, %Y} — using the profile date")
         profiles.append(profile)
     return profiles
 
@@ -689,23 +691,70 @@ def _download(url, headers=None):
         return None
 
 
+def output_plan(w, h):
+    """
+    How a photo will be framed, or None if it is too small.
+    Prefer the 4:5 portrait crop (most feed space). Older artists often only
+    have smaller or landscape photos: those keep their own shape (clamped
+    between 4:5 and 1.91:1) instead of being rejected, as long as they are at
+    least MIN_SOURCE_WIDTH wide (at most ~1.8x enlargement).
+    """
+    if max_crop_height(w, h) >= MIN_SOURCE_CROP_HEIGHT:
+        return CANVAS_W / CANVAS_H
+    ratio = min(max(w / h, CANVAS_W / CANVAS_H), MAX_LANDSCAPE_RATIO)
+    usable_w = min(w, h * ratio)
+    return ratio if usable_w >= MIN_SOURCE_WIDTH else None
+
+
 def max_crop_height(w, h, ratio=CANVAS_W / CANVAS_H):
     """Height of the largest 4:5 crop that fits inside a w x h image."""
     return h if w / h >= ratio else w / ratio
 
 
-def wikidata_qid(name):
+def _wikidata_birth_dates(qids):
+    try:
+        r = requests.get("https://www.wikidata.org/w/api.php", params={
+            "action": "wbgetentities", "ids": "|".join(qids), "props": "claims", "format": "json",
+        }, headers={"User-Agent": COMMONS_UA}, timeout=20)
+        r.raise_for_status()
+        out = {}
+        for qid, ent in (r.json().get("entities") or {}).items():
+            for claim in (ent.get("claims") or {}).get("P569") or []:
+                value = (((claim.get("mainsnak") or {}).get("datavalue") or {}).get("value") or {})
+                match = re.match(r"\+?(\d{4})-(\d{2})-(\d{2})", value.get("time", ""))
+                if match:
+                    out.setdefault(qid, set()).add(tuple(int(x) for x in match.groups()))
+        return out
+    except Exception as e:
+        print(f"[image] Wikidata birth-date lookup failed: {e}")
+        return {}
+
+
+def wikidata_qid(name, born=None):
+    """
+    The Wikidata item for this musician. When the birth date is known it must
+    match: a name search alone once returned 'La Bolduc' (Mary Travers
+    Bolduc, a Quebec singer) for Mary Travers of Peter, Paul and Mary.
+    """
     try:
         r = requests.get("https://www.wikidata.org/w/api.php", params={
             "action": "wbsearchentities", "search": name, "language": "en",
-            "type": "item", "limit": 7, "format": "json",
+            "type": "item", "limit": 10, "format": "json",
         }, headers={"User-Agent": COMMONS_UA}, timeout=20)
         r.raise_for_status()
         music = re.compile(r"musician|singer|guitarist|bassist|drummer|keyboard|songwriter|"
                            r"rock|band|vocalist|composer|pianist|record producer", re.I)
-        for hit in r.json().get("search", []):
-            if music.search(hit.get("description", "") or ""):
-                return hit["id"]
+        hits = [h["id"] for h in r.json().get("search", [])
+                if music.search(h.get("description", "") or "")]
+        if not hits:
+            return None
+        if born is None:
+            return hits[0]
+        dates = _wikidata_birth_dates(hits)
+        for qid in hits:
+            if (born.year, born.month, born.day) in dates.get(qid, set()):
+                return qid
+        print(f"[image] Wikidata: no musician named {name} born {born} — skipping Commons")
     except Exception as e:
         print(f"[image] Wikidata lookup failed: {e}")
     return None
@@ -761,7 +810,7 @@ def commons_category_files(qid, limit=20):
             info = (page.get("imageinfo") or [{}])[0]
             if info.get("mime") not in ("image/jpeg", "image/png"):
                 continue
-            if max_crop_height(info.get("width") or 1, info.get("height") or 1) < MIN_SOURCE_CROP_HEIGHT:
+            if output_plan(info.get("width") or 1, info.get("height") or 1) is None:
                 continue
             out.append({"url": info.get("thumburl") or info.get("url"), "title": page.get("title", ""),
                         "source": info.get("descriptionurl", ""),
@@ -856,8 +905,8 @@ def assess_candidate(candidate, img, profile, reference_img):
     """Returns (accepted, score, verdict_dict, reason)."""
     w, h = img.size
     crop_h = max_crop_height(w, h)
-    if crop_h < MIN_SOURCE_CROP_HEIGHT:
-        return False, 0, {}, f"too small ({w}x{h}, 4:5 crop {crop_h:.0f}px tall)"
+    if output_plan(w, h) is None:
+        return False, 0, {}, f"too small ({w}x{h})"
     try:
         verdict = verify_image(img, profile, reference_img)
     except Exception as e:
@@ -977,16 +1026,18 @@ def choose_birthday_image(profile, prefer_second=False, avoid_urls=()):
 
     consider(candidates)
     if not accepted:
-        qid = wikidata_qid(profile["name"])
+        qid = wikidata_qid(profile["name"], profile.get("born"))
         if qid:
             seen_urls = {c["url"] for c in candidates}
             found = [f for f in commons_depicting(qid) if f["url"] not in seen_urls]
             print(f"[image] Wikimedia Commons: {len(found)} file(s) tagged as depicting {qid}")
             consider([{**f, "trust": "search", "label": f"Commons: {f['title']}"} for f in found
-                      if max_crop_height(f.get("width") or 1, f.get("height") or 1) >= MIN_SOURCE_CROP_HEIGHT])
+                      if output_plan(f.get("width") or 1, f.get("height") or 1) is not None])
             if not accepted:
                 seen_urls |= {f["url"] for f in found}
-                category = [f for f in commons_category_files(qid) if f["url"] not in seen_urls]
+                surname = _norm(profile["name"].split()[-1])
+                category = [f for f in commons_category_files(qid)
+                            if f["url"] not in seen_urls and surname in _norm(f["title"])][:4]
                 print(f"[image] Wikimedia Commons category: {len(category)} large file(s)")
                 consider([{**f, "trust": "search", "label": f"Commons category: {f['title']}"}
                           for f in category])
@@ -1005,9 +1056,14 @@ def choose_birthday_image(profile, prefer_second=False, avoid_urls=()):
 
 # ── Rendering ────────────────────────────────────────────────────────────────
 def crop_to_canvas(img, verdict=None):
-    """4:5 crop centred on the artist's face/subject, resized to 1080x1350."""
+    """
+    Crop centred on the artist's face/subject: 4:5 portrait (1080x1350) when the
+    photo is big enough, otherwise the photo's own shape clamped between 4:5
+    and 1.91:1, always 1080 px wide.
+    """
     w, h = img.size
-    ratio = CANVAS_W / CANVAS_H
+    ratio = output_plan(w, h) or (CANVAS_W / CANVAS_H)
+    out_w, out_h = CANVAS_W, round(CANVAS_W / ratio)
     face = _box((verdict or {}).get("face_box"))
     subject = _box((verdict or {}).get("subject_box"))
     focus = face or subject
@@ -1027,13 +1083,15 @@ def crop_to_canvas(img, verdict=None):
             top = (h - ch) * 0.25
         top = int(min(max(0, top), h - ch))
         box = (0, top, cw, top + ch)
-    cropped = img.crop(box).resize((CANVAS_W, CANVAS_H), Image.LANCZOS)
+    cropped = img.crop(box).resize((out_w, out_h), Image.LANCZOS)
+    if box[2] - box[0] < out_w:      # enlarged: a light sharpen keeps it crisp
+        cropped = cropped.filter(ImageFilter.UnsharpMask(radius=1.2, percent=60, threshold=2))
 
     def remap(b):
         if not b:
             return None
         y0, x0, y1, x1 = (b[0] / 1000 * h, b[1] / 1000 * w, b[2] / 1000 * h, b[3] / 1000 * w)
-        sx, sy = CANVAS_W / (box[2] - box[0]), CANVAS_H / (box[3] - box[1])
+        sx, sy = out_w / (box[2] - box[0]), out_h / (box[3] - box[1])
         return ((x0 - box[0]) * sx, (y0 - box[1]) * sy, (x1 - box[0]) * sx, (y1 - box[1]) * sy)
 
     return cropped, remap(face), remap(subject)
@@ -1075,7 +1133,8 @@ def add_name_and_dates(canvas, profile, face_box=None, subject_box=None):
     margin = 40
     cw, ch = canvas.size
     max_w = cw - 2 * margin
-    name_size, date_size = 92, 64
+    name_size = min(92, int(ch * 0.068))     # 92px on the 1350px portrait canvas
+    date_size = int(name_size * 0.7)
     draw = ImageDraw.Draw(canvas)
     while True:
         f_name, f_date = _font(FONT_BOLD, name_size), _font(FONT_BOLD, date_size)
