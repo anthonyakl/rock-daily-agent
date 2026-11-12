@@ -443,11 +443,12 @@
       "planned_at": "2026-11-12T11:59:16.013832",
       "posted": [
         "neil-young",
-        "booker-t-jones"
+        "booker-t-jones",
+        "donald-roeser"
       ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "legendary_turns",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -478,6 +479,14 @@
       "post_id": "105408620838450_1748634323931145",
       "posted_at": "2026-11-12T17:33:14.659026",
       "slot": "2026-11-12 18:30"
+    },
+    "donald-roeser:2026": {
+      "artist": "Donald Roeser",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Buck-Dharma-Blue-Oyster-Cult-Wacken-Open-Air-2016-735x1024.jpg",
+      "opener": "legendary_turns",
+      "post_id": "105408620838450_1748787243915853",
+      "posted_at": "2026-11-12T20:30:03.157414",
+      "slot": "2026-11-12 21:30"
     },
     "doug-sahm:2026": {
       "artist": "Doug Sahm",
