@@ -379,8 +379,52 @@ class ScheduleTests(unittest.TestCase):
         waited = agent.wait_for_post_gap(now - timedelta(minutes=2), now, slept.append)
         self.assertEqual(agent.MAX_GAP_WAIT_MINUTES, round(waited))
 
-    def test_comment_wait_is_short(self):
-        self.assertLessEqual(agent.COMMENT_DELAY_SECONDS, 90)
+    def test_link_comment_is_queued_for_one_hour_later(self):
+        import tempfile
+        from datetime import timezone as tz
+        with tempfile.TemporaryDirectory() as d:
+            cwd = os.getcwd()
+            os.chdir(d)
+            try:
+                t0 = datetime(2026, 11, 12, 14, 0, tzinfo=tz.utc)
+                agent.queue_link_comment("A", "p1", "Read more here: x", now=t0)
+                posted = []
+                poster = lambda pid, msg: posted.append(pid) or True
+                # 30 minutes later: not due yet.
+                self.assertFalse(agent.post_due_comments("A", t0 + timedelta(minutes=30), poster))
+                self.assertEqual([], posted)
+                # 61 minutes later: posted and removed from the queue.
+                self.assertTrue(agent.post_due_comments("A", t0 + timedelta(minutes=61), poster))
+                self.assertEqual(["p1"], posted)
+                self.assertEqual([], agent.load_pending_comments("A"))
+                # Pages have separate queues.
+                self.assertEqual([], agent.load_pending_comments("DEADIKACE"))
+            finally:
+                os.chdir(cwd)
+
+    def test_failed_comment_is_retried_then_dropped(self):
+        import tempfile
+        from datetime import timezone as tz
+        with tempfile.TemporaryDirectory() as d:
+            cwd = os.getcwd()
+            os.chdir(d)
+            try:
+                t0 = datetime(2026, 11, 12, 14, 0, tzinfo=tz.utc)
+                agent.queue_link_comment("DEADIKACE", "p2", "x", now=t0)
+                fail = lambda pid, msg: False
+                for i in range(agent.PENDING_COMMENT_MAX_ATTEMPTS - 1):
+                    agent.post_due_comments("DEADIKACE", t0 + timedelta(minutes=61 + i), fail)
+                    self.assertEqual(1, len(agent.load_pending_comments("DEADIKACE")))
+                agent.post_due_comments("DEADIKACE", t0 + timedelta(minutes=70), fail)
+                self.assertEqual([], agent.load_pending_comments("DEADIKACE"))
+            finally:
+                os.chdir(cwd)
+
+    def test_worker_starts_comment_run_61_minutes_after_each_slot(self):
+        js = (ROOT / "cloudflare" / "slot-trigger-worker.js").read_text()
+        self.assertIn("COMMENT_DELAY_MINUTES = 61", js)
+        self.assertIn("comments.yml", js)
+        self.assertTrue((ROOT / ".github" / "workflows" / "comments.yml").exists())
 
 
 class NewsSelectionTests(unittest.TestCase):

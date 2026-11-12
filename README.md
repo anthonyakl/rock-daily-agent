@@ -30,7 +30,9 @@ triggered by a Cloudflare Worker (`cloudflare/slot-trigger-worker.js`, setup
 steps at the top of the file) 3 minutes before each slot; the job prepares the
 post and publishes on the round time. GitHub's schedule remains as a backup,
 but any run more than 30 minutes late for its slot is skipped, and each slot
-is posted at most once per page.
+is posted at most once per page. The "read more" link comment is added 1 hour
+after each post (queued in `pending_comments_*.json`, posted by the "Post Link
+Comments" workflow that the Worker starts 61 minutes after each slot).
 
 **Which article gets posted:** every eligible Deadikace article is scored 1–10
 for likely Facebook engagement (big legend + high-stakes angle score highest),

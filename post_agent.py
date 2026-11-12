@@ -928,7 +928,10 @@ def commit_files(filenames, message):
 
 def commit_posted_history(target_page):
     filename = DATA_FILE_A if target_page == "A" else DATA_FILE_DEADIKACE
-    commit_files([filename], f"chore: update posted history [{target_page}]")
+    files = [filename]
+    if os.path.exists(pending_comments_file(target_page)):
+        files.append(pending_comments_file(target_page))
+    commit_files(files, f"chore: update posted history [{target_page}]")
 
 
 # ── Semantic story deduplication ───────────────────────────────────────────
@@ -3181,16 +3184,112 @@ def post_to_facebook(text, image):
     return post_id
 
 
-def post_comment(post_id, message):
-    token = FB_PAGE_TOKEN if TARGET_PAGE == "A" else FB_PAGE_TOKEN_DEADIKACE
+def post_comment(post_id, message, page=None):
+    page = TARGET_PAGE if page is None else page
+    token = FB_PAGE_TOKEN if page == "A" else FB_PAGE_TOKEN_DEADIKACE
     url = f"https://graph.facebook.com/v19.0/{post_id}/comments"
     data = {"message": message, "access_token": token}
-    r = requests.post(url, data=data, timeout=15)
-    res = r.json()
+    try:
+        r = requests.post(url, data=data, timeout=15)
+        res = r.json()
+    except Exception as e:
+        print(f"[facebook] Comment failed: {_redact(e)}")
+        return False
     if "id" in res:
         print("[facebook] Comment posted ✓")
-    else:
-        print(f"[facebook] Comment failed: {res}")
+        return True
+    print(f"[facebook] Comment failed: {res}")
+    return False
+
+
+# ── Delayed link comments ────────────────────────────────────────────────────
+# The link comment is added 1 hour after the post (page owner's choice):
+# Facebook gives less reach to posts that send people off the platform, and
+# the first hour of engagement decides how widely a post is shown. Waiting an
+# hour inside the job would bill 60 GitHub minutes per post, so the comment is
+# queued in pending_comments_<page>.json and posted by a later run: the
+# "Post Link Comments" workflow that the Cloudflare Worker starts 61 minutes
+# after every slot, and every normal run as a catch-up.
+LINK_COMMENT_DELAY_MINUTES = int(os.environ.get("LINK_COMMENT_DELAY_MINUTES", "60"))
+PENDING_COMMENT_MAX_AGE_HOURS = 48
+PENDING_COMMENT_MAX_ATTEMPTS = 5
+
+
+def pending_comments_file(page):
+    return f"pending_comments_{'A' if page == 'A' else 'DEADIKACE'}.json"
+
+
+def load_pending_comments(page):
+    try:
+        with open(pending_comments_file(page)) as f:
+            data = json.load(f)
+        return data if isinstance(data, list) else []
+    except (OSError, ValueError):
+        return []
+
+
+def save_pending_comments(page, items):
+    with open(pending_comments_file(page), "w") as f:
+        json.dump(items, f, indent=2)
+
+
+def queue_link_comment(page, post_id, message, now=None):
+    """Schedule the link comment for LINK_COMMENT_DELAY_MINUTES after posting."""
+    from datetime import timezone as _tz
+    now = now or datetime.now(_tz.utc)
+    items = load_pending_comments(page)
+    items.append({
+        "post_id": post_id,
+        "message": message,
+        "queued_at": now.isoformat(),
+        "due_at": (now + timedelta(minutes=LINK_COMMENT_DELAY_MINUTES)).isoformat(),
+        "attempts": 0,
+    })
+    save_pending_comments(page, items)
+    print(f"[facebook] Link comment scheduled for "
+          f"{LINK_COMMENT_DELAY_MINUTES} minutes after the post")
+
+
+def post_due_comments(page, now=None, poster=None):
+    """Posts every queued link comment that is due. Returns True if the queue changed."""
+    from datetime import timezone as _tz
+    now = now or datetime.now(_tz.utc)
+    poster = poster or (lambda post_id, message: post_comment(post_id, message, page))
+    items = load_pending_comments(page)
+    if not items:
+        return False
+    keep, changed = [], False
+    for item in items:
+        due = datetime.fromisoformat(item["due_at"])
+        queued = datetime.fromisoformat(item.get("queued_at", item["due_at"]))
+        if (now - queued).total_seconds() > PENDING_COMMENT_MAX_AGE_HOURS * 3600:
+            print(f"[facebook] Dropping stale link comment for post {str(item['post_id'])[-8:]}")
+            changed = True
+            continue
+        if due > now:
+            keep.append(item)
+            continue
+        changed = True
+        if poster(item["post_id"], item["message"]):
+            continue
+        item["attempts"] = int(item.get("attempts", 0)) + 1
+        if item["attempts"] < PENDING_COMMENT_MAX_ATTEMPTS:
+            keep.append(item)
+    if changed:
+        save_pending_comments(page, keep)
+    return changed
+
+
+def run_due_comments(pages=("A", "DEADIKACE"), commit=True):
+    """Entry point of the 'Post Link Comments' workflow."""
+    changed = []
+    for page in pages:
+        if post_due_comments(page):
+            changed.append(pending_comments_file(page))
+    if changed and commit:
+        commit_files(changed, "chore: post due link comments")
+    elif not changed:
+        print("[facebook] No link comments due")
 
 
 # ── Main ───────────────────────────────────────────────────────────────────
@@ -3535,6 +3634,17 @@ def main():
     print(f"[agent] Starting — {datetime.now().strftime('%Y-%m-%d %H:%M UTC')}")
     print(f"[agent] Target page: {TARGET_PAGE}")
 
+    if os.environ.get("POST_KIND", "").strip().lower() == "comments":
+        run_due_comments()
+        return
+
+    # Catch up on any link comment that is already due for this page.
+    if post_due_comments(TARGET_PAGE):
+        try:
+            commit_files([pending_comments_file(TARGET_PAGE)], "chore: post due link comments")
+        except Exception as e:
+            print(f"[facebook] Could not save the comment queue yet: {e}")
+
     if scheduled_run_is_out_of_season():
         print("[schedule] This cron entry belongs to the other daylight-saving season "
               "(France changes clocks in March/October) — nothing to do.")
@@ -3632,10 +3742,7 @@ def main():
     post_id = post_to_facebook(caption, image)
 
     if article_url:
-        print(f"[facebook] Waiting {COMMENT_DELAY_SECONDS} seconds before "
-              f"posting the article link comment...")
-        time.sleep(COMMENT_DELAY_SECONDS)
-        post_comment(post_id, f"Read more here: {article_url}")
+        queue_link_comment(TARGET_PAGE, post_id, f"Read more here: {article_url}")
 
     if article_url:
         posted[article_url] = {

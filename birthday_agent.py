@@ -356,7 +356,11 @@ def save_birthday_history(page, history, keep_days=21):
 
 
 def commit_birthday_history(page, message):
-    _agent().commit_files([BIRTHDAY_HISTORY_FILES["A" if page == "A" else "DEADIKACE"]], message)
+    pa = _agent()
+    files = [BIRTHDAY_HISTORY_FILES["A" if page == "A" else "DEADIKACE"]]
+    if os.path.exists(os.path.join(ROOT, pa.pending_comments_file(page))):
+        files.append(pa.pending_comments_file(page))
+    pa.commit_files(files, message)
 
 
 def max_birthdays_per_day(page):
@@ -1346,10 +1350,7 @@ def publish(page, profile, caption, image_bytes, history, day, opener_kind, imag
     pa.wait_for_post_gap(pa.last_post_time(pa.load_posted(page), history.get("log", {})))
     pa.wait_for_slot_time()
     post_id = pa.post_to_facebook(caption, image_bytes)
-    print(f"[facebook] Waiting {pa.COMMENT_DELAY_SECONDS} seconds before posting the "
-          f"profile link comment...", flush=True)
-    pa.time.sleep(pa.COMMENT_DELAY_SECONDS)
-    pa.post_comment(post_id, build_profile_comment(profile, day))
+    pa.queue_link_comment(page, post_id, build_profile_comment(profile, day))
     now = datetime.now().isoformat()
     history["log"][f"{profile['slug']}:{day.year}"] = {
         "posted_at": now, "artist": profile["name"], "opener": opener_kind, "post_id": post_id,
@@ -1436,7 +1437,7 @@ def run_manual(page, artist_url, image_url, preview):
 
     print("\n── BIRTHDAY CAPTION ───────────────────────────────")
     print(caption)
-    print("── FIRST COMMENT (posted 1 minute after the post) ──")
+    print("── FIRST COMMENT (posted 1 hour after the post) ──")
     print(build_profile_comment(profile, day))
     print("───────────────────────────────────────────────────\n")
     write_preview(page, profile, caption + "\n\n[First comment]\n" + build_profile_comment(profile, day),

@@ -16,10 +16,14 @@
  *   3. Settings > Trigger Events (Cron Triggers) > add "* * * * *".
  *   4. Check: open https://<worker-url>/status — it shows the next slot.
  *
+ * It also starts the "Post Link Comments" workflow 61 minutes after every
+ * slot, so the "read more" link comment appears 1 hour after each post.
+ *
  * Keep SLOTS in sync with SCHEDULE_SLOTS in post_agent.py.
  */
 const REPO = "anthonyakl/rock-daily-agent";
 const LEAD_MINUTES = 3;
+const COMMENT_DELAY_MINUTES = 61;   // link comment 1 hour after each post
 const SLOTS = {
   "13:00": "birthday",
   "15:00": "news",
@@ -61,12 +65,31 @@ async function dispatch(env, file, slot) {
   return ok;
 }
 
+async function dispatchComments(env, slot) {
+  const res = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/comments.yml/dispatches`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "User-Agent": "rock-daily-slot-trigger",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ ref: "main" }),
+  });
+  console.log(`comments.yml for the ${slot} posts: ${res.status === 204 ? "started" : `FAILED ${res.status}`}`);
+  return res.status === 204;
+}
+
 export default {
   async scheduled(event, env, ctx) {
+    const jobs = [];
     const slot = parisHHMM(new Date(event.scheduledTime + LEAD_MINUTES * 60_000));
     const kind = SLOTS[slot];
-    if (!kind) return;
-    ctx.waitUntil(Promise.all(WORKFLOWS[kind].map((f) => dispatch(env, f, slot))));
+    if (kind) jobs.push(...WORKFLOWS[kind].map((f) => dispatch(env, f, slot)));
+    const postedSlot = parisHHMM(new Date(event.scheduledTime - COMMENT_DELAY_MINUTES * 60_000));
+    if (SLOTS[postedSlot]) jobs.push(dispatchComments(env, postedSlot));
+    if (jobs.length) ctx.waitUntil(Promise.all(jobs));
   },
 
   async fetch(request, env) {
