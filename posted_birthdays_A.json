@@ -469,11 +469,12 @@
       "planned_at": "2026-11-12T11:59:28.053689",
       "posted": [
         "neil-young",
-        "booker-t-jones"
+        "booker-t-jones",
+        "donald-roeser"
       ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "happy_birthday",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -519,6 +520,14 @@
       "post_id": "126970343838153_122285113658060884",
       "posted_at": "2026-11-10T12:01:11.611758",
       "slot": "2026-11-10 13:00"
+    },
+    "donald-roeser:2026": {
+      "artist": "Donald Roeser",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Buck%20Dharma%202006.jpg?width=1600",
+      "opener": "happy_birthday",
+      "post_id": "126970343838153_122285651288060884",
+      "posted_at": "2026-11-12T23:30:03.928415",
+      "slot": "2026-11-13 00:30"
     },
     "doug-sahm:2026": {
       "artist": "Doug Sahm",
