@@ -370,9 +370,83 @@
       "posted": [
         "lavern-baker"
       ]
+    },
+    "2026-11-12": {
+      "decisions": {
+        "bob-crewe": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Prolific songwriter/producer for The Four Seasons; fame level 3 fits RMN pop-rock.",
+          "rmn": true
+        },
+        "booker-t-jones": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Soul and R&B legend; highly influential instrumental rock and session musician.",
+          "rmn": true
+        },
+        "brian-hyland": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Early 60s pop-rock singer with multiple hits; fits RMN's looser rock-variant criteria.",
+          "rmn": true
+        },
+        "charlotte-davis": {
+          "deadikace": false,
+          "fame": 1,
+          "reason": "Obscure artist with unknown genre.",
+          "rmn": false
+        },
+        "donald-roeser": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Hard rock legend; wrote and sang Blue Oyster Cult's biggest classic rock hits.",
+          "rmn": true
+        },
+        "errol-brown": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Disco and funk genres are not rock-related enough for these specific pages.",
+          "rmn": false
+        },
+        "jo-stafford": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Traditional pop singer; genre is not rock-related.",
+          "rmn": false
+        },
+        "lawrence-juber": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Wings guitarist but fame level 2 is too low for both pages.",
+          "rmn": false
+        },
+        "neil-young": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Legendary singer-songwriter and rock icon; central to both pages' core audience.",
+          "rmn": true
+        },
+        "wayne-wadhams": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Fame level 2; obscure side member of The Fifth Estate.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [
+        "neil-young",
+        "booker-t-jones",
+        "donald-roeser"
+      ],
+      "planned_at": "2026-11-12T11:59:16.013832",
+      "posted": [
+        "neil-young"
+      ]
     }
   },
-  "last_opener": "born_this_day",
+  "last_opener": "turns_today",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -434,6 +508,14 @@
       "post_id": "105408620838450_1747397347388176",
       "posted_at": "2026-11-11T17:34:18.257053",
       "slot": "2026-11-11 18:30"
+    },
+    "neil-young:2026": {
+      "artist": "Neil Young",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Neil%20Young%20Q%26A%20%286147195332%29%20%28cropped%29.jpg?width=1600",
+      "opener": "turns_today",
+      "post_id": "105408620838450_1748285927299318",
+      "posted_at": "2026-11-12T12:01:10.424625",
+      "slot": "2026-11-12 13:00"
     },
     "roy-wood:2026": {
       "artist": "Roy Wood",
