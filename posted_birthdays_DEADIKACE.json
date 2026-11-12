@@ -442,11 +442,12 @@
       ],
       "planned_at": "2026-11-12T11:59:16.013832",
       "posted": [
-        "neil-young"
+        "neil-young",
+        "booker-t-jones"
       ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "happy_birthday",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -469,6 +470,14 @@
       "post_id": "105408620838450_1743422847785626",
       "posted_at": "2026-11-08T12:01:15.979023",
       "slot": "2026-11-08 13:00"
+    },
+    "booker-t-jones:2026": {
+      "artist": "Booker T Jones",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Booker%20T.%20Jones.jpg?width=1600",
+      "opener": "happy_birthday",
+      "post_id": "105408620838450_1748634323931145",
+      "posted_at": "2026-11-12T17:33:14.659026",
+      "slot": "2026-11-12 18:30"
     },
     "doug-sahm:2026": {
       "artist": "Doug Sahm",
