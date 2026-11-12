@@ -394,9 +394,85 @@
         "jim-peterik",
         "lavern-baker"
       ]
+    },
+    "2026-11-12": {
+      "decisions": {
+        "bob-crewe": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Famous songwriter/producer for Four Seasons; pop-rock focus fits RMN criteria.",
+          "rmn": true
+        },
+        "booker-t-jones": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Soul and R&B legend; highly influential instrumental rock and session musician.",
+          "rmn": true
+        },
+        "brian-hyland": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Early 60s pop-rock hits; fame level 3 fits RMN but not Deadikace.",
+          "rmn": true
+        },
+        "charlotte-davis": {
+          "deadikace": false,
+          "fame": 1,
+          "reason": "Obscure artist with unknown genre.",
+          "rmn": false
+        },
+        "donald-roeser": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Hard rock legend; wrote and sang Blue Oyster Cult's biggest classic rock hits.",
+          "rmn": true
+        },
+        "errol-brown": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Disco and funk genres are not rock-related enough for these specific pages.",
+          "rmn": false
+        },
+        "jo-stafford": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Traditional pop and opera singer; not rock-related.",
+          "rmn": false
+        },
+        "lawrence-juber": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Side member of Wings; fame level 2 is too low for both pages.",
+          "rmn": false
+        },
+        "neil-young": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Legendary singer-songwriter and rock icon; central to both pages' core audience.",
+          "rmn": true
+        },
+        "wayne-wadhams": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Obscure member of The Fifth Estate; fame level too low.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [
+        "neil-young",
+        "booker-t-jones",
+        "donald-roeser",
+        "brian-hyland",
+        "bob-crewe"
+      ],
+      "planned_at": "2026-11-12T11:59:28.053689",
+      "posted": [
+        "neil-young"
+      ]
     }
   },
-  "last_opener": "remembering",
+  "last_opener": "turns_today",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -481,6 +557,14 @@
       "post_id": "126970343838153_122285389124060884",
       "posted_at": "2026-11-11T17:36:12.021125",
       "slot": "2026-11-11 18:30"
+    },
+    "neil-young:2026": {
+      "artist": "Neil Young",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Neil-Young-Stavernfestivalen-2016-220929-851x1024.jpg",
+      "opener": "turns_today",
+      "post_id": "126970343838153_122285555480060884",
+      "posted_at": "2026-11-12T12:01:53.537677",
+      "slot": "2026-11-12 13:00"
     },
     "paul-gilbert:2026": {
       "artist": "Paul Gilbert",
