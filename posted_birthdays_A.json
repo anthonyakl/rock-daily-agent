@@ -512,7 +512,10 @@
           "rmn": false
         }
       },
-      "failed": [],
+      "failed": [
+        "aldo-nova",
+        "bill-gibson"
+      ],
       "plan": [
         "terry-reid",
         "aldo-nova",
