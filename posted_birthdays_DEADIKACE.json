@@ -446,6 +446,50 @@
         "booker-t-jones",
         "donald-roeser"
       ]
+    },
+    "2026-11-13": {
+      "decisions": {
+        "aldo-nova": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Hard rock musician with major hit 'Fantasy'; fame level 3 fits RMN.",
+          "rmn": true
+        },
+        "bill-gibson": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Drummer for Huey Lewis and the News; fame level 3 fits RMN.",
+          "rmn": true
+        },
+        "roger-steen": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Guitarist for The Tubes; fame level 2 is too low for both pages.",
+          "rmn": false
+        },
+        "terry-reid": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Cult legend known as 'Superlungs'; fame level 3 fits RMN but not Deadikace.",
+          "rmn": true
+        },
+        "timmy-thomas": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "R&B singer known for one hit; fame level 2 is too low.",
+          "rmn": false
+        },
+        "wayne-parker": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Bassist for Glass Tiger; fame level 2 is too low.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [],
+      "planned_at": "2026-11-13T11:59:14.503149",
+      "posted": []
     }
   },
   "last_opener": "legendary_turns",
