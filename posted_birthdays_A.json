@@ -525,9 +525,51 @@
       "posted": [
         "terry-reid"
       ]
+    },
+    "2026-11-14": {
+      "decisions": {
+        "cornelius-gunter": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Rock and Roll Hall of Fame member with The Coasters; core R&B/Rock & Roll.",
+          "rmn": true
+        },
+        "freddie-garrity": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "British Invasion frontman; 60s pop-rock fits RMN but excluded from Deadikace.",
+          "rmn": true
+        },
+        "james-young": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Styx guitarist; arena rock/hard rock is RMN material but not Deadikace core.",
+          "rmn": true
+        },
+        "stephen-bishop": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Soft rock singer-songwriter with several major hits; fits RMN fame threshold.",
+          "rmn": true
+        }
+      },
+      "failed": [
+        "james-young",
+        "cornelius-gunter"
+      ],
+      "plan": [
+        "james-young",
+        "cornelius-gunter",
+        "stephen-bishop",
+        "freddie-garrity"
+      ],
+      "planned_at": "2026-11-14T11:59:19.293824",
+      "posted": [
+        "stephen-bishop"
+      ]
     }
   },
-  "last_opener": "remembering",
+  "last_opener": "turns_today",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -667,6 +709,14 @@
       "post_id": "126970343838153_122284701002060884",
       "posted_at": "2026-11-08T15:01:08.499348",
       "slot": "2026-11-08 16:00"
+    },
+    "stephen-bishop:2026": {
+      "artist": "Stephen Bishop",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Stephen_Bishop_1977.jpg",
+      "opener": "turns_today",
+      "post_id": "126970343838153_122286133712060884",
+      "posted_at": "2026-11-14T12:00:04.322392",
+      "slot": "2026-11-14 13:00"
     },
     "terry-reid:2026": {
       "artist": "Terry Reid",
