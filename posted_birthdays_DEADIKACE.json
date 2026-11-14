@@ -490,6 +490,38 @@
       "plan": [],
       "planned_at": "2026-11-13T11:59:14.503149",
       "posted": []
+    },
+    "2026-11-14": {
+      "decisions": {
+        "cornelius-gunter": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Member of The Coasters; Rock Hall inductee but fame level below Deadikace threshold.",
+          "rmn": true
+        },
+        "freddie-garrity": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "British Invasion pop-rock frontman; fits RMN looser criteria but not Deadikace.",
+          "rmn": true
+        },
+        "james-young": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Styx guitarist; arena rock/hard rock is RMN material but not Deadikace core.",
+          "rmn": true
+        },
+        "stephen-bishop": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Soft rock singer-songwriter with major hits; fits RMN but not Deadikace.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [],
+      "planned_at": "2026-11-14T11:59:16.611190",
+      "posted": []
     }
   },
   "last_opener": "legendary_turns",
