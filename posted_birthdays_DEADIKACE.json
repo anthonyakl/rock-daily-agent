@@ -522,9 +522,63 @@
       "plan": [],
       "planned_at": "2026-11-14T11:59:16.611190",
       "posted": []
+    },
+    "2026-11-15": {
+      "decisions": {
+        "anni-frid-anderson": {
+          "deadikace": false,
+          "fame": 5,
+          "reason": "ABBA is pure pop/disco, not rock-related enough for either page.",
+          "rmn": false
+        },
+        "c-w-mccall": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Famous for the massive 1970s truck-driving country-rock crossover hit Convoy.",
+          "rmn": true
+        },
+        "clyde-mcphatter": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Rock and Roll Hall of Famer, foundational figure in R&B and early rock.",
+          "rmn": true
+        },
+        "david-teegarden": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Respected session drummer for Bob Seger, but fame level is too low.",
+          "rmn": false
+        },
+        "little-willie-john": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Influential R&B singer known for the original version of Fever.",
+          "rmn": true
+        },
+        "petula-clark": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Legendary pop and theatre singer, but lacks rock-related genres.",
+          "rmn": false
+        },
+        "tony-thompson": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Drummer for Power Station and Chic; played with Led Zeppelin at Live Aid.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "clyde-mcphatter"
+      ],
+      "planned_at": "2026-11-15T11:58:50.780974",
+      "posted": [
+        "clyde-mcphatter"
+      ]
     }
   },
-  "last_opener": "legendary_turns",
+  "last_opener": "would_have_been",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -555,6 +609,14 @@
       "post_id": "105408620838450_1748634323931145",
       "posted_at": "2026-11-12T17:33:14.659026",
       "slot": "2026-11-12 18:30"
+    },
+    "clyde-mcphatter:2026": {
+      "artist": "Clyde McPhatter",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Clyde%20McPhatter%201959.JPG?width=1600",
+      "opener": "would_have_been",
+      "post_id": "105408620838450_1751965196931391",
+      "posted_at": "2026-11-15T12:00:03.980230",
+      "slot": "2026-11-15 13:00"
     },
     "donald-roeser:2026": {
       "artist": "Donald Roeser",
