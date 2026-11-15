@@ -614,7 +614,10 @@
           "rmn": true
         }
       },
-      "failed": [],
+      "failed": [
+        "tony-thompson",
+        "c-w-mccall"
+      ],
       "plan": [
         "clyde-mcphatter",
         "tony-thompson",
@@ -623,11 +626,12 @@
       ],
       "planned_at": "2026-11-15T11:58:54.914997",
       "posted": [
-        "clyde-mcphatter"
+        "clyde-mcphatter",
+        "little-willie-john"
       ]
     }
   },
-  "last_opener": "remembering",
+  "last_opener": "would_have_been",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -736,6 +740,14 @@
       "post_id": "126970343838153_122285389124060884",
       "posted_at": "2026-11-11T17:36:12.021125",
       "slot": "2026-11-11 18:30"
+    },
+    "little-willie-john:2026": {
+      "artist": "Little Willie John",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Little-Willie-John-press-photo-768x1024.jpg",
+      "opener": "would_have_been",
+      "post_id": "126970343838153_122286637664060884",
+      "posted_at": "2026-11-15T15:00:04.036399",
+      "slot": "2026-11-15 16:00"
     },
     "neil-young:2026": {
       "artist": "Neil Young",
