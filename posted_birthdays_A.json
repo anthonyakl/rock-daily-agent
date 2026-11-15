@@ -568,9 +568,66 @@
       "posted": [
         "stephen-bishop"
       ]
+    },
+    "2026-11-15": {
+      "decisions": {
+        "anni-frid-anderson": {
+          "deadikace": false,
+          "fame": 5,
+          "reason": "ABBA is pure pop/disco; excluded from both rock-focused pages.",
+          "rmn": false
+        },
+        "c-w-mccall": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Famous for 'Convoy'; fits RMN as a 70s country-rock/outlaw cultural icon.",
+          "rmn": true
+        },
+        "clyde-mcphatter": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Rock and Roll Hall of Fame legend; foundational figure for R&B and rock.",
+          "rmn": true
+        },
+        "david-teegarden": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Session drummer for Bob Seger; fame level too low for these pages.",
+          "rmn": false
+        },
+        "little-willie-john": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Influential R&B singer; original performer of the classic 'Fever'.",
+          "rmn": true
+        },
+        "petula-clark": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Legendary pop and theatre singer; genre not relevant to rock pages.",
+          "rmn": false
+        },
+        "tony-thompson": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Drummer for Power Station and Chic; played with Led Zeppelin at Live Aid.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "clyde-mcphatter",
+        "tony-thompson",
+        "c-w-mccall",
+        "little-willie-john"
+      ],
+      "planned_at": "2026-11-15T11:58:54.914997",
+      "posted": [
+        "clyde-mcphatter"
+      ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "remembering",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -608,6 +665,14 @@
       "opener": "happy_birthday",
       "post_id": "126970343838153_122284232828060884",
       "posted_at": "2026-11-05T17:40:02.133657"
+    },
+    "clyde-mcphatter:2026": {
+      "artist": "Clyde McPhatter",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Clyde-McPhatter-1959-872x1024.jpg",
+      "opener": "remembering",
+      "post_id": "126970343838153_122286586760060884",
+      "posted_at": "2026-11-15T12:00:04.273623",
+      "slot": "2026-11-15 13:00"
     },
     "dave-loggins:2026": {
       "artist": "Dave Loggins",
