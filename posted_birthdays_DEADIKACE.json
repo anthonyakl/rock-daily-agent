@@ -576,6 +576,32 @@
       "posted": [
         "clyde-mcphatter"
       ]
+    },
+    "2026-11-16": {
+      "decisions": {
+        "chi-coltrane": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Known for 1970s rock hits like Thunder and Lightning.",
+          "rmn": true
+        },
+        "john-ryanes": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Only known for one-hit wonder doo-wop/rock group The Monotones.",
+          "rmn": false
+        },
+        "winifred-lovett": {
+          "deadikace": false,
+          "fame": 1,
+          "reason": "Obscure artist with unknown genres.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [],
+      "planned_at": "2026-11-16T11:59:55.085765",
+      "posted": []
     }
   },
   "last_opener": "would_have_been",
