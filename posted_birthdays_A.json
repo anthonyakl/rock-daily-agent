@@ -629,9 +629,39 @@
         "clyde-mcphatter",
         "little-willie-john"
       ]
+    },
+    "2026-11-16": {
+      "decisions": {
+        "chi-coltrane": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Known for 1972 hit 'Thunder and Lightning'; fame level fits RMN but not Deadikace.",
+          "rmn": true
+        },
+        "john-ryanes": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Member of The Monotones; fame level too low for both pages.",
+          "rmn": false
+        },
+        "winifred-lovett": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Member of The Manhattans; soul/R&B background and fame level do not meet criteria.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [
+        "chi-coltrane"
+      ],
+      "planned_at": "2026-11-16T11:59:16.350512",
+      "posted": [
+        "chi-coltrane"
+      ]
     }
   },
-  "last_opener": "would_have_been",
+  "last_opener": "turns_today",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -669,6 +699,14 @@
       "opener": "happy_birthday",
       "post_id": "126970343838153_122284232828060884",
       "posted_at": "2026-11-05T17:40:02.133657"
+    },
+    "chi-coltrane:2026": {
+      "artist": "Chi Coltrane",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Chi-Coltrane-1974-858x1024.jpg",
+      "opener": "turns_today",
+      "post_id": "126970343838153_122287116716060884",
+      "posted_at": "2026-11-16T12:00:04.153131",
+      "slot": "2026-11-16 13:00"
     },
     "clyde-mcphatter:2026": {
       "artist": "Clyde McPhatter",
