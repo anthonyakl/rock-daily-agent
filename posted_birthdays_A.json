@@ -659,9 +659,66 @@
       "posted": [
         "chi-coltrane"
       ]
+    },
+    "2026-11-17": {
+      "decisions": {
+        "bob-gaudio": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Four Seasons songwriter; fame is high but genre leans too pop for Deadikace.",
+          "rmn": true
+        },
+        "bob-mcbride": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Lead singer of Lighthouse; fame level below threshold for both pages.",
+          "rmn": false
+        },
+        "dino-martin": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Member of Dino, Desi & Billy; genres are not rock-related.",
+          "rmn": false
+        },
+        "gene-clark": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Founding member of The Byrds and pioneer of folk and country rock.",
+          "rmn": true
+        },
+        "gordon-lightfoot": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Legendary folk-rock singer-songwriter; household name in the USA and Canada.",
+          "rmn": true
+        },
+        "jeannie-deckers": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "The Singing Nun; not a rock artist and fame has faded.",
+          "rmn": false
+        },
+        "martin-barre": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Longtime lead guitarist for Jethro Tull; iconic figure in progressive and hard rock.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "gordon-lightfoot",
+        "gene-clark",
+        "martin-barre",
+        "bob-gaudio"
+      ],
+      "planned_at": "2026-11-17T11:58:54.054047",
+      "posted": [
+        "gordon-lightfoot"
+      ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "would_have_been",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -739,6 +796,14 @@
       "post_id": "126970343838153_122284340300060884",
       "posted_at": "2026-11-06T17:32:31.120805",
       "slot": "2026-11-06 18:30"
+    },
+    "gordon-lightfoot:2026": {
+      "artist": "Gordon Lightfoot",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/GordonLightfoot-Interlochen-784x1024.jpg",
+      "opener": "would_have_been",
+      "post_id": "126970343838153_122287719314060884",
+      "posted_at": "2026-11-17T12:00:05.047147",
+      "slot": "2026-11-17 13:00"
     },
     "ike-turner:2026": {
       "artist": "Ike Turner",
