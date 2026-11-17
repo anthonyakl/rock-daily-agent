@@ -706,7 +706,8 @@
         }
       },
       "failed": [
-        "gene-clark"
+        "gene-clark",
+        "bob-gaudio"
       ],
       "plan": [
         "gordon-lightfoot",
