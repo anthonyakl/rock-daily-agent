@@ -705,7 +705,9 @@
           "rmn": true
         }
       },
-      "failed": [],
+      "failed": [
+        "gene-clark"
+      ],
       "plan": [
         "gordon-lightfoot",
         "gene-clark",
@@ -714,11 +716,12 @@
       ],
       "planned_at": "2026-11-17T11:58:54.054047",
       "posted": [
-        "gordon-lightfoot"
+        "gordon-lightfoot",
+        "martin-barre"
       ]
     }
   },
-  "last_opener": "would_have_been",
+  "last_opener": "happy_birthday",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -851,6 +854,14 @@
       "post_id": "126970343838153_122286637664060884",
       "posted_at": "2026-11-15T15:00:04.036399",
       "slot": "2026-11-15 16:00"
+    },
+    "martin-barre:2026": {
+      "artist": "Martin Barre",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/5/53/Martin_Barre_in_Jerusalem.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "opener": "happy_birthday",
+      "post_id": "126970343838153_122287730948060884",
+      "posted_at": "2026-11-17T15:00:04.636778",
+      "slot": "2026-11-17 16:00"
     },
     "neil-young:2026": {
       "artist": "Neil Young",
