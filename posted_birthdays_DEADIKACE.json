@@ -602,9 +602,65 @@
       "plan": [],
       "planned_at": "2026-11-16T11:59:55.085765",
       "posted": []
+    },
+    "2026-11-17": {
+      "decisions": {
+        "bob-gaudio": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Four Seasons songwriter; fame is high but genre leans too pop for Deadikace.",
+          "rmn": true
+        },
+        "bob-mcbride": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Lead singer of Lighthouse; fame level below threshold for both pages.",
+          "rmn": false
+        },
+        "dino-martin": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Member of Dino, Desi & Billy; genres are not rock-related.",
+          "rmn": false
+        },
+        "gene-clark": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Founding member of The Byrds and pioneer of folk and country rock.",
+          "rmn": true
+        },
+        "gordon-lightfoot": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Legendary folk-rock singer-songwriter; household name in the USA and Canada.",
+          "rmn": true
+        },
+        "jeannie-deckers": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "The Singing Nun; not a rock artist and fame has faded.",
+          "rmn": false
+        },
+        "martin-barre": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Longtime lead guitarist for Jethro Tull; iconic figure in progressive and hard rock.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "gordon-lightfoot",
+        "gene-clark",
+        "martin-barre"
+      ],
+      "planned_at": "2026-11-17T11:58:55.436416",
+      "posted": [
+        "gordon-lightfoot"
+      ]
     }
   },
-  "last_opener": "would_have_been",
+  "last_opener": "remembering",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -659,6 +715,14 @@
       "post_id": "105408620838450_1741262248001686",
       "posted_at": "2026-11-06T15:01:32.270933",
       "slot": "2026-11-06 16:00"
+    },
+    "gordon-lightfoot:2026": {
+      "artist": "Gordon Lightfoot",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Gordon%20Lightfoot.jpg?width=1600",
+      "opener": "remembering",
+      "post_id": "105408620838450_1754772349984009",
+      "posted_at": "2026-11-17T12:00:03.470260",
+      "slot": "2026-11-17 13:00"
     },
     "ike-turner:2026": {
       "artist": "Ike Turner",
