@@ -661,9 +661,52 @@
         "gordon-lightfoot",
         "martin-barre"
       ]
+    },
+    "2026-11-18": {
+      "decisions": {
+        "charles-williams": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Side member of disco/funk band; genre and fame do not meet criteria.",
+          "rmn": false
+        },
+        "graham-parker": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Pub rock/rock singer-songwriter; fame level 3 and genre suit RMN.",
+          "rmn": true
+        },
+        "hank-ballard": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Rock and Roll Hall of Famer, wrote The Twist, pioneer of the genre.",
+          "rmn": true
+        },
+        "john-parr": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Known for St. Elmo's Fire; arena rock/pop-rock fits RMN but not Deadikace.",
+          "rmn": true
+        },
+        "kirk-hammett": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Household name, lead guitarist for Metallica, legendary status in hard rock/metal.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "kirk-hammett",
+        "hank-ballard"
+      ],
+      "planned_at": "2026-11-18T11:59:07.254063",
+      "posted": [
+        "kirk-hammett"
+      ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "happy_birthday",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -749,6 +792,14 @@
       "post_id": "105408620838450_1742253137902597",
       "posted_at": "2026-11-07T12:01:11.360950",
       "slot": "2026-11-07 13:00"
+    },
+    "kirk-hammett:2026": {
+      "artist": "Kirk Hammett",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Kirk-Hammett-2017-756x1024.jpg",
+      "opener": "happy_birthday",
+      "post_id": "105408620838450_1755875456540365",
+      "posted_at": "2026-11-18T12:00:20.557151",
+      "slot": "2026-11-18 13:00"
     },
     "lavern-baker:2026": {
       "artist": "LaVern Baker",
