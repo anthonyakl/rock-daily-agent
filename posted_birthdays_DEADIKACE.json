@@ -702,11 +702,12 @@
       ],
       "planned_at": "2026-11-18T11:59:07.254063",
       "posted": [
-        "kirk-hammett"
+        "kirk-hammett",
+        "hank-ballard"
       ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "would_have_been",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -769,6 +770,14 @@
       "post_id": "105408620838450_1754772349984009",
       "posted_at": "2026-11-17T12:00:03.470260",
       "slot": "2026-11-17 13:00"
+    },
+    "hank-ballard:2026": {
+      "artist": "Hank Ballard",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Hank-Ballard.jpg?width=1600",
+      "opener": "would_have_been",
+      "post_id": "105408620838450_1756050176522893",
+      "posted_at": "2026-11-18T15:00:09.594388",
+      "slot": "2026-11-18 16:00"
     },
     "ike-turner:2026": {
       "artist": "Ike Turner",
