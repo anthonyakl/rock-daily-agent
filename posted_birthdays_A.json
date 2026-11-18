@@ -720,9 +720,54 @@
         "gordon-lightfoot",
         "martin-barre"
       ]
+    },
+    "2026-11-18": {
+      "decisions": {
+        "charles-williams": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Side member of disco/funk band; genres and fame do not meet criteria.",
+          "rmn": false
+        },
+        "graham-parker": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Pub rock and new wave pioneer; fame level and genre fit RMN.",
+          "rmn": true
+        },
+        "hank-ballard": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Rock and Roll Hall of Famer, wrote The Twist, pioneer of the genre.",
+          "rmn": true
+        },
+        "john-parr": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Known for St. Elmo's Fire; arena rock/pop-rock is RMN only material.",
+          "rmn": true
+        },
+        "kirk-hammett": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Metallica lead guitarist, household name, legendary status in hard rock and metal.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "kirk-hammett",
+        "hank-ballard",
+        "john-parr",
+        "graham-parker"
+      ],
+      "planned_at": "2026-11-18T11:58:51.770517",
+      "posted": [
+        "kirk-hammett"
+      ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "turns_today",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -839,6 +884,14 @@
       "post_id": "126970343838153_122284485422060884",
       "posted_at": "2026-11-07T12:02:45.826942",
       "slot": "2026-11-07 13:00"
+    },
+    "kirk-hammett:2026": {
+      "artist": "Kirk Hammett",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Kirk-Hammett-2017-756x1024.jpg",
+      "opener": "turns_today",
+      "post_id": "126970343838153_122287818290060884",
+      "posted_at": "2026-11-18T12:00:05.755482",
+      "slot": "2026-11-18 13:00"
     },
     "lavern-baker:2026": {
       "artist": "LaVern Baker",
