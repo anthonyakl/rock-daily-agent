@@ -764,11 +764,12 @@
       "planned_at": "2026-11-18T11:58:51.770517",
       "posted": [
         "kirk-hammett",
-        "hank-ballard"
+        "hank-ballard",
+        "john-parr"
       ]
     }
   },
-  "last_opener": "remembering",
+  "last_opener": "turns_today",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -877,6 +878,14 @@
       "post_id": "126970343838153_122285337866060884",
       "posted_at": "2026-11-11T12:01:08.833683",
       "slot": "2026-11-11 13:00"
+    },
+    "john-parr:2026": {
+      "artist": "John Parr",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/960px-John_Parr_-_2023141132145_2023-05-21_ZDF-Fernsehgarten_-_Sven_-_1D_X_MK_II_-_1926_-_B70I9349-683x1024.jpg",
+      "opener": "turns_today",
+      "post_id": "126970343838153_122287848656060884",
+      "posted_at": "2026-11-18T17:34:31.374484",
+      "slot": "2026-11-18 18:30"
     },
     "johnny-rivers:2026": {
       "artist": "Johnny Rivers",
