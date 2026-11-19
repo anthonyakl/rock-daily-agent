@@ -705,6 +705,42 @@
         "kirk-hammett",
         "hank-ballard"
       ]
+    },
+    "2026-11-19": {
+      "decisions": {
+        "fred-lipsius": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Original saxophonist for Blood, Sweat & Tears; jazz-rock pioneer with multiple Grammys.",
+          "rmn": true
+        },
+        "hank-medress": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Member of The Tokens; fame level below threshold for both pages.",
+          "rmn": false
+        },
+        "pete-moore": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Rock Hall of Fame inductee, original member of Motown legends The Miracles.",
+          "rmn": true
+        },
+        "ray-collins": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Original Mothers of Invention vocalist; fame level below threshold for both pages.",
+          "rmn": false
+        }
+      },
+      "failed": [
+        "pete-moore"
+      ],
+      "plan": [
+        "pete-moore"
+      ],
+      "planned_at": "2026-11-19T11:58:45.989788",
+      "posted": []
     }
   },
   "last_opener": "would_have_been",
