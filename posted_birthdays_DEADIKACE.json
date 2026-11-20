@@ -741,9 +741,51 @@
       ],
       "planned_at": "2026-11-19T11:58:45.989788",
       "posted": []
+    },
+    "2026-11-20": {
+      "decisions": {
+        "duane-allman": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Legendary guitarist, perfect fit for both pages.",
+          "rmn": true
+        },
+        "frank-marino": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Known hard rock guitarist fits RMN.",
+          "rmn": true
+        },
+        "george-grantham": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Poco drummer is too obscure.",
+          "rmn": false
+        },
+        "norman-greenbaum": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Famous one-hit wonder fits RMN.",
+          "rmn": true
+        },
+        "tony-butalo": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Too obscure for either page.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [
+        "duane-allman"
+      ],
+      "planned_at": "2026-11-20T12:00:02.817625",
+      "posted": [
+        "duane-allman"
+      ]
     }
   },
-  "last_opener": "would_have_been",
+  "last_opener": "remembering",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -798,6 +840,14 @@
       "post_id": "105408620838450_1741262248001686",
       "posted_at": "2026-11-06T15:01:32.270933",
       "slot": "2026-11-06 16:00"
+    },
+    "duane-allman:2026": {
+      "artist": "Duane Allman",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Duane%20Allman.jpg?width=1600",
+      "opener": "remembering",
+      "post_id": "105408620838450_1758842812910296",
+      "posted_at": "2026-11-20T12:00:40.832550",
+      "slot": "2026-11-20 13:00"
     },
     "gordon-lightfoot:2026": {
       "artist": "Gordon Lightfoot",
