@@ -840,7 +840,11 @@
           "rmn": false
         }
       },
-      "failed": [],
+      "failed": [
+        "norman-greenbaum",
+        "frank-marino",
+        "george-grantham"
+      ],
       "plan": [
         "duane-allman",
         "norman-greenbaum",
