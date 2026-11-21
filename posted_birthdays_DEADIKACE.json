@@ -783,6 +783,34 @@
       "posted": [
         "duane-allman"
       ]
+    },
+    "2026-11-21": {
+      "decisions": {
+        "dr-john": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Legendary New Orleans blues and rock figure; fits both pages perfectly.",
+          "rmn": true
+        },
+        "livingston-taylor": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Fame level 2; known mainly as James Taylor's brother and to dedicated fans.",
+          "rmn": false
+        },
+        "lonnie-jordan": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Founding member of War; fame level 3 and funk-rock genre suit RMN.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "dr-john"
+      ],
+      "planned_at": "2026-11-21T11:58:36.989728",
+      "posted": []
     }
   },
   "last_opener": "remembering",
