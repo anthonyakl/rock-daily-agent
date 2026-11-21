@@ -855,6 +855,35 @@
       "posted": [
         "duane-allman"
       ]
+    },
+    "2026-11-21": {
+      "decisions": {
+        "dr-john": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Legendary New Orleans blues and rock figure; highly influential and fits both pages perfectly.",
+          "rmn": true
+        },
+        "livingston-taylor": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Known mainly as James Taylor's brother; fame level too low for both pages.",
+          "rmn": false
+        },
+        "lonnie-jordan": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Founding member of War; famous for funk-rock hits but fame level below Deadikace threshold.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "dr-john",
+        "lonnie-jordan"
+      ],
+      "planned_at": "2026-11-21T11:58:42.459780",
+      "posted": []
     }
   },
   "last_opener": "born_this_day",
