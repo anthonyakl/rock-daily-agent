@@ -869,7 +869,10 @@
           "rmn": false
         }
       },
-      "failed": [],
+      "failed": [
+        "floyd-sneed",
+        "rod-price"
+      ],
       "plan": [
         "steve-van-zandt",
         "floyd-sneed",
