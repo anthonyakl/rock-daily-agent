@@ -811,9 +811,77 @@
       ],
       "planned_at": "2026-11-21T11:58:36.989728",
       "posted": []
+    },
+    "2026-11-22": {
+      "decisions": {
+        "dennis-larden": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Member of Every Mother's Son; fame level below threshold for both pages.",
+          "rmn": false
+        },
+        "floyd-sneed": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Drummer for Three Dog Night, a staple of 70s classic rock radio.",
+          "rmn": true
+        },
+        "matteo-mancuso": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Modern guitar virtuoso; fame level below threshold for these specific audiences.",
+          "rmn": false
+        },
+        "rod-price": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Foghat's 'Slide King of Rock and Roll'; essential blues-rock and arena-rock figure.",
+          "rmn": true
+        },
+        "steve-caldwell": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Member of Swingin' Medallions; fame level below threshold for both pages.",
+          "rmn": false
+        },
+        "steve-van-zandt": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "E Street Band legend and Sopranos star; household name in American rock culture.",
+          "rmn": true
+        },
+        "steve-wahrer": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Voice of 'Surfin' Bird'; garage rock classic recognized by most rock fans.",
+          "rmn": true
+        },
+        "terry-stafford": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Known for top-10 hit 'Suspicion' and country-rock standard 'Amarillo by Morning'.",
+          "rmn": true
+        },
+        "tina-weymouth": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous Talking Heads bassist, but excluded due to New Wave genre restriction.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [
+        "steve-van-zandt",
+        "floyd-sneed",
+        "rod-price"
+      ],
+      "planned_at": "2026-11-22T11:59:12.629501",
+      "posted": [
+        "steve-van-zandt"
+      ]
     }
   },
-  "last_opener": "remembering",
+  "last_opener": "happy_birthday",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -955,6 +1023,14 @@
       "post_id": "105408620838450_1743757271085517",
       "posted_at": "2026-11-08T17:31:13.957024",
       "slot": "2026-11-08 18:30"
+    },
+    "steve-van-zandt:2026": {
+      "artist": "Steve Van Zandt",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Smwknd-steven-van-zandt-3814-683x1024.jpg",
+      "opener": "happy_birthday",
+      "post_id": "105408620838450_1761194129341831",
+      "posted_at": "2026-11-22T12:00:05.974108",
+      "slot": "2026-11-22 13:00"
     }
   }
 }
