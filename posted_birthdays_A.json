@@ -884,9 +884,79 @@
       ],
       "planned_at": "2026-11-21T11:58:42.459780",
       "posted": []
+    },
+    "2026-11-22": {
+      "decisions": {
+        "dennis-larden": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Fame level too low for both pages; mainly known to dedicated fans.",
+          "rmn": false
+        },
+        "floyd-sneed": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Famous drummer for Three Dog Night, a staple of classic rock radio.",
+          "rmn": true
+        },
+        "matteo-mancuso": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Highly skilled but currently obscure to the general 35-70 American demographic.",
+          "rmn": false
+        },
+        "rod-price": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Renowned slide guitarist for Foghat, central to blues rock and hard rock.",
+          "rmn": true
+        },
+        "steve-caldwell": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Fame level too low; member of a regional/specialized group.",
+          "rmn": false
+        },
+        "steve-van-zandt": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Household name, E Street Band legend, Sopranos actor, and heartland rock icon.",
+          "rmn": true
+        },
+        "steve-wahrer": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Voice of Surfin' Bird; famous hit but fame level below Deadikace threshold.",
+          "rmn": true
+        },
+        "terry-stafford": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Known for hits Suspicion and Amarillo by Morning; fits RMN rock-variant criteria.",
+          "rmn": true
+        },
+        "tina-weymouth": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous, but genres like New Wave and Art Pop are excluded by instructions.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [
+        "steve-van-zandt",
+        "floyd-sneed",
+        "rod-price",
+        "steve-wahrer",
+        "terry-stafford"
+      ],
+      "planned_at": "2026-11-22T11:58:55.085314",
+      "posted": [
+        "steve-van-zandt"
+      ]
     }
   },
-  "last_opener": "born_this_day",
+  "last_opener": "legendary_turns",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1114,6 +1184,14 @@
       "post_id": "126970343838153_122286133712060884",
       "posted_at": "2026-11-14T12:00:04.322392",
       "slot": "2026-11-14 13:00"
+    },
+    "steve-van-zandt:2026": {
+      "artist": "Steve Van Zandt",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Smwknd-steven-van-zandt-3814-683x1024.jpg",
+      "opener": "legendary_turns",
+      "post_id": "126970343838153_122288189912060884",
+      "posted_at": "2026-11-22T12:00:06.520293",
+      "slot": "2026-11-22 13:00"
     },
     "terry-reid:2026": {
       "artist": "Terry Reid",
