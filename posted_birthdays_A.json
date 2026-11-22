@@ -942,7 +942,12 @@
           "rmn": false
         }
       },
-      "failed": [],
+      "failed": [
+        "floyd-sneed",
+        "rod-price",
+        "steve-wahrer",
+        "terry-stafford"
+      ],
       "plan": [
         "steve-van-zandt",
         "floyd-sneed",
