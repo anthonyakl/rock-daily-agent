@@ -959,9 +959,33 @@
       "posted": [
         "steve-van-zandt"
       ]
+    },
+    "2026-11-23": {
+      "decisions": {
+        "betty-everett": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Soul singer known for 'Shoop Shoop Song'; fame level and genre below page thresholds.",
+          "rmn": false
+        },
+        "bruce-horsby": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous for 'The Way It Is'; pop-rock/heartland rock fits RMN but not Deadikace.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "bruce-horsby"
+      ],
+      "planned_at": "2026-11-23T11:58:49.344965",
+      "posted": [
+        "bruce-horsby"
+      ]
     }
   },
-  "last_opener": "legendary_turns",
+  "last_opener": "happy_birthday",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -992,6 +1016,14 @@
       "post_id": "126970343838153_122285619710060884",
       "posted_at": "2026-11-12T20:30:03.794436",
       "slot": "2026-11-12 21:30"
+    },
+    "bruce-horsby:2026": {
+      "artist": "Bruce Horsby",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/960px-Bruce_Hornsby_32703421057_cropped-652x1024.jpg",
+      "opener": "happy_birthday",
+      "post_id": "126970343838153_122288277362060884",
+      "posted_at": "2026-11-23T12:00:04.390556",
+      "slot": "2026-11-23 13:00"
     },
     "bryan-adams:2026": {
       "artist": "Bryan Adams",
