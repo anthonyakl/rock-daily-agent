@@ -882,6 +882,26 @@
       "posted": [
         "steve-van-zandt"
       ]
+    },
+    "2026-11-23": {
+      "decisions": {
+        "betty-everett": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Soul/R&B singer known for Shoop Shoop Song; fame level below both pages' requirements.",
+          "rmn": false
+        },
+        "bruce-horsby": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous for The Way It Is; pop-rock/heartland rock fits RMN but not Deadikace.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [],
+      "planned_at": "2026-11-23T11:59:09.246190",
+      "posted": []
     }
   },
   "last_opener": "happy_birthday",
