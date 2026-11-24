@@ -983,9 +983,67 @@
       "posted": [
         "bruce-horsby"
       ]
+    },
+    "2026-11-24": {
+      "decisions": {
+        "bev-bevan": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Founding member of ELO and The Move; Rock and Roll Hall of Fame inductee.",
+          "rmn": true
+        },
+        "chris-hayes": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Lead guitarist for Huey Lewis and the News; major 80s arena rock fame.",
+          "rmn": true
+        },
+        "clement-burke": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Blondie drummer; excluded due to primary New Wave genre association.",
+          "rmn": false
+        },
+        "donald-duck-dunn": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Legendary Booker T. & the M.G.'s bassist; profile data incorrectly describes cartoon character.",
+          "rmn": true
+        },
+        "jim-yester": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Core member of The Association; known for major 60s sunshine pop-rock hits.",
+          "rmn": true
+        },
+        "lee-michaels": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Known for Top 10 hit 'Do You Know What I Mean'; classic rock staple.",
+          "rmn": true
+        },
+        "pete-best": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Famous early Beatles drummer; household name status for classic rock fans.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "pete-best",
+        "bev-bevan",
+        "jim-yester",
+        "lee-michaels",
+        "chris-hayes"
+      ],
+      "planned_at": "2026-11-24T11:58:50.629311",
+      "posted": [
+        "pete-best"
+      ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "turns_today",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1190,6 +1248,14 @@
       "post_id": "126970343838153_122284366874060884",
       "posted_at": "2026-11-06T20:34:27.564818",
       "slot": "2026-11-06 21:30"
+    },
+    "pete-best:2026": {
+      "artist": "Pete Best",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Pete%20Best.jpg?width=1600",
+      "opener": "turns_today",
+      "post_id": "126970343838153_122288414810060884",
+      "posted_at": "2026-11-24T12:00:05.712587",
+      "slot": "2026-11-24 13:00"
     },
     "peter-noone:2026": {
       "artist": "Peter Noone",
