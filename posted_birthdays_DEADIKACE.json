@@ -902,9 +902,65 @@
       "plan": [],
       "planned_at": "2026-11-23T11:59:09.246190",
       "posted": []
+    },
+    "2026-11-24": {
+      "decisions": {
+        "bev-bevan": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Founding member of ELO and The Move; Rock and Roll Hall of Fame inductee.",
+          "rmn": true
+        },
+        "chris-hayes": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Guitarist for Huey Lewis and the News; arena/pop-rock fits RMN only.",
+          "rmn": true
+        },
+        "clement-burke": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Blondie drummer; primary genre is New Wave which is excluded from both pages.",
+          "rmn": false
+        },
+        "donald-duck-dunn": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Legendary Booker T. & the M.G.'s bassist; profile data incorrectly describes cartoon character.",
+          "rmn": true
+        },
+        "jim-yester": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Core member of The Association; sunshine pop is not Deadikace material.",
+          "rmn": true
+        },
+        "lee-michaels": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Known for Top 10 hit 'Do You Know What I Mean'; moderate fame.",
+          "rmn": true
+        },
+        "pete-best": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Famous original Beatles drummer; fits classic rock and rock and roll criteria.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "pete-best",
+        "bev-bevan",
+        "donald-duck-dunn"
+      ],
+      "planned_at": "2026-11-24T11:58:50.351524",
+      "posted": [
+        "pete-best"
+      ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "legendary_turns",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1038,6 +1094,14 @@
       "post_id": "105408620838450_1748285927299318",
       "posted_at": "2026-11-12T12:01:10.424625",
       "slot": "2026-11-12 13:00"
+    },
+    "pete-best:2026": {
+      "artist": "Pete Best",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Pete%20Best%20drumming.jpg?width=1600",
+      "opener": "legendary_turns",
+      "post_id": "105408620838450_1763595185768392",
+      "posted_at": "2026-11-24T12:00:04.793599",
+      "slot": "2026-11-24 13:00"
     },
     "roy-wood:2026": {
       "artist": "Roy Wood",
