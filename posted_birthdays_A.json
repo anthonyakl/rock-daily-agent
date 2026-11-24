@@ -1029,7 +1029,12 @@
           "rmn": true
         }
       },
-      "failed": [],
+      "failed": [
+        "bev-bevan",
+        "jim-yester",
+        "lee-michaels",
+        "chris-hayes"
+      ],
       "plan": [
         "pete-best",
         "bev-bevan",
