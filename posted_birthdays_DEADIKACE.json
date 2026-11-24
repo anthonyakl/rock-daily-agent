@@ -948,7 +948,10 @@
           "rmn": true
         }
       },
-      "failed": [],
+      "failed": [
+        "bev-bevan",
+        "donald-duck-dunn"
+      ],
       "plan": [
         "pete-best",
         "bev-bevan",
