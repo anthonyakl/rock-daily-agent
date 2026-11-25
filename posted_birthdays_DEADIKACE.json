@@ -961,6 +961,28 @@
       "posted": [
         "pete-best"
       ]
+    },
+    "2026-11-25": {
+      "decisions": {
+        "bob-lind": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Folk rock hitmaker; fame level 3 is sufficient for RMN but not Deadikace.",
+          "rmn": true
+        },
+        "percy-sledge": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Household name legend of roots soul and R&B; fits both pages perfectly.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "percy-sledge"
+      ],
+      "planned_at": "2026-11-25T11:58:49.567648",
+      "posted": []
     }
   },
   "last_opener": "legendary_turns",
