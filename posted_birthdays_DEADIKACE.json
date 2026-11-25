@@ -982,10 +982,12 @@
         "percy-sledge"
       ],
       "planned_at": "2026-11-25T11:58:49.567648",
-      "posted": []
+      "posted": [
+        "percy-sledge"
+      ]
     }
   },
-  "last_opener": "legendary_turns",
+  "last_opener": "born_this_day",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1119,6 +1121,14 @@
       "post_id": "105408620838450_1748285927299318",
       "posted_at": "2026-11-12T12:01:10.424625",
       "slot": "2026-11-12 13:00"
+    },
+    "percy-sledge:2026": {
+      "artist": "Percy Sledge",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Percy-Sledge-1974-touring.jpg",
+      "opener": "born_this_day",
+      "post_id": "105408620838450_1765034072291170",
+      "posted_at": "2026-11-25T15:00:04.744845",
+      "slot": "2026-11-25 16:00"
     },
     "pete-best:2026": {
       "artist": "Pete Best",
