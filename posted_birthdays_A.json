@@ -1046,9 +1046,34 @@
       "posted": [
         "pete-best"
       ]
+    },
+    "2026-11-25": {
+      "decisions": {
+        "bob-lind": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Folk rock singer-songwriter known for hit 'Elusive Butterfly'; fame level fits RMN but not Deadikace.",
+          "rmn": true
+        },
+        "percy-sledge": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Soul legend with massive crossover classic rock appeal; household name for 'When a Man Loves a Woman'.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "percy-sledge",
+        "bob-lind"
+      ],
+      "planned_at": "2026-11-25T11:58:50.806913",
+      "posted": [
+        "percy-sledge"
+      ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "would_have_been",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1253,6 +1278,14 @@
       "post_id": "126970343838153_122284366874060884",
       "posted_at": "2026-11-06T20:34:27.564818",
       "slot": "2026-11-06 21:30"
+    },
+    "percy-sledge:2026": {
+      "artist": "Percy Sledge",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Percy-Sledge-1974-touring.jpg",
+      "opener": "would_have_been",
+      "post_id": "126970343838153_122288526326060884",
+      "posted_at": "2026-11-25T12:00:05.290424",
+      "slot": "2026-11-25 13:00"
     },
     "pete-best:2026": {
       "artist": "Pete Best",
