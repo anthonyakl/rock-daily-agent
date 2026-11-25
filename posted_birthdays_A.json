@@ -1062,7 +1062,9 @@
           "rmn": true
         }
       },
-      "failed": [],
+      "failed": [
+        "bob-lind"
+      ],
       "plan": [
         "percy-sledge",
         "bob-lind"
