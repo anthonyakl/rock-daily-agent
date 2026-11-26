@@ -37,7 +37,12 @@ Comments" workflow that the Worker starts 61 minutes after each slot).
 **Which article gets posted:** every eligible Deadikace article is scored 1–10
 for likely Facebook engagement (big legend + high-stakes angle score highest),
 ranked with a freshness penalty, and weak topics are skipped (Deadikace page
-needs 6/10, Rock Music News 5/10). The same artist is not posted back to back.
+needs 7/10, Rock Music News 5/10). The same artist is not posted back to back.
+The Deadikace page has its own scoring brief built from six months of its
+Facebook results (artists that win and flop there; controversy, roster
+decisions, health, reunions and new music win; reissues, archival clips,
+tributes by younger acts, cameos, recaps, merch and non-US tours flop). Stories
+about an occasion that has already passed (an election, a holiday) score 1.
 
 **Captions:** 3–4 sentences, ~55–100 words. The hook leads with the biggest name
 and any controversial/high-stakes fact from the article; the body teases instead
@@ -49,10 +54,14 @@ genre; Deadikace strict, Rock Music News looser) → verified photo (override fi
 in `assets/birthday_overrides/<slug>.jpg`, then the profile's gallery tab, the
 profile photo, then Wikimedia Commons; every automatic photo is checked by
 Gemini vision) → page logo top-left, name + birth–death dates for artists who
-have died → caption opener rotates between the approved openers.
+have died → caption opener rotates between the approved openers. On Deadikace
+the caption is short (opener + one or two lines on their signature songs +
+"What's your favorite … song?"), and only core living legends and fame-5 icons
+who have died qualify.
 If no usable photo exists, an issue is opened in this repo (and an email is sent
 to the page owner when `SMTP_USERNAME` / `SMTP_PASSWORD` secrets are set — a
-Gmail address and a Gmail app password).
+Gmail address and a Gmail app password; alerts go to the `NOTIFY_EMAIL` secret,
+or to the SMTP address itself when that secret is not set).
 
 **Safety switch:** scheduled birthday posts only run when the repository
 variable `BIRTHDAY_AUTOPOST` is `true`. Test first with **Actions → Birthday —

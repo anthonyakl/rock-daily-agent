@@ -70,7 +70,9 @@ MAX_VISION_CHECKS = 8
 NEW_YORK = "America/New_York"
 COMMONS_UA = "DeadikaceRockDailyAgent/1.0 (https://deadikace.com; facebook post automation)"
 
-NOTIFY_EMAIL = os.environ.get("NOTIFY_EMAIL", "")
+# Where missing-photo alerts are emailed: the NOTIFY_EMAIL secret, or the
+# SMTP account itself. No address is kept in the code.
+NOTIFY_EMAIL = os.environ.get("NOTIFY_EMAIL") or os.environ.get("SMTP_USERNAME", "")
 
 MONTH_ABBR = {
     1: "JAN", 2: "FEB", 3: "MARCH", 4: "APRIL", 5: "MAY", 6: "JUNE",
@@ -384,16 +386,28 @@ today, especially in the USA:
    Grass Roots, David Moyse of Air Supply)
  1 obscure
 
-DEADIKACE page (strict):
-- Needs fame >= 4 AND genres at the heart of the page: classic rock, rock and
-  roll, blues and blues rock, folk and folk rock, Americana, country rock,
-  southern rock, roots soul/R&B, psychedelic rock, progressive rock, classic
-  singer-songwriters, hard-rock legends.
-- Famous + alive + relevant genre = yes (birthday post).
-  Famous + dead + relevant genre = yes (tribute post).
-  Famous + irrelevant genre = no. Not very famous = no, whatever the genre.
-- Pop-rock / arena-rock stars like Bryan Adams and 60s pop acts like Peter
-  Noone are NOT Deadikace material.
+DEADIKACE page (strict, based on six months of its own Facebook results):
+- LIVING artists: needs fame >= 4 AND a career at the heart of 60s-80s classic
+  rock, blues rock, folk rock, Americana / country rock, southern rock,
+  progressive rock or hard rock (Eagles, E Street Band, Simon & Garfunkel, Led
+  Zeppelin, Dire Straits, Rolling Stones, Black Sabbath, Deep Purple, ZZ Top,
+  The Who, Santana, Buddy Guy...). Their best birthday posts: Buddy Guy's 90th,
+  Mark Knopfler, Don Felder, Art Garfunkel's 85th, Roy Wood's 80th, Steve Van
+  Zandt.
+- DEAD artists (tribute): ONLY fame 5 icons whose name alone stops any
+  classic-rock fan (Jimi Hendrix, Janis Joplin, Jim Morrison, John Lennon,
+  George Harrison, Freddie Mercury, David Bowie, Tom Petty, Jerry Garcia,
+  Elvis, Chuck Berry, Johnny Cash...). On this page even Duane Allman,
+  Gordon Lightfoot, Doug Sahm and Percy Sledge tributes got almost no
+  reactions, and Hank Ballard, Clyde McPhatter and LaVern Baker got close to
+  zero.
+- NEVER on Deadikace: 1950s doo-wop / R&B / soul pioneers; artists remembered
+  as much for abuse or violence as for music (Ike Turner); metal musicians
+  (Kirk Hammett, Bruce Dickinson); early or brief members (Pete Best);
+  sidemen of famous bands (Martin Barre of Jethro Tull, Buck Dharma of Blue
+  Oyster Cult); regional or cult names; pop-rock / arena-rock stars like Bryan
+  Adams; 60s pop acts like Peter Noone; pop/R&B stars (Whitney Houston).
+- Fewer, stronger posts: it is fine to post nobody on Deadikace on a given day.
 
 ROCK MUSIC NEWS page (looser):
 - Needs fame >= 3 and any rock or rock-variant genre (including pop rock,
@@ -403,13 +417,13 @@ NEVER on either page: new wave, synth-pop or post-punk acts (e.g. Mike Score of
 A Flock of Seagulls), classical, electronic, hip-hop, pure pop or anyone whose
 genres on their profile are not rock-related.
 
-Calibration, November 5: Art Garfunkel (Deadikace yes, RMN yes), Gram Parsons
-(yes, yes), Ike Turner (yes, yes), Peter Noone (no, yes), Bryan Adams (no, yes),
-Dennis Provisor (no, no), David Moyse (no, no), Mike Score (no, no).
+Calibration: Art Garfunkel (Deadikace yes, RMN yes), Gram Parsons (no, yes),
+Ike Turner (no, yes), Hank Ballard (no, yes), Peter Noone (no, yes), Bryan
+Adams (no, yes), Kirk Hammett (no, yes), Dennis Provisor (no, no), David Moyse
+(no, no), Mike Score (no, no).
 
 PRIORITY: 1 = post first. Order by fame, then alive before dead at equal fame,
-then how central the genre is to the page. On Deadikace that day the order was
-Art Garfunkel, Gram Parsons, Ike Turner.
+then how central the genre is to the page.
 
 Judge only from the profile data given plus your general knowledge of how
 famous the artist is. Do not invent anything.
@@ -582,14 +596,18 @@ def descriptor_is_grounded(descriptor, profile):
     return _norm(act) in _norm(profile_text(profile))
 
 
-def validate_birthday_body(body, profile, day):
+def validate_birthday_body(body, profile, day, short=False):
     if not body:
         return "empty"
     words = body.split()
-    if len(words) < 30:
+    low_limit, high_limit = (10, 40) if short else (30, 115)
+    if len(words) < low_limit:
         return f"too short ({len(words)} words)"
-    if len(words) > 115:
+    if len(words) > high_limit:
         return f"too long ({len(words)} words)"
+    if re.match(r"^\S+(\s+\S+){0,4}\s+(was|is)\s+an?\s+(american|british|english|canadian)",
+                body.strip(), re.I):
+        return "opens with a biography line instead of their songs or achievement"
     if re.search(r"https?://|www\.|#\w|@\w", body):
         return "contains a link, hashtag or mention"
     if "?" in body:
@@ -626,9 +644,40 @@ def opener_used_on_other_page(page, profile, day):
     return (entry or {}).get("opener")
 
 
+SHORT_CAPTION_SYSTEM = """\
+You write the line that follows the opener of a birthday or tribute post on a
+classic-rock Facebook page. On this page, SHORT birthday posts perform best
+(a one-line "Happy 90th birthday to blues legend Buddy Guy!" got 4,000
+reactions; long biographies get a fraction of that): the photo does the work.
+
+Write ONE or TWO short sentences, 12-35 words in total, that make a fan feel
+something: their signature songs, the band they defined, or one striking fact.
+Start with their most famous songs or achievement, never with a biography
+line such as "X was an American singer".
+
+HARD RULES
+- Every fact (songs, albums, bands, awards, numbers) must come from the profile
+  data provided. Never invent anything.
+- The first sentence must contain the artist's name EXACTLY as given in NAME.
+- Do not say happy birthday, remembering, born on this day or the age again.
+- No hashtags, links, emoji, questions or calls to action.
+"""
+
+
+def favourite_song_question(profile, descriptor=None):
+    act = ""
+    if descriptor and descriptor_is_grounded(descriptor, profile):
+        role = next((r for r in sorted(DESCRIPTOR_ROLES, key=len, reverse=True)
+                     if descriptor.lower().endswith(" " + r)), "")
+        act = descriptor[: len(descriptor) - len(role)].strip() if role else ""
+    act = re.sub(r"^the\s+", "", act or profile["name"], flags=re.I)
+    return f"What's your favorite {act} song?"
+
+
 def generate_birthday_caption(profile, page, day, opener_kind=None, last_opener=None):
     """Returns (caption, opener_kind)."""
     pa = _agent()
+    short = page != pa.PAGE_A        # Deadikace: short caption + favourite-song question
     alive = profile["alive"]
     options = list(ALIVE_OPENERS if alive else DEAD_OPENERS)
     if opener_kind is None:
@@ -652,13 +701,15 @@ def generate_birthday_caption(profile, page, day, opener_kind=None, last_opener=
     corrective = ""
     last_reason = None
     for _ in range(3):
-        data = pa.gemini_json(prompt + corrective, system=BIRTHDAY_CAPTION_SYSTEM, temperature=0.8)
+        data = pa.gemini_json(prompt + corrective,
+                              system=SHORT_CAPTION_SYSTEM if short else BIRTHDAY_CAPTION_SYSTEM,
+                              temperature=0.8)
         if not isinstance(data, dict):
             last_reason = "not a JSON object"
             continue
         body = (data.get("body") or "").strip()
         body = re.sub(r"\n{3,}", "\n\n", body)
-        reason = validate_birthday_body(body, profile, day)
+        reason = validate_birthday_body(body, profile, day, short=short)
         if reason:
             last_reason = reason
             print(f"[birthday] Caption rejected ({reason}) — retrying")
@@ -676,6 +727,9 @@ def generate_birthday_caption(profile, page, day, opener_kind=None, last_opener=
             kind = "born_this_day"
         opener = build_opener(kind, profile, day, pronoun=pronoun, descriptor=descriptor)
         tags = f"{hashtag_for(profile['name'])} #rocknroll"
+        if short:
+            question = favourite_song_question(profile, descriptor)
+            return f"{opener}\n\n{body}\n\n{question}\n\n{tags}", kind
         return f"{opener}\n\n{body}\n\n{tags}", kind
     raise RuntimeError(f"Birthday caption generation failed: {last_reason}")
 

@@ -1639,7 +1639,7 @@ def _scan_pool(pool, posted, scan_limit, max_days, label, enforce_recency=True):
 # 1-10 by Gemini against a rubric built from the pages' own best and worst
 # posts, then ranked by score with a freshness penalty so hot news still goes
 # out first. Weak topics below the page's bar are skipped entirely.
-ENGAGEMENT_MIN_SCORE = {PAGE_A: 5, PAGE_DEADIKACE: 6}
+ENGAGEMENT_MIN_SCORE = {PAGE_A: 5, PAGE_DEADIKACE: 7}
 ENGAGEMENT_AGE_PENALTY_PER_DAY = 1.0
 SAME_ARTIST_PENALTY = 3.0
 SAME_ARTIST_WINDOW_HOURS = 12
@@ -1679,8 +1679,59 @@ Scoring (integer 1-10):
       little American interest.
  1-2  not really about rock music, or irrelevant to this audience.
 
+If the story is built around an occasion that has already passed by TODAY
+(an election, a holiday such as Veterans Day or Christmas, a ceremony, a
+deadline, a one-off show), score it 1: posting it now looks stale.
+
 For every article also give main_artist: the single artist or band the story
 is really about (as written in the headline), and a reason of at most 12 words.
+"""
+
+
+# Deadikace page: built from 199 Deadikace posts (Jul-Nov 2026 Facebook
+# exports) plus the posts the page owner archived for getting 0-5 likes.
+DEADIKACE_RUBRIC_EXTRA = """\
+
+THIS PAGE IS DEADIKACE. Six months of its own Facebook results show:
+
+ARTISTS THIS AUDIENCE REACTS TO MOST (median reactions far above the page):
+ZZ Top, Black Sabbath / Ozzy Osbourne / Tony Iommi / Bill Ward, Deep Purple /
+Ian Gillan / Glenn Hughes, the Eagles, Scorpions, Rush / Geddy Lee, The Who /
+Pete Townshend, Led Zeppelin / Robert Plant, Joan Jett, the Rolling Stones /
+Keith Richards, Bob Dylan, Eric Clapton, Phil Collins, Santana, Heart, Cheap
+Trick, Buddy Guy, Mark Knopfler, Bruce Springsteen (political stories).
+
+ARTISTS THAT UNDERPERFORM HERE unless the story is truly huge (a death, a
+Trump clash, a breakup): the Beatles / Paul McCartney / Ringo Starr, Queen,
+Pink Floyd, Aerosmith, Metallica, Iron Maiden, Judas Priest, Kiss, Alice
+Cooper, Elton John, Tom Petty, Peter Gabriel, Yes, the Beach Boys, Pearl Jam,
+Oasis, Red Hot Chili Peppers, Guns N' Roses, and anyone outside classic rock
+(rap, indie, modern metal, hardcore, country-pop stars, actors, younger acts).
+
+STORY TYPES THAT WIN HERE:
+- a band's controversial decision or a dispute (Billy Gibbons defends
+  continuing ZZ Top after deaths: the page's best post, 9,600 reactions)
+- strong, surprising admissions or opinions ("The Who should have split in
+  1978", Phil Collins calls Clapton the greatest, Geddy Lee answers "woke"
+  critics)
+- politics / Donald Trump clashes with a legend
+- tour cancellations or postponements, health scares and recoveries
+- reunions, coming out of retirement, first time together in decades
+- GENUINELY NEW music by a classic legend (new album, new song)
+- a legendary concert film coming to cinemas (Queen Budapest in IMAX)
+
+STORY TYPES THAT FLOP HERE (score 1-4 whatever the artist):
+- reissues, remasters, box sets, anniversary/deluxe editions, coloured vinyl,
+  archival releases, trailers, restored clips, music videos for old songs
+- younger artists covering or paying tribute to a legend; tribute bands
+- cameo / web-series / TV appearances, galas, award-show or Hall of Fame
+  ceremony appearances, charity events and donations
+- light anecdotes, gossip and decades-old trivia
+- follow-up recaps of a concert or tour already covered; extra tour dates or
+  setlist changes for mid-tier acts; "working on new material" teases
+- merchandise, coins, stamps, property, products
+- concerts or tours only in Europe / the UK / outside the USA
+- 1950s doo-wop / R&B pioneers
 """
 
 
@@ -1702,13 +1753,16 @@ def score_articles_for_engagement(candidates, target_page=None):
     for i, a in enumerate(candidates):
         excerpt = re.sub(r"\s+", " ", a.get("excerpt", "") or "")[:420]
         lines.append(f"[{i}] HEADLINE: {a.get('title', '')}\n    EXCERPT: {excerpt}")
+    page = TARGET_PAGE if target_page is None else target_page
+    rubric = ENGAGEMENT_RUBRIC + (DEADIKACE_RUBRIC_EXTRA if page == PAGE_DEADIKACE else "")
     prompt = (
+        f"TODAY is {datetime.now().strftime('%A %d %B %Y')}.\n\n"
         "Score each article below.\n\n" + "\n\n".join(lines) +
         '\n\nReturn JSON: [{"id": <int>, "score": <1-10>, "main_artist": "<name>", '
         '"reason": "<short>"}] with one entry per article.'
     )
     try:
-        data = gemini_json(prompt, system=ENGAGEMENT_RUBRIC, temperature=0.2)
+        data = gemini_json(prompt, system=rubric, temperature=0.2)
         by_id = {int(item["id"]): item for item in data if isinstance(item, dict) and "id" in item}
         for i, a in enumerate(candidates):
             item = by_id.get(i)

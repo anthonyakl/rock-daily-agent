@@ -72,6 +72,7 @@ jobs:
           SCHEDULE_SLOT: ${{ github.event.inputs.slot || '' }}
           GITHUB_TOKEN:            ${{ secrets.GITHUB_TOKEN }}
           SMTP_USERNAME:           ${{ secrets.SMTP_USERNAME }}
+          NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
           SMTP_PASSWORD:           ${{ secrets.SMTP_PASSWORD }}
 
   deadikace:
@@ -111,4 +112,5 @@ jobs:
           SCHEDULE_SLOT: ${{ github.event.inputs.slot || '' }}
           GITHUB_TOKEN:            ${{ secrets.GITHUB_TOKEN }}
           SMTP_USERNAME:           ${{ secrets.SMTP_USERNAME }}
+          NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
           SMTP_PASSWORD:           ${{ secrets.SMTP_PASSWORD }}

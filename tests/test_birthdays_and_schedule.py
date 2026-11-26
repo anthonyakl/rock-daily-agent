@@ -475,3 +475,50 @@ class NewsSelectionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DeadikacePerformanceRules(unittest.TestCase):
+    """Rules taken from the page's Jul-Nov 2026 Facebook results."""
+
+    def test_deadikace_scoring_bar_and_rubric(self):
+        self.assertEqual(7, agent.ENGAGEMENT_MIN_SCORE[agent.PAGE_DEADIKACE])
+        self.assertEqual(5, agent.ENGAGEMENT_MIN_SCORE[agent.PAGE_A])
+        for phrase in ("reissues", "ZZ Top", "already passed"):
+            self.assertIn(phrase, agent.DEADIKACE_RUBRIC_EXTRA + agent.ENGAGEMENT_RUBRIC)
+
+    def test_rubric_is_page_specific_and_dated(self):
+        seen = {}
+
+        def fake(prompt, system=None, temperature=None):
+            seen["prompt"], seen["system"] = prompt, system
+            return [{"id": 0, "score": 8, "main_artist": "ZZ Top", "reason": "x"}]
+
+        arts = [{"title": "Billy Gibbons defends ZZ Top", "excerpt": ""}]
+        with mock.patch.object(agent, "gemini_json", fake):
+            agent.score_articles_for_engagement(arts, target_page=agent.PAGE_DEADIKACE)
+            self.assertIn("THIS PAGE IS DEADIKACE", seen["system"])
+            self.assertIn("TODAY is", seen["prompt"])
+            agent.score_articles_for_engagement(arts, target_page=agent.PAGE_A)
+            self.assertNotIn("THIS PAGE IS DEADIKACE", seen["system"])
+
+    def test_short_deadikace_birthday_body_limits(self):
+        p = profile("art-garfunkel")
+        short_ok = ("Art Garfunkel gave us the voice of The Sound of Silence and "
+                    "Bridge Over Troubled Water.")
+        self.assertIsNone(bday.validate_birthday_body(short_ok, p, NOV5, short=True))
+        self.assertIn("too short", bday.validate_birthday_body(short_ok, p, NOV5))
+        long_body = " ".join(["Art Garfunkel sang."] * 20)
+        self.assertIn("too long", bday.validate_birthday_body(long_body, p, NOV5, short=True))
+        bio = "Art Garfunkel is an American singer best known for Simon & Garfunkel hits."
+        self.assertIn("biography", bday.validate_birthday_body(bio, p, NOV5, short=True))
+
+    def test_favourite_song_question(self):
+        p = profile("art-garfunkel")
+        self.assertEqual("What's your favorite Simon & Garfunkel song?",
+                         bday.favourite_song_question(p, "Simon & Garfunkel singer"))
+        self.assertEqual("What's your favorite Art Garfunkel song?",
+                         bday.favourite_song_question(p, ""))
+
+    def test_birthday_rules_exclude_weak_deadikace_tributes(self):
+        for name in ("Hank Ballard", "Ike Turner", "Kirk Hammett", "Duane Allman"):
+            self.assertIn(name, bday.BIRTHDAY_RULES)
