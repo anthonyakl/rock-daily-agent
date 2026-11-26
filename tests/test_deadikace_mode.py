@@ -175,12 +175,16 @@ class DeadikaceSelectionTests(unittest.TestCase):
         candidates = [
             article("Oasis hints at a comeback", 0.1, "https://d/oasis"),
             article("Yeah Yeah Yeahs announce a new show", 0.2, "https://d/yyy"),
-            article("Scorpions postpone their tour", 0.3, "https://d/scorpions"),
             article("The Beatles return in a punk rock documentary", 0.4, "https://d/punk"),
             article("Eric Clapton announces a new archive", 0.5, "https://d/allowed"),
         ]
         selected, _ = agent.choose_deadikace_page_article(candidates, {}, {})
         self.assertEqual("https://d/allowed", selected["url"])
+
+    def test_scorpions_are_eligible_on_deadikace(self):
+        self.assertTrue(agent.is_deadikace_article_eligible("Scorpions postpone their tour"))
+        self.assertTrue(agent.is_deadikace_article_eligible(
+            "Scorpions announce a farewell heavy metal show"))
 
     def test_named_heavy_metal_exceptions_remain_eligible(self):
         self.assertTrue(

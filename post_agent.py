@@ -450,14 +450,14 @@ DEADIKACE_PAGE_ARTISTS = (
     "eric gales", "jerry garcia", "bob weir", "guthrie govan",
     "andy timmons", "carlos santana", "derek trucks", "john mayer",
     "joe satriani", "steve vai", "iron maiden", "metallica",
-    "black sabbath",
+    "black sabbath", "scorpions",
 )
 
 # These are deliberately explicit. The allowlist above is the primary guard,
 # while these exclusions prevent a mixed headline/context from sneaking an
 # unwanted subject through merely because it also mentions an allowed artist.
 DEADIKACE_BLACKLISTED_ARTISTS = (
-    "oasis", "yeah yeah yeahs", "scorpions",
+    "oasis", "yeah yeah yeahs",
 )
 
 # The article page does not expose a reliable machine-readable genre field in
@@ -468,7 +468,7 @@ DEADIKACE_BLACKLISTED_GENRES = (
     "garage rock", "heavy metal",
 )
 DEADIKACE_HEAVY_METAL_EXCEPTIONS = (
-    "iron maiden", "metallica", "black sabbath", "alice cooper",
+    "iron maiden", "metallica", "black sabbath", "alice cooper", "scorpions",
 )
 
 
