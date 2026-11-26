@@ -1057,11 +1057,12 @@
       ],
       "planned_at": "2026-11-26T11:59:03.053673",
       "posted": [
-        "john-mcvie"
+        "john-mcvie",
+        "tina-turner"
       ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "remembering",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1337,6 +1338,14 @@
       "post_id": "126970343838153_122285795210060884",
       "posted_at": "2026-11-13T12:00:20.483445",
       "slot": "2026-11-13 13:00"
+    },
+    "tina-turner:2026": {
+      "artist": "Tina Turner",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Tina%20Turner-1971.jpg?width=1600",
+      "opener": "remembering",
+      "post_id": "126970343838153_122288643062060884",
+      "posted_at": "2026-11-26T15:00:03.421461",
+      "slot": "2026-11-26 16:00"
     }
   }
 }
