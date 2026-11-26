@@ -1699,7 +1699,8 @@ ZZ Top, Black Sabbath / Ozzy Osbourne / Tony Iommi / Bill Ward, Deep Purple /
 Ian Gillan / Glenn Hughes, the Eagles, Scorpions, Rush / Geddy Lee, The Who /
 Pete Townshend, Led Zeppelin / Robert Plant, Joan Jett, the Rolling Stones /
 Keith Richards, Bob Dylan, Eric Clapton, Phil Collins, Santana, Heart, Cheap
-Trick, Buddy Guy, Mark Knopfler, Bruce Springsteen (political stories).
+Trick, Buddy Guy, Mark Knopfler, Grace Slick / Jefferson Airplane, Grateful
+Dead, Bruce Springsteen (music news only).
 
 ARTISTS THAT UNDERPERFORM HERE unless the story is truly huge (a death, a
 Trump clash, a breakup): the Beatles / Paul McCartney / Ringo Starr, Queen,
@@ -1714,7 +1715,6 @@ STORY TYPES THAT WIN HERE:
 - strong, surprising admissions or opinions ("The Who should have split in
   1978", Phil Collins calls Clapton the greatest, Geddy Lee answers "woke"
   critics)
-- politics / Donald Trump clashes with a legend
 - tour cancellations or postponements, health scares and recoveries
 - reunions, coming out of retirement, first time together in decades
 - GENUINELY NEW music by a classic legend (new album, new song)
@@ -1732,6 +1732,18 @@ STORY TYPES THAT FLOP HERE (score 1-4 whatever the artist):
 - merchandise, coins, stamps, property, products
 - concerts or tours only in Europe / the UK / outside the USA
 - 1950s doo-wop / R&B pioneers
+
+FOLLOWERS MATTER MORE THAN REACTIONS. Partisan politics LOSES this page
+followers even when it gets reactions: Springsteen's political posts (an
+election candidate, speeches against the government, a politically charged
+tour) cost 8 to 24 followers each, Roger Waters on war cost 7, Santana's
+backlash cost 4. Score any story whose main angle is party politics, an
+election, a government or a war at most 4, whoever the artist. The stories
+that brought the most NEW followers were: Billy Gibbons defending ZZ Top's
+new line-up, Mick Jagger on partying with Bowie, Tony Iommi's first solo
+album in 21 years, Scorpions postponing their tour, Phil Collins on Eric
+Clapton, Pete Townshend saying The Who should have split, Bill Ward's first
+solo album in 11 years.
 """
 
 
