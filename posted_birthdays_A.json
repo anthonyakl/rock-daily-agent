@@ -1,79 +1,5 @@
 {
   "days": {
-    "2026-11-06": {
-      "decisions": {
-        "doug-sahm": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Sir Douglas Quintet leader; key figure in Tex-Mex and country rock.",
-          "rmn": true
-        },
-        "eugene-pitt": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Doo-wop singer; fame level below requirements for both pages.",
-          "rmn": false
-        },
-        "george-young": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Easybeats founder and AC/DC producer; essential classic rock figure.",
-          "rmn": true
-        },
-        "glenn-frey": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Eagles founder and household name; central to classic and country rock.",
-          "rmn": true
-        },
-        "jim-pike": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Vocal pop singer; genre and fame level do not meet criteria.",
-          "rmn": false
-        },
-        "p-j-proby": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "60s rock and roll/pop singer; meets RMN fame and genre criteria.",
-          "rmn": true
-        },
-        "paul-gilbert": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Mr. Big and Racer X guitarist; famous among hard rock fans.",
-          "rmn": true
-        },
-        "ray-conniff": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Big Band and easy listening conductor; not a rock artist.",
-          "rmn": false
-        },
-        "stonewall-jackson": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Pure country/honky-tonk artist; not rock-related enough for either page.",
-          "rmn": false
-        }
-      },
-      "failed": [
-        "glenn-frey",
-        "george-young"
-      ],
-      "plan": [
-        "glenn-frey",
-        "george-young",
-        "doug-sahm",
-        "paul-gilbert",
-        "p-j-proby"
-      ],
-      "planned_at": "2026-11-06T14:59:03.405087",
-      "posted": [
-        "doug-sahm",
-        "paul-gilbert"
-      ]
-    },
     "2026-11-07": {
       "decisions": {
         "al-hirt": {
@@ -1060,9 +986,62 @@
         "john-mcvie",
         "tina-turner"
       ]
+    },
+    "2026-11-27": {
+      "decisions": {
+        "al-jackson": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Stax session legend and Booker T. & the M.G.'s drummer; R&B/Soul focus.",
+          "rmn": true
+        },
+        "dave-winthrop": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Early Supertramp member; fame level too low for general rock audience.",
+          "rmn": false
+        },
+        "eddie-rabbitt": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Country and crossover pop artist; genre not suitable for rock pages.",
+          "rmn": false
+        },
+        "jimi-hendrix": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Legendary icon and arguably the greatest rock guitarist of all time.",
+          "rmn": true
+        },
+        "randy-brecker": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Famous jazz-fusion trumpeter and early member of Blood, Sweat & Tears.",
+          "rmn": true
+        },
+        "trevor-davies-dozy": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Member of 60s pop group; fame level too low for these pages.",
+          "rmn": false
+        }
+      },
+      "failed": [
+        "jimi-hendrix",
+        "al-jackson"
+      ],
+      "plan": [
+        "jimi-hendrix",
+        "al-jackson",
+        "randy-brecker"
+      ],
+      "planned_at": "2026-11-27T11:58:47.346363",
+      "posted": [
+        "randy-brecker"
+      ]
     }
   },
-  "last_opener": "remembering",
+  "last_opener": "happy_birthday",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1298,6 +1277,14 @@
       "opener": "turns_today",
       "post_id": "126970343838153_122284260632060884",
       "posted_at": "2026-11-06T01:02:25.196262"
+    },
+    "randy-brecker:2026": {
+      "artist": "Randy Brecker",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Randy-Brecker-Kongsberg-Jazzfestival-2018-224735.jpg",
+      "opener": "happy_birthday",
+      "post_id": "126970343838153_122288798042060884",
+      "posted_at": "2026-11-27T12:00:06.077401",
+      "slot": "2026-11-27 13:00"
     },
     "rickie-lee-jones:2026": {
       "artist": "Rickie Lee Jones",
