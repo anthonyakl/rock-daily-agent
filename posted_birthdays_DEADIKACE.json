@@ -1,43 +1,5 @@
 {
   "days": {
-    "2026-11-07": {
-      "decisions": {
-        "al-hirt": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Famous jazz/dixieland trumpeter, but genres are not rock-related.",
-          "rmn": false
-        },
-        "dee-clark": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Known for million-seller 'Raindrops'; fits RMN's looser rock/soul criteria.",
-          "rmn": true
-        },
-        "johnny-rivers": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Famous rock and roll/blues rock artist with multiple major 1960s hits.",
-          "rmn": true
-        },
-        "joni-mitchell": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Legendary singer-songwriter and folk icon; household name and highly influential.",
-          "rmn": true
-        }
-      },
-      "failed": [],
-      "plan": [
-        "joni-mitchell",
-        "johnny-rivers"
-      ],
-      "planned_at": "2026-11-07T11:58:53.866228",
-      "posted": [
-        "joni-mitchell",
-        "johnny-rivers"
-      ]
-    },
     "2026-11-08": {
       "decisions": {
         "bonnie-bramlett": {
@@ -953,9 +915,75 @@
       ],
       "planned_at": "2026-11-27T11:58:48.361046",
       "posted": []
+    },
+    "2026-11-28": {
+      "decisions": {
+        "beeb-birtles": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Little River Band founder; soft rock hits recognized by RMN audience.",
+          "rmn": true
+        },
+        "berry-gordy-jr": {
+          "deadikace": false,
+          "fame": 5,
+          "reason": "Motown founder; record executive/producer role and genre excluded from both pages.",
+          "rmn": false
+        },
+        "bruce-channel": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Known for 'Hey! Baby'; fits RMN as early rock and roll/rockabilly.",
+          "rmn": true
+        },
+        "clem-curtus": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "The Foundations singer; fame too low and genre is soul/pop.",
+          "rmn": false
+        },
+        "gary-troxel": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Doo-wop and 50s pop are excluded from both pages.",
+          "rmn": false
+        },
+        "paul-shaffer": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous bandleader and rock personality; not a core classic rock artist for Deadikace.",
+          "rmn": true
+        },
+        "r-b-greaves": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "One-hit wonder for 'Take a Letter Maria'; genre is pop/soul/R&B.",
+          "rmn": false
+        },
+        "randy-newman": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Household name legend, Americana and rock-adjacent icon, fits both pages perfectly.",
+          "rmn": true
+        },
+        "ray-perkins": {
+          "deadikace": false,
+          "fame": 1,
+          "reason": "Obscure 1950s vocal group member; does not meet criteria.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [
+        "randy-newman"
+      ],
+      "planned_at": "2026-11-28T11:59:02.647295",
+      "posted": [
+        "randy-newman"
+      ]
     }
   },
-  "last_opener": "born_this_day",
+  "last_opener": "happy_birthday",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1113,6 +1141,14 @@
       "post_id": "105408620838450_1763595185768392",
       "posted_at": "2026-11-24T12:00:04.793599",
       "slot": "2026-11-24 13:00"
+    },
+    "randy-newman:2026": {
+      "artist": "Randy Newman",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/TV%20programma%20Music%20All%20Inn%20zanger%20Randy%20Newman%20in%20actie%2C%20Bestanddeelnr%20927-8127.jpg?width=1600",
+      "opener": "happy_birthday",
+      "post_id": "105408620838450_1768478745280036",
+      "posted_at": "2026-11-28T12:00:03.793269",
+      "slot": "2026-11-28 13:00"
     },
     "roy-wood:2026": {
       "artist": "Roy Wood",
