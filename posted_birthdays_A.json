@@ -1059,7 +1059,9 @@
           "rmn": false
         }
       },
-      "failed": [],
+      "failed": [
+        "bruce-channel"
+      ],
       "plan": [
         "randy-newman",
         "paul-shaffer",
