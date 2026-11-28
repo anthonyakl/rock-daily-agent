@@ -1068,11 +1068,12 @@
       ],
       "planned_at": "2026-11-28T11:59:00.156883",
       "posted": [
-        "randy-newman"
+        "randy-newman",
+        "paul-shaffer"
       ]
     }
   },
-  "last_opener": "legendary_turns",
+  "last_opener": "happy_birthday",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1285,6 +1286,14 @@
       "post_id": "126970343838153_122284366874060884",
       "posted_at": "2026-11-06T20:34:27.564818",
       "slot": "2026-11-06 21:30"
+    },
+    "paul-shaffer:2026": {
+      "artist": "Paul Shaffer",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Paul%20Shaffer%20at%20the%202025%20Toronto%20International%20Film%20Festival.jpg?width=1600",
+      "opener": "happy_birthday",
+      "post_id": "126970343838153_122288904908060884",
+      "posted_at": "2026-11-28T15:00:04.166021",
+      "slot": "2026-11-28 16:00"
     },
     "percy-sledge:2026": {
       "artist": "Percy Sledge",
