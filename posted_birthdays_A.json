@@ -1,43 +1,5 @@
 {
   "days": {
-    "2026-11-07": {
-      "decisions": {
-        "al-hirt": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Dixieland jazz trumpeter, genre not relevant to rock pages.",
-          "rmn": false
-        },
-        "dee-clark": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Known primarily for 'Raindrops', fame too low for either page.",
-          "rmn": false
-        },
-        "johnny-rivers": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Major 1960s/70s rock and roll hitmaker with classic rock and blues-rock credentials.",
-          "rmn": true
-        },
-        "joni-mitchell": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Legendary singer-songwriter and folk-rock pioneer, absolute household name.",
-          "rmn": true
-        }
-      },
-      "failed": [],
-      "plan": [
-        "joni-mitchell",
-        "johnny-rivers"
-      ],
-      "planned_at": "2026-11-07T12:00:18.901692",
-      "posted": [
-        "joni-mitchell",
-        "johnny-rivers"
-      ]
-    },
     "2026-11-08": {
       "decisions": {
         "bonnie-bramlett": {
@@ -1039,9 +1001,78 @@
       "posted": [
         "randy-brecker"
       ]
+    },
+    "2026-11-28": {
+      "decisions": {
+        "beeb-birtles": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Little River Band member; famous for hits, fits RMN's looser rock/pop-rock criteria.",
+          "rmn": true
+        },
+        "berry-gordy-jr": {
+          "deadikace": false,
+          "fame": 5,
+          "reason": "Motown founder; soul/R&B focus is excluded from both pages' rock-related criteria.",
+          "rmn": false
+        },
+        "bruce-channel": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Known for 'Hey! Baby'; fits RMN's rock and roll/rockabilly criteria.",
+          "rmn": true
+        },
+        "clem-curtus": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "The Foundations singer; soul/pop genre excluded from both pages.",
+          "rmn": false
+        },
+        "gary-troxel": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Doo-wop artist; excluded from both pages based on genre and fame level.",
+          "rmn": false
+        },
+        "paul-shaffer": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous bandleader and rock musician; not central enough for Deadikace's strict rock focus.",
+          "rmn": true
+        },
+        "r-b-greaves": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "One-hit wonder for 'Take a Letter Maria'; genre is primarily soul/pop.",
+          "rmn": false
+        },
+        "randy-newman": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Legendary Americana singer-songwriter and household name; fits all criteria for both pages.",
+          "rmn": true
+        },
+        "ray-perkins": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Member of 1950s vocal group The Crew Cuts; too obscure and wrong genre.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [
+        "randy-newman",
+        "paul-shaffer",
+        "beeb-birtles",
+        "bruce-channel"
+      ],
+      "planned_at": "2026-11-28T11:59:00.156883",
+      "posted": [
+        "randy-newman"
+      ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "legendary_turns",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1285,6 +1316,14 @@
       "post_id": "126970343838153_122288798042060884",
       "posted_at": "2026-11-27T12:00:06.077401",
       "slot": "2026-11-27 13:00"
+    },
+    "randy-newman:2026": {
+      "artist": "Randy Newman",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/TV%20programma%20Music%20All%20Inn%20zanger%20Randy%20Newman%20in%20actie%2C%20Bestanddeelnr%20927-8127.jpg?width=1600",
+      "opener": "legendary_turns",
+      "post_id": "126970343838153_122288895386060884",
+      "posted_at": "2026-11-28T12:00:03.754081",
+      "slot": "2026-11-28 13:00"
     },
     "rickie-lee-jones:2026": {
       "artist": "Rickie Lee Jones",
