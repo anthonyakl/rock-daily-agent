@@ -1069,17 +1069,26 @@
       "planned_at": "2026-11-28T11:59:00.156883",
       "posted": [
         "randy-newman",
-        "paul-shaffer"
+        "paul-shaffer",
+        "beeb-birtles"
       ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "legendary_turns",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
       "opener": "turns_today",
       "post_id": "126970343838153_122284169522060884",
       "posted_at": "2026-11-05T05:44:48.207623"
+    },
+    "beeb-birtles:2026": {
+      "artist": "Beeb Birtles",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Beeb_Birtles_live_2017-1-1024x768.jpg",
+      "opener": "legendary_turns",
+      "post_id": "126970343838153_122288915444060884",
+      "posted_at": "2026-11-28T17:30:04.834043",
+      "slot": "2026-11-28 18:30"
     },
     "bonnie-bramlett:2026": {
       "artist": "Bonnie Bramlett",
