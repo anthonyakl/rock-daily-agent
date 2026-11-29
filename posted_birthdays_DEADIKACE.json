@@ -1,57 +1,5 @@
 {
   "days": {
-    "2026-11-08": {
-      "decisions": {
-        "bonnie-bramlett": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Key figure in Delaney & Bonnie; central to classic rock and blue-eyed soul.",
-          "rmn": true
-        },
-        "bonnie-raitt": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Household name, Grammy winner, and legend of blues, folk, and rock music.",
-          "rmn": true
-        },
-        "gerald-alston": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Lead singer of The Manhattans; pure R&B/Soul is outside the rock scope.",
-          "rmn": false
-        },
-        "minnie-riperton": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Famous soul singer but genres (disco, funk, soul) are not rock-related.",
-          "rmn": false
-        },
-        "rickie-lee-jones": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Famous for 'Chuck E.'s in Love'; genre-blending style fits RMN but not Deadikace.",
-          "rmn": true
-        },
-        "roy-wood": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Co-founder of ELO and The Move; highly influential figure in progressive and glam rock.",
-          "rmn": true
-        }
-      },
-      "failed": [],
-      "plan": [
-        "bonnie-raitt",
-        "roy-wood",
-        "bonnie-bramlett"
-      ],
-      "planned_at": "2026-11-08T11:58:53.727714",
-      "posted": [
-        "bonnie-raitt",
-        "roy-wood",
-        "bonnie-bramlett"
-      ]
-    },
     "2026-11-09": {
       "decisions": {
         "alan-gratzer": {
@@ -981,6 +929,60 @@
       "posted": [
         "randy-newman"
       ]
+    },
+    "2026-11-29": {
+      "decisions": {
+        "barry-goudreau": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Original Boston guitarist; famous band but he is a side member.",
+          "rmn": true
+        },
+        "chuck-mangione": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Jazz and smooth jazz artist; genre not suitable for rock pages.",
+          "rmn": false
+        },
+        "denny-doherty": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Mamas & Papas singer; famous but deceased and genre leans toward pop-folk.",
+          "rmn": true
+        },
+        "felix-cavaliere": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Living legend of The Rascals; central 60s blue-eyed soul and rock figure.",
+          "rmn": true
+        },
+        "john-mayall": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Godfather of British Blues; fame 4 but deceased and not a top-tier icon.",
+          "rmn": true
+        },
+        "meco-domenico-monardo": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Mainly known for disco Star Wars theme; not a rock artist.",
+          "rmn": false
+        },
+        "ronnie-montrose": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Hard rock pioneer; well-known to fans but lacks household name status.",
+          "rmn": true
+        }
+      },
+      "failed": [
+        "felix-cavaliere"
+      ],
+      "plan": [
+        "felix-cavaliere"
+      ],
+      "planned_at": "2026-11-29T11:58:57.304982",
+      "posted": []
     }
   },
   "last_opener": "happy_birthday",
