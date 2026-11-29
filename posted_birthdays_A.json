@@ -1,59 +1,5 @@
 {
   "days": {
-    "2026-11-08": {
-      "decisions": {
-        "bonnie-bramlett": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Iconic blue-eyed soul and classic rock singer from Delaney & Bonnie.",
-          "rmn": true
-        },
-        "bonnie-raitt": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Household name, Grammy winner, and legend of blues, folk, and rock music.",
-          "rmn": true
-        },
-        "gerald-alston": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Lead singer of The Manhattans; pure R&B/Soul is outside the rock scope.",
-          "rmn": false
-        },
-        "minnie-riperton": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Soul and disco singer; genres are not rock-related enough for either page.",
-          "rmn": false
-        },
-        "rickie-lee-jones": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Famous for 'Chuck E.'s in Love'; genre-blending style fits RMN but not Deadikace.",
-          "rmn": true
-        },
-        "roy-wood": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Co-founder of ELO and The Move; highly influential figure in progressive and glam rock.",
-          "rmn": true
-        }
-      },
-      "failed": [],
-      "plan": [
-        "bonnie-raitt",
-        "roy-wood",
-        "bonnie-bramlett",
-        "rickie-lee-jones"
-      ],
-      "planned_at": "2026-11-08T11:58:49.044770",
-      "posted": [
-        "bonnie-raitt",
-        "roy-wood",
-        "bonnie-bramlett",
-        "rickie-lee-jones"
-      ]
-    },
     "2026-11-09": {
       "decisions": {
         "alan-gratzer": {
@@ -1074,9 +1020,67 @@
         "paul-shaffer",
         "beeb-birtles"
       ]
+    },
+    "2026-11-29": {
+      "decisions": {
+        "barry-goudreau": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Original Boston guitarist; fame 3 is sufficient for RMN but not Deadikace.",
+          "rmn": true
+        },
+        "chuck-mangione": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Jazz and smooth jazz artist; genres do not fit rock page requirements.",
+          "rmn": false
+        },
+        "denny-doherty": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Mamas & Papas singer; fame 4 but deadikace requires fame 5 for tributes.",
+          "rmn": true
+        },
+        "felix-cavaliere": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Living legend of 60s blue-eyed soul/rock; fits both pages perfectly.",
+          "rmn": true
+        },
+        "john-mayall": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Legendary Godfather of British Blues; fame 4 but deadikace requires fame 5 for tributes.",
+          "rmn": true
+        },
+        "meco-domenico-monardo": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Known for disco Star Wars theme; not a rock artist.",
+          "rmn": false
+        },
+        "ronnie-montrose": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Hard rock pioneer; fame 3 is sufficient for RMN but not Deadikace.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "john-mayall",
+        "felix-cavaliere",
+        "denny-doherty",
+        "ronnie-montrose",
+        "barry-goudreau"
+      ],
+      "planned_at": "2026-11-29T11:58:51.699106",
+      "posted": [
+        "john-mayall"
+      ]
     }
   },
-  "last_opener": "legendary_turns",
+  "last_opener": "remembering",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1217,6 +1221,14 @@
       "post_id": "126970343838153_122285337866060884",
       "posted_at": "2026-11-11T12:01:08.833683",
       "slot": "2026-11-11 13:00"
+    },
+    "john-mayall:2026": {
+      "artist": "John Mayall",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/John-Mayall-1968-769x1024.jpg",
+      "opener": "remembering",
+      "post_id": "126970343838153_122288985188060884",
+      "posted_at": "2026-11-29T12:00:04.523357",
+      "slot": "2026-11-29 13:00"
     },
     "john-mcvie:2026": {
       "artist": "John McVie",
