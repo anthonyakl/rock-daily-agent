@@ -1066,7 +1066,10 @@
           "rmn": true
         }
       },
-      "failed": [],
+      "failed": [
+        "felix-cavaliere",
+        "denny-doherty"
+      ],
       "plan": [
         "john-mayall",
         "felix-cavaliere",
@@ -1076,11 +1079,12 @@
       ],
       "planned_at": "2026-11-29T11:58:51.699106",
       "posted": [
-        "john-mayall"
+        "john-mayall",
+        "ronnie-montrose"
       ]
     }
   },
-  "last_opener": "remembering",
+  "last_opener": "would_have_been",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1364,6 +1368,14 @@
       "post_id": "126970343838153_122284842818060884",
       "posted_at": "2026-11-08T23:31:11.790601",
       "slot": "2026-11-09 00:30"
+    },
+    "ronnie-montrose:2026": {
+      "artist": "Ronnie Montrose",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Ronnie-Montrose-4-Montrose-1974-682x1024.jpg",
+      "opener": "would_have_been",
+      "post_id": "126970343838153_122288998466060884",
+      "posted_at": "2026-11-29T15:00:04.799563",
+      "slot": "2026-11-29 16:00"
     },
     "roy-wood:2026": {
       "artist": "Roy Wood",
