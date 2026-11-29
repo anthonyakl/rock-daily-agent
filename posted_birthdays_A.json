@@ -1080,17 +1080,26 @@
       "planned_at": "2026-11-29T11:58:51.699106",
       "posted": [
         "john-mayall",
-        "ronnie-montrose"
+        "ronnie-montrose",
+        "barry-goudreau"
       ]
     }
   },
-  "last_opener": "would_have_been",
+  "last_opener": "legendary_turns",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
       "opener": "turns_today",
       "post_id": "126970343838153_122284169522060884",
       "posted_at": "2026-11-05T05:44:48.207623"
+    },
+    "barry-goudreau:2026": {
+      "artist": "Barry Goudreau",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/BarryGoudreau1970s-633x1024.jpg",
+      "opener": "legendary_turns",
+      "post_id": "126970343838153_122289010250060884",
+      "posted_at": "2026-11-29T17:30:06.522041",
+      "slot": "2026-11-29 18:30"
     },
     "beeb-birtles:2026": {
       "artist": "Beeb Birtles",
