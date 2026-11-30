@@ -1073,7 +1073,10 @@
           "rmn": true
         }
       },
-      "failed": [],
+      "failed": [
+        "rob-grill",
+        "ruby-starr"
+      ],
       "plan": [
         "leo-lyons",
         "rob-grill",
