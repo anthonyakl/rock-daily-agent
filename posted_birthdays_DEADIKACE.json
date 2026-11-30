@@ -1,63 +1,5 @@
 {
   "days": {
-    "2026-11-09": {
-      "decisions": {
-        "alan-gratzer": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "REO Speedwagon founder; arena rock is RMN material but not Deadikace.",
-          "rmn": true
-        },
-        "joe-bouchard": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Blue Oyster Cult bassist; famous band but side member; RMN only.",
-          "rmn": true
-        },
-        "lee-graziano": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Member of The American Breed; fame level too low for either page.",
-          "rmn": false
-        },
-        "mark-speer": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Khruangbin guitarist; niche modern act; fame level too low for these pages.",
-          "rmn": false
-        },
-        "mary-travers": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Household name of 60s folk; central to Deadikace and RMN audiences.",
-          "rmn": true
-        },
-        "susan-tedeschi": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Modern blues-rock and Americana icon; highly relevant to both pages.",
-          "rmn": true
-        },
-        "tom-fogerty": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "CCR rhythm guitarist; Hall of Fame member; core classic rock artist.",
-          "rmn": true
-        }
-      },
-      "failed": [
-        "mary-travers",
-        "tom-fogerty",
-        "susan-tedeschi"
-      ],
-      "plan": [
-        "mary-travers",
-        "tom-fogerty",
-        "susan-tedeschi"
-      ],
-      "planned_at": "2026-11-09T11:58:51.534485",
-      "posted": []
-    },
     "2026-11-10": {
       "decisions": {
         "dave-loggins": {
@@ -982,6 +924,62 @@
         "felix-cavaliere"
       ],
       "planned_at": "2026-11-29T11:58:57.304982",
+      "posted": []
+    },
+    "2026-11-30": {
+      "decisions": {
+        "allan-sherman": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Comedy/parody artist; not a rock musician.",
+          "rmn": false
+        },
+        "dick-clark": {
+          "deadikace": false,
+          "fame": 1,
+          "reason": "This profile is for a politician, not the famous TV host.",
+          "rmn": false
+        },
+        "frank-ifield": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Country/easy listening singer; not rock-related.",
+          "rmn": false
+        },
+        "june-pointer": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous pop/R&B star; genre not suitable for these rock-focused pages.",
+          "rmn": false
+        },
+        "leo-lyons": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Bassist for Ten Years After; famous for Woodstock performance and blues rock hits.",
+          "rmn": true
+        },
+        "luther-ingram": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Soul/R&B singer; genre excluded from both rock pages.",
+          "rmn": false
+        },
+        "rob-grill": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Lead singer of The Grass Roots; many 60s/70s radio hits but deceased.",
+          "rmn": true
+        },
+        "ruby-starr": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Southern rock singer known for her work with Black Oak Arkansas.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [],
+      "planned_at": "2026-11-30T12:02:29.589958",
       "posted": []
     }
   },
