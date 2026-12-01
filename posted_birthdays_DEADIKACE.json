@@ -1004,11 +1004,12 @@
       ],
       "planned_at": "2026-12-01T11:58:08.356988",
       "posted": [
-        "john-densmore"
+        "john-densmore",
+        "eric-bloom"
       ]
     }
   },
-  "last_opener": "legendary_turns",
+  "last_opener": "happy_birthday",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1071,6 +1072,14 @@
       "post_id": "105408620838450_1758842812910296",
       "posted_at": "2026-11-20T12:00:40.832550",
       "slot": "2026-11-20 13:00"
+    },
+    "eric-bloom:2026": {
+      "artist": "Eric Bloom",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Blue_C396yster_Cult_-_Wacken_Open_Air_2016_02-683x1024.jpg",
+      "opener": "happy_birthday",
+      "post_id": "105408620838450_1771986468262597",
+      "posted_at": "2026-12-01T12:14:19.432635",
+      "slot": "2026-12-01 13:00"
     },
     "gordon-lightfoot:2026": {
       "artist": "Gordon Lightfoot",
