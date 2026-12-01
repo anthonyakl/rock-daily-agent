@@ -1,41 +1,5 @@
 {
   "days": {
-    "2026-11-10": {
-      "decisions": {
-        "dave-loggins": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Singer-songwriter known for 'Please Come to Boston'; soft rock and pop-rock relevance.",
-          "rmn": true
-        },
-        "donna-fargo": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Country pop artist; genre not suitable for rock-focused pages.",
-          "rmn": false
-        },
-        "glenn-buxton": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Lead guitarist for Alice Cooper; Rock and Roll Hall of Fame inductee.",
-          "rmn": true
-        },
-        "ronnie-hammond": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Lead singer of Atlanta Rhythm Section; voice of several 70s rock hits.",
-          "rmn": true
-        }
-      },
-      "failed": [
-        "glenn-buxton"
-      ],
-      "plan": [
-        "glenn-buxton"
-      ],
-      "planned_at": "2026-11-10T11:58:49.995176",
-      "posted": []
-    },
     "2026-11-11": {
       "decisions": {
         "chris-dreja": {
@@ -981,9 +945,70 @@
       "plan": [],
       "planned_at": "2026-11-30T12:02:29.589958",
       "posted": []
+    },
+    "2026-12-01": {
+      "decisions": {
+        "bette-midler": {
+          "deadikace": false,
+          "fame": 5,
+          "reason": "Household name but genres are pop, vocal, and musical comedy, not rock.",
+          "rmn": false
+        },
+        "billy-paul": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Soul/Disco singer; genres are not rock-related for either page.",
+          "rmn": false
+        },
+        "diane-lennon": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Member of vocal pop group The Lennon Sisters; not rock-related.",
+          "rmn": false
+        },
+        "eric-bloom": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Frontman of Blue Oyster Cult; fits classic rock and hard rock criteria.",
+          "rmn": true
+        },
+        "gilbert-o-sullivan": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Known for 70s soft rock hits; meets RMN fame and genre threshold.",
+          "rmn": true
+        },
+        "john-densmore": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Legendary drummer of The Doors; household name and central to classic rock.",
+          "rmn": true
+        },
+        "lou-rawls": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous baritone; R&B/Blues focus fits RMN but not Deadikace rock criteria.",
+          "rmn": true
+        },
+        "sandy-nelson": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Early instrumental rock drummer; fame level too low for these specific pages.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [
+        "john-densmore",
+        "eric-bloom"
+      ],
+      "planned_at": "2026-12-01T11:58:08.356988",
+      "posted": [
+        "john-densmore"
+      ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "legendary_turns",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1069,6 +1094,14 @@
       "opener": "remembering",
       "post_id": "105408620838450_1740224634772114",
       "posted_at": "2026-11-05T17:37:35.440662"
+    },
+    "john-densmore:2026": {
+      "artist": "John Densmore",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/John_Densmore_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "opener": "legendary_turns",
+      "post_id": "105408620838450_1771970814930829",
+      "posted_at": "2026-12-01T11:58:20.811716",
+      "slot": "2026-12-02 00:30"
     },
     "john-mcvie:2026": {
       "artist": "John McVie",
