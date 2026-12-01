@@ -1,46 +1,5 @@
 {
   "days": {
-    "2026-11-10": {
-      "decisions": {
-        "dave-loggins": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Singer-songwriter known for the classic hit Please Come to Boston.",
-          "rmn": true
-        },
-        "donna-fargo": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Country-pop artist; genre not suitable for these rock-focused pages.",
-          "rmn": false
-        },
-        "glenn-buxton": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Lead guitarist for Alice Cooper; Rock and Roll Hall of Fame inductee.",
-          "rmn": true
-        },
-        "ronnie-hammond": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Lead singer of Atlanta Rhythm Section; voice of several major 70s rock hits.",
-          "rmn": true
-        }
-      },
-      "failed": [
-        "glenn-buxton",
-        "ronnie-hammond"
-      ],
-      "plan": [
-        "glenn-buxton",
-        "ronnie-hammond",
-        "dave-loggins"
-      ],
-      "planned_at": "2026-11-10T11:59:32.094426",
-      "posted": [
-        "dave-loggins"
-      ]
-    },
     "2026-11-11": {
       "decisions": {
         "chris-dreja": {
@@ -1086,9 +1045,73 @@
       "posted": [
         "leo-lyons"
       ]
+    },
+    "2026-12-01": {
+      "decisions": {
+        "bette-midler": {
+          "deadikace": false,
+          "fame": 5,
+          "reason": "Household name but genres are pop, vocal, and musical comedy; not rock.",
+          "rmn": false
+        },
+        "billy-paul": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Soul singer known for 'Me and Mrs. Jones'; fits RMN pop-rock scope.",
+          "rmn": true
+        },
+        "diane-lennon": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Member of traditional pop vocal group; not rock-related and low fame.",
+          "rmn": false
+        },
+        "eric-bloom": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous frontman of Blue \u00d6yster Cult; BOC members are excluded from Deadikace.",
+          "rmn": true
+        },
+        "gilbert-o-sullivan": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Known for 70s soft rock hits; fits RMN but too pop for Deadikace.",
+          "rmn": true
+        },
+        "john-densmore": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Legendary drummer of The Doors; household name and central to classic rock.",
+          "rmn": true
+        },
+        "lou-rawls": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous baritone with blues/R&B hits; genre not central enough for Deadikace.",
+          "rmn": true
+        },
+        "sandy-nelson": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Influential instrumental rock drummer; fits RMN but too early/niche for Deadikace.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "john-densmore",
+        "eric-bloom",
+        "lou-rawls",
+        "gilbert-o-sullivan",
+        "billy-paul"
+      ],
+      "planned_at": "2026-12-01T11:58:09.700099",
+      "posted": [
+        "john-densmore"
+      ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "legendary_turns",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1237,6 +1260,14 @@
       "post_id": "126970343838153_122285337866060884",
       "posted_at": "2026-11-11T12:01:08.833683",
       "slot": "2026-11-11 13:00"
+    },
+    "john-densmore:2026": {
+      "artist": "John Densmore",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/John_Densmore.jpg/1920px-John_Densmore.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "opener": "legendary_turns",
+      "post_id": "126970343838153_122289159602060884",
+      "posted_at": "2026-12-01T11:59:28.333367",
+      "slot": "2026-12-02 00:30"
     },
     "john-mayall:2026": {
       "artist": "John Mayall",
