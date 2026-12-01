@@ -1108,11 +1108,12 @@
       "planned_at": "2026-12-01T11:58:09.700099",
       "posted": [
         "john-densmore",
-        "eric-bloom"
+        "eric-bloom",
+        "lou-rawls"
       ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "born_this_day",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1349,6 +1350,14 @@
       "post_id": "126970343838153_122286637664060884",
       "posted_at": "2026-11-15T15:00:04.036399",
       "slot": "2026-11-15 16:00"
+    },
+    "lou-rawls:2026": {
+      "artist": "Lou Rawls",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/President%20Ronald%20Reagan%20Meeting%20with%20Lou%20Rawls%20in%20The%20Oval%20Offiice%20-%20DPLA%20-%2082ae5afffee0ea808a14d67cc6acff64.jpg?width=1600",
+      "opener": "born_this_day",
+      "post_id": "126970343838153_122289180392060884",
+      "posted_at": "2026-12-01T17:30:07.705115",
+      "slot": "2026-12-01 18:30"
     },
     "martin-barre:2026": {
       "artist": "Martin Barre",
