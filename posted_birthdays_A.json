@@ -1109,11 +1109,12 @@
       "posted": [
         "john-densmore",
         "eric-bloom",
-        "lou-rawls"
+        "lou-rawls",
+        "gilbert-o-sullivan"
       ]
     }
   },
-  "last_opener": "born_this_day",
+  "last_opener": "turns_today",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1231,6 +1232,14 @@
       "post_id": "126970343838153_122289170492060884",
       "posted_at": "2026-12-01T15:00:03.497668",
       "slot": "2026-12-01 16:00"
+    },
+    "gilbert-o-sullivan:2026": {
+      "artist": "Gilbert O\u2019Sullivan",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Gilbert_O_Sullivan_in_concert_Tel_Aviv_ISRAEL_May_2009.jpg/1920px-Gilbert_O_Sullivan_in_concert_Tel_Aviv_ISRAEL_May_2009.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "opener": "turns_today",
+      "post_id": "126970343838153_122289191330060884",
+      "posted_at": "2026-12-01T20:30:05.262106",
+      "slot": "2026-12-01 21:30"
     },
     "gordon-lightfoot:2026": {
       "artist": "Gordon Lightfoot",
