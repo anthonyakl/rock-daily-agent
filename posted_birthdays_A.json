@@ -1,74 +1,5 @@
 {
   "days": {
-    "2026-11-11": {
-      "decisions": {
-        "chris-dreja": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Yardbirds rhythm guitarist and Rock Hall inductee; core classic rock and blues rock.",
-          "rmn": true
-        },
-        "jim-peterik": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Survivor founder and songwriter for 38 Special; AOR/Arena rock is not Deadikace material.",
-          "rmn": true
-        },
-        "lavern-baker": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Rock Hall of Fame inductee; essential early rock and roll and R&B pioneer.",
-          "rmn": true
-        },
-        "mac-kissoon": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Pop and soul singer; fame level too low and genre not rock-related.",
-          "rmn": false
-        },
-        "marshall-crenshaw": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Power pop and college rock songwriter; fame level and genre exclude from Deadikace.",
-          "rmn": true
-        },
-        "paul-cowsill": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Member of The Cowsills; 60s pop-rock fits RMN but not Deadikace.",
-          "rmn": true
-        },
-        "roger-lavern": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Keyboardist for The Tornados; fame level too low for both pages.",
-          "rmn": false
-        },
-        "vincent-martell": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Vanilla Fudge guitarist; moderately recognized for psychedelic rock hits but fame below 4.",
-          "rmn": true
-        }
-      },
-      "failed": [
-        "chris-dreja",
-        "marshall-crenshaw",
-        "vincent-martell"
-      ],
-      "plan": [
-        "jim-peterik",
-        "chris-dreja",
-        "lavern-baker",
-        "marshall-crenshaw",
-        "vincent-martell"
-      ],
-      "planned_at": "2026-11-11T11:58:54.199416",
-      "posted": [
-        "jim-peterik",
-        "lavern-baker"
-      ]
-    },
     "2026-11-12": {
       "decisions": {
         "bob-crewe": {
@@ -1112,9 +1043,47 @@
         "lou-rawls",
         "gilbert-o-sullivan"
       ]
+    },
+    "2026-12-02": {
+      "decisions": {
+        "rick-savage": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Founding member of Def Leppard; arena rock/metal genre excluded from Deadikace.",
+          "rmn": true
+        },
+        "tal-wilkenfeld": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Highly respected bassist but lacks the general fame required for either page.",
+          "rmn": false
+        },
+        "ted-bluechel": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Drummer for The Association; sunshine pop/folk rock fits RMN audience.",
+          "rmn": true
+        },
+        "tom-mcguinness": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Member of Manfred Mann; 60s pop-rock fame fits RMN but not Deadikace.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "rick-savage",
+        "tom-mcguinness",
+        "ted-bluechel"
+      ],
+      "planned_at": "2026-12-02T11:59:05.152342",
+      "posted": [
+        "rick-savage"
+      ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "happy_birthday",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1438,6 +1407,14 @@
       "post_id": "126970343838153_122288895386060884",
       "posted_at": "2026-11-28T12:00:03.754081",
       "slot": "2026-11-28 13:00"
+    },
+    "rick-savage:2026": {
+      "artist": "Rick Savage",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Rick-Savage-741x1024.jpg",
+      "opener": "happy_birthday",
+      "post_id": "126970343838153_122289243002060884",
+      "posted_at": "2026-12-02T12:00:07.614673",
+      "slot": "2026-12-02 13:00"
     },
     "rickie-lee-jones:2026": {
       "artist": "Rickie Lee Jones",
