@@ -1079,11 +1079,12 @@
       ],
       "planned_at": "2026-12-02T11:59:05.152342",
       "posted": [
-        "rick-savage"
+        "rick-savage",
+        "tom-mcguinness"
       ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "turns_today",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1471,6 +1472,14 @@
       "post_id": "126970343838153_122288643062060884",
       "posted_at": "2026-11-26T15:00:03.421461",
       "slot": "2026-11-26 16:00"
+    },
+    "tom-mcguinness:2026": {
+      "artist": "Tom McGuinness",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/The_Blues_Band_-_Tom_McGuiness_2.jpg/1920px-The_Blues_Band_-_Tom_McGuiness_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "opener": "turns_today",
+      "post_id": "126970343838153_122289254636060884",
+      "posted_at": "2026-12-02T15:00:03.218403",
+      "slot": "2026-12-02 16:00"
     }
   }
 }
