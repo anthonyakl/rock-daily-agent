@@ -1052,7 +1052,9 @@
           "rmn": true
         }
       },
-      "failed": [],
+      "failed": [
+        "duane-roland"
+      ],
       "plan": [
         "ozzy-osbourne",
         "mickey-thomas",
@@ -1064,11 +1066,12 @@
       "posted": [
         "ozzy-osbourne",
         "mickey-thomas",
-        "don-barnes"
+        "don-barnes",
+        "ferlin-husky"
       ]
     }
   },
-  "last_opener": "legendary_turns",
+  "last_opener": "born_this_day",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1194,6 +1197,14 @@
       "post_id": "126970343838153_122289170492060884",
       "posted_at": "2026-12-01T15:00:03.497668",
       "slot": "2026-12-01 16:00"
+    },
+    "ferlin-husky:2026": {
+      "artist": "Ferlin Husky",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Ferlin-Husky-1962.jpg",
+      "opener": "born_this_day",
+      "post_id": "126970343838153_122289374342060884",
+      "posted_at": "2026-12-03T20:30:06.413679",
+      "slot": "2026-12-03 21:30"
     },
     "gilbert-o-sullivan:2026": {
       "artist": "Gilbert O\u2019Sullivan",
