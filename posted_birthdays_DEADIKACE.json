@@ -1,81 +1,5 @@
 {
   "days": {
-    "2026-11-12": {
-      "decisions": {
-        "bob-crewe": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Prolific songwriter/producer for The Four Seasons; fame level 3 fits RMN pop-rock.",
-          "rmn": true
-        },
-        "booker-t-jones": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Soul and R&B legend; highly influential instrumental rock and session musician.",
-          "rmn": true
-        },
-        "brian-hyland": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Early 60s pop-rock singer with multiple hits; fits RMN's looser rock-variant criteria.",
-          "rmn": true
-        },
-        "charlotte-davis": {
-          "deadikace": false,
-          "fame": 1,
-          "reason": "Obscure artist with unknown genre.",
-          "rmn": false
-        },
-        "donald-roeser": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Hard rock legend; wrote and sang Blue Oyster Cult's biggest classic rock hits.",
-          "rmn": true
-        },
-        "errol-brown": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Disco and funk genres are not rock-related enough for these specific pages.",
-          "rmn": false
-        },
-        "jo-stafford": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Traditional pop singer; genre is not rock-related.",
-          "rmn": false
-        },
-        "lawrence-juber": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Wings guitarist but fame level 2 is too low for both pages.",
-          "rmn": false
-        },
-        "neil-young": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Legendary singer-songwriter and rock icon; central to both pages' core audience.",
-          "rmn": true
-        },
-        "wayne-wadhams": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Fame level 2; obscure side member of The Fifth Estate.",
-          "rmn": false
-        }
-      },
-      "failed": [],
-      "plan": [
-        "neil-young",
-        "booker-t-jones",
-        "donald-roeser"
-      ],
-      "planned_at": "2026-11-12T11:59:16.013832",
-      "posted": [
-        "neil-young",
-        "booker-t-jones",
-        "donald-roeser"
-      ]
-    },
     "2026-11-13": {
       "decisions": {
         "aldo-nova": {
@@ -976,9 +900,65 @@
       "plan": [],
       "planned_at": "2026-12-02T11:58:41.651977",
       "posted": []
+    },
+    "2026-12-03": {
+      "decisions": {
+        "andy-williams": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous traditional pop and easy listening singer; not a rock artist.",
+          "rmn": false
+        },
+        "don-barnes": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Founding member and voice of 38 Special's major Southern rock hits.",
+          "rmn": true
+        },
+        "duane-roland": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Molly Hatchet guitarist; famous in Southern rock but not a solo icon for Deadikace.",
+          "rmn": true
+        },
+        "ferlin-husky": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Country artist with rockabilly roots, but primarily country genre outside rock focus.",
+          "rmn": false
+        },
+        "mickey-thomas": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Lead singer of Jefferson Starship and Elvin Bishop's biggest hit. Classic rock staple.",
+          "rmn": true
+        },
+        "nicky-stevens": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Eurovision pop singer; genre and fame level do not meet criteria.",
+          "rmn": false
+        },
+        "ozzy-osbourne": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Household name, Black Sabbath founder, and heavy metal pioneer. Iconic status fits both pages.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "ozzy-osbourne",
+        "mickey-thomas",
+        "don-barnes"
+      ],
+      "planned_at": "2026-12-03T11:59:08.902794",
+      "posted": [
+        "ozzy-osbourne"
+      ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "would_have_been",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1136,6 +1116,14 @@
       "post_id": "105408620838450_1748285927299318",
       "posted_at": "2026-11-12T12:01:10.424625",
       "slot": "2026-11-12 13:00"
+    },
+    "ozzy-osbourne:2026": {
+      "artist": "Ozzy Osbourne",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Ozzy%20Osbourne%201973.JPG?width=1600",
+      "opener": "would_have_been",
+      "post_id": "105408620838450_1774369868024257",
+      "posted_at": "2026-12-03T12:00:35.351345",
+      "slot": "2026-12-03 13:00"
     },
     "percy-sledge:2026": {
       "artist": "Percy Sledge",
