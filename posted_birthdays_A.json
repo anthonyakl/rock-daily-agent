@@ -1063,11 +1063,12 @@
       "planned_at": "2026-12-03T11:59:20.602190",
       "posted": [
         "ozzy-osbourne",
-        "mickey-thomas"
+        "mickey-thomas",
+        "don-barnes"
       ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "legendary_turns",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1153,6 +1154,14 @@
       "post_id": "126970343838153_122285113658060884",
       "posted_at": "2026-11-10T12:01:11.611758",
       "slot": "2026-11-10 13:00"
+    },
+    "don-barnes:2026": {
+      "artist": "Don Barnes",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/DonBarnes.jpg",
+      "opener": "legendary_turns",
+      "post_id": "126970343838153_122289355682060884",
+      "posted_at": "2026-12-03T17:30:04.306160",
+      "slot": "2026-12-03 18:30"
     },
     "donald-roeser:2026": {
       "artist": "Donald Roeser",
