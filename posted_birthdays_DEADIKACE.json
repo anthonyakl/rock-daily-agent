@@ -954,11 +954,12 @@
       ],
       "planned_at": "2026-12-03T11:59:08.902794",
       "posted": [
-        "ozzy-osbourne"
+        "ozzy-osbourne",
+        "mickey-thomas"
       ]
     }
   },
-  "last_opener": "would_have_been",
+  "last_opener": "turns_today",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1108,6 +1109,14 @@
       "post_id": "105408620838450_1754962246631686",
       "posted_at": "2026-11-17T15:00:10.412211",
       "slot": "2026-11-17 16:00"
+    },
+    "mickey-thomas:2026": {
+      "artist": "Mickey Thomas",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/MickeyThomas1977.jpg",
+      "opener": "turns_today",
+      "post_id": "105408620838450_1774545494673361",
+      "posted_at": "2026-12-03T15:00:03.294256",
+      "slot": "2026-12-03 16:00"
     },
     "neil-young:2026": {
       "artist": "Neil Young",
