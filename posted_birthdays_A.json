@@ -1,83 +1,5 @@
 {
   "days": {
-    "2026-11-12": {
-      "decisions": {
-        "bob-crewe": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Famous songwriter/producer for Four Seasons; pop-rock focus fits RMN criteria.",
-          "rmn": true
-        },
-        "booker-t-jones": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Soul and R&B legend; highly influential instrumental rock and session musician.",
-          "rmn": true
-        },
-        "brian-hyland": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Early 60s pop-rock hits; fame level 3 fits RMN but not Deadikace.",
-          "rmn": true
-        },
-        "charlotte-davis": {
-          "deadikace": false,
-          "fame": 1,
-          "reason": "Obscure artist with unknown genre.",
-          "rmn": false
-        },
-        "donald-roeser": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Hard rock legend; wrote and sang Blue Oyster Cult's biggest classic rock hits.",
-          "rmn": true
-        },
-        "errol-brown": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Disco and funk genres are not rock-related enough for these specific pages.",
-          "rmn": false
-        },
-        "jo-stafford": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Traditional pop and opera singer; not rock-related.",
-          "rmn": false
-        },
-        "lawrence-juber": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Side member of Wings; fame level 2 is too low for both pages.",
-          "rmn": false
-        },
-        "neil-young": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Legendary singer-songwriter and rock icon; central to both pages' core audience.",
-          "rmn": true
-        },
-        "wayne-wadhams": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Obscure member of The Fifth Estate; fame level too low.",
-          "rmn": false
-        }
-      },
-      "failed": [],
-      "plan": [
-        "neil-young",
-        "booker-t-jones",
-        "donald-roeser",
-        "brian-hyland",
-        "bob-crewe"
-      ],
-      "planned_at": "2026-11-12T11:59:28.053689",
-      "posted": [
-        "neil-young",
-        "booker-t-jones",
-        "donald-roeser"
-      ]
-    },
     "2026-11-13": {
       "decisions": {
         "aldo-nova": {
@@ -1084,9 +1006,67 @@
         "rick-savage",
         "tom-mcguinness"
       ]
+    },
+    "2026-12-03": {
+      "decisions": {
+        "andy-williams": {
+          "deadikace": false,
+          "fame": 5,
+          "reason": "Legendary pop/easy listening singer, but genre is not rock-related.",
+          "rmn": false
+        },
+        "don-barnes": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Founding member and voice of 38 Special's major Southern rock hits.",
+          "rmn": true
+        },
+        "duane-roland": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Molly Hatchet guitarist; famous in Southern rock but not a fame 5 icon.",
+          "rmn": true
+        },
+        "ferlin-husky": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Country and rockabilly pioneer; fits RMN but not the core rock audience.",
+          "rmn": true
+        },
+        "mickey-thomas": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Lead singer of Jefferson Starship and Elvin Bishop's biggest hit. Classic rock staple.",
+          "rmn": true
+        },
+        "nicky-stevens": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Eurovision pop singer; genre and fame level do not meet requirements.",
+          "rmn": false
+        },
+        "ozzy-osbourne": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Household name, Black Sabbath founder, and heavy metal icon. High priority tribute.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "ozzy-osbourne",
+        "mickey-thomas",
+        "don-barnes",
+        "duane-roland",
+        "ferlin-husky"
+      ],
+      "planned_at": "2026-12-03T11:59:20.602190",
+      "posted": [
+        "ozzy-osbourne"
+      ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "born_this_day",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1355,6 +1335,14 @@
       "post_id": "126970343838153_122285555480060884",
       "posted_at": "2026-11-12T12:01:53.537677",
       "slot": "2026-11-12 13:00"
+    },
+    "ozzy-osbourne:2026": {
+      "artist": "Ozzy Osbourne",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Ozzy%20Osbourne%20crop.jpg?width=1600",
+      "opener": "born_this_day",
+      "post_id": "126970343838153_122289331292060884",
+      "posted_at": "2026-12-03T12:00:34.823594",
+      "slot": "2026-12-03 13:00"
     },
     "paul-gilbert:2026": {
       "artist": "Paul Gilbert",
