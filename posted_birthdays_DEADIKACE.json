@@ -1,49 +1,5 @@
 {
   "days": {
-    "2026-11-13": {
-      "decisions": {
-        "aldo-nova": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Hard rock musician with major hit 'Fantasy'; fame level 3 fits RMN.",
-          "rmn": true
-        },
-        "bill-gibson": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Drummer for Huey Lewis and the News; fame level 3 fits RMN.",
-          "rmn": true
-        },
-        "roger-steen": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Guitarist for The Tubes; fame level 2 is too low for both pages.",
-          "rmn": false
-        },
-        "terry-reid": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Cult legend known as 'Superlungs'; fame level 3 fits RMN but not Deadikace.",
-          "rmn": true
-        },
-        "timmy-thomas": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "R&B singer known for one hit; fame level 2 is too low.",
-          "rmn": false
-        },
-        "wayne-parker": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Bassist for Glass Tiger; fame level 2 is too low.",
-          "rmn": false
-        }
-      },
-      "failed": [],
-      "plan": [],
-      "planned_at": "2026-11-13T11:59:14.503149",
-      "posted": []
-    },
     "2026-11-14": {
       "decisions": {
         "cornelius-gunter": {
@@ -958,9 +914,57 @@
         "mickey-thomas",
         "don-barnes"
       ]
+    },
+    "2026-12-04": {
+      "decisions": {
+        "chris-hillman": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Living legend of The Byrds and country rock; perfect fit for both pages.",
+          "rmn": true
+        },
+        "dennis-wilson": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Beach Boys co-founder; deceased but lacks the solo icon status for Deadikace.",
+          "rmn": true
+        },
+        "freddy-cannon": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Early rock and roll hitmaker; deceased and fame too low for Deadikace.",
+          "rmn": true
+        },
+        "gary-rossington": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous Skynyrd guitarist; deceased but not a fame 5 icon for Deadikace.",
+          "rmn": true
+        },
+        "john-lyon": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Southside Johnny is a Jersey shore rock staple; fame level fits RMN.",
+          "rmn": true
+        },
+        "wink-martindale": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Famous game show host and DJ, but not a rock artist.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [
+        "chris-hillman"
+      ],
+      "planned_at": "2026-12-04T11:36:03.674082",
+      "posted": [
+        "chris-hillman"
+      ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "turns_today",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -991,6 +995,14 @@
       "post_id": "105408620838450_1748634323931145",
       "posted_at": "2026-11-12T17:33:14.659026",
       "slot": "2026-11-12 18:30"
+    },
+    "chris-hillman:2026": {
+      "artist": "Chris Hillman",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Hillman1972.JPG/1920px-Hillman1972.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "opener": "turns_today",
+      "post_id": "105408620838450_1775551187906125",
+      "posted_at": "2026-12-04T11:39:59.089275",
+      "slot": "2026-12-05 00:30"
     },
     "clyde-mcphatter:2026": {
       "artist": "Clyde McPhatter",
