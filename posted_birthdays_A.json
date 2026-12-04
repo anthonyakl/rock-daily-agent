@@ -1,58 +1,5 @@
 {
   "days": {
-    "2026-11-13": {
-      "decisions": {
-        "aldo-nova": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Hard rock musician with major hit 'Fantasy'; fame level 3 fits RMN.",
-          "rmn": true
-        },
-        "bill-gibson": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Drummer for Huey Lewis and the News; pop-rock fits RMN criteria.",
-          "rmn": true
-        },
-        "roger-steen": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Guitarist for The Tubes; fame level 2 is too low for both pages.",
-          "rmn": false
-        },
-        "terry-reid": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Cult legend in folk and hard rock; fame level 3 fits RMN only.",
-          "rmn": true
-        },
-        "timmy-thomas": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "R&B/Soul artist; genre not rock-related enough for either page.",
-          "rmn": false
-        },
-        "wayne-parker": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Member of Glass Tiger; fame level 2 is too low for both pages.",
-          "rmn": false
-        }
-      },
-      "failed": [
-        "aldo-nova",
-        "bill-gibson"
-      ],
-      "plan": [
-        "terry-reid",
-        "aldo-nova",
-        "bill-gibson"
-      ],
-      "planned_at": "2026-11-13T11:59:12.587873",
-      "posted": [
-        "terry-reid"
-      ]
-    },
     "2026-11-14": {
       "decisions": {
         "cornelius-gunter": {
@@ -1069,9 +1016,61 @@
         "don-barnes",
         "ferlin-husky"
       ]
+    },
+    "2026-12-04": {
+      "decisions": {
+        "chris-hillman": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Living legend of The Byrds and country rock; perfect fit for both pages.",
+          "rmn": true
+        },
+        "dennis-wilson": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Beach Boys founder; deceased but lacks the solo fame 5 status for Deadikace.",
+          "rmn": true
+        },
+        "freddy-cannon": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Early rock and roll hitmaker; deceased fame 3 is RMN only.",
+          "rmn": true
+        },
+        "gary-rossington": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Skynyrd founder; deceased but not a fame 5 icon for Deadikace tribute.",
+          "rmn": true
+        },
+        "john-lyon": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Southside Johnny is a Jersey rock staple; fame 3 fits RMN well.",
+          "rmn": true
+        },
+        "wink-martindale": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Game show host and pop DJ; not a rock artist.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [
+        "chris-hillman",
+        "gary-rossington",
+        "dennis-wilson",
+        "john-lyon",
+        "freddy-cannon"
+      ],
+      "planned_at": "2026-12-04T11:36:04.327408",
+      "posted": [
+        "chris-hillman"
+      ]
     }
   },
-  "last_opener": "born_this_day",
+  "last_opener": "legendary_turns",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1141,6 +1140,14 @@
       "post_id": "126970343838153_122287116716060884",
       "posted_at": "2026-11-16T12:00:04.153131",
       "slot": "2026-11-16 13:00"
+    },
+    "chris-hillman:2026": {
+      "artist": "Chris Hillman",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/b/b7/ChrisHillmanColoured.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "opener": "legendary_turns",
+      "post_id": "126970343838153_122289431912060884",
+      "posted_at": "2026-12-04T11:37:27.471436",
+      "slot": "2026-12-05 00:30"
     },
     "clyde-mcphatter:2026": {
       "artist": "Clyde McPhatter",
