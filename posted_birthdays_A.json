@@ -1056,7 +1056,12 @@
           "rmn": false
         }
       },
-      "failed": [],
+      "failed": [
+        "gary-rossington",
+        "dennis-wilson",
+        "john-lyon",
+        "freddy-cannon"
+      ],
       "plan": [
         "chris-hillman",
         "gary-rossington",
