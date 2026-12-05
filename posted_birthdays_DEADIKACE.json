@@ -1,37 +1,5 @@
 {
   "days": {
-    "2026-11-14": {
-      "decisions": {
-        "cornelius-gunter": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Member of The Coasters; Rock Hall inductee but fame level below Deadikace threshold.",
-          "rmn": true
-        },
-        "freddie-garrity": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "British Invasion pop-rock frontman; fits RMN looser criteria but not Deadikace.",
-          "rmn": true
-        },
-        "james-young": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Styx guitarist; arena rock/hard rock is RMN material but not Deadikace core.",
-          "rmn": true
-        },
-        "stephen-bishop": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Soft rock singer-songwriter with major hits; fits RMN but not Deadikace.",
-          "rmn": true
-        }
-      },
-      "failed": [],
-      "plan": [],
-      "planned_at": "2026-11-14T11:59:16.611190",
-      "posted": []
-    },
     "2026-11-15": {
       "decisions": {
         "anni-frid-anderson": {
@@ -962,9 +930,64 @@
       "posted": [
         "chris-hillman"
       ]
+    },
+    "2026-12-05": {
+      "decisions": {
+        "andy-kim": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Known for hits like Rock Me Gently; pop-rock fits RMN only.",
+          "rmn": true
+        },
+        "chad-mitchell": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "60s folk revivalist with niche recognition, not rock.",
+          "rmn": false
+        },
+        "eduardo-serrato": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Question Mark and the Mysterians drummer, too obscure for both pages.",
+          "rmn": false
+        },
+        "j-j-cale": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Iconic songwriter loved by rock fans, but below Deadikace's strict deceased icon bar.",
+          "rmn": true
+        },
+        "jim-messina": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Living classic rock staple from Buffalo Springfield and Loggins & Messina.",
+          "rmn": true
+        },
+        "kim-simmonds": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Savoy Brown founder, respected blues-rock guitarist; fits RMN, not famous enough for Deadikace.",
+          "rmn": true
+        },
+        "little-richard": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Architect of rock and roll, legendary fame 5 founding father.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "little-richard",
+        "jim-messina"
+      ],
+      "planned_at": "2026-12-05T11:58:28.586368",
+      "posted": [
+        "little-richard"
+      ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "would_have_been",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1122,6 +1145,14 @@
       "post_id": "105408620838450_1747397347388176",
       "posted_at": "2026-11-11T17:34:18.257053",
       "slot": "2026-11-11 18:30"
+    },
+    "little-richard:2026": {
+      "artist": "Little Richard",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Little-Richard-in-2007-cropped.jpg",
+      "opener": "would_have_been",
+      "post_id": "105408620838450_1776791484448762",
+      "posted_at": "2026-12-05T12:00:05.647197",
+      "slot": "2026-12-05 13:00"
     },
     "martin-barre:2026": {
       "artist": "Martin Barre",
