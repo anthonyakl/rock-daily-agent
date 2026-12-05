@@ -1,48 +1,5 @@
 {
   "days": {
-    "2026-11-14": {
-      "decisions": {
-        "cornelius-gunter": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Rock and Roll Hall of Fame member with The Coasters; core R&B/Rock & Roll.",
-          "rmn": true
-        },
-        "freddie-garrity": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "British Invasion frontman; 60s pop-rock fits RMN but excluded from Deadikace.",
-          "rmn": true
-        },
-        "james-young": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Styx guitarist; arena rock/hard rock is RMN material but not Deadikace core.",
-          "rmn": true
-        },
-        "stephen-bishop": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Soft rock singer-songwriter with several major hits; fits RMN fame threshold.",
-          "rmn": true
-        }
-      },
-      "failed": [
-        "james-young",
-        "cornelius-gunter",
-        "freddie-garrity"
-      ],
-      "plan": [
-        "james-young",
-        "cornelius-gunter",
-        "stephen-bishop",
-        "freddie-garrity"
-      ],
-      "planned_at": "2026-11-14T11:59:19.293824",
-      "posted": [
-        "stephen-bishop"
-      ]
-    },
     "2026-11-15": {
       "decisions": {
         "anni-frid-anderson": {
@@ -1073,9 +1030,67 @@
       "posted": [
         "chris-hillman"
       ]
+    },
+    "2026-12-05": {
+      "decisions": {
+        "andy-kim": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Known for major 70s pop-rock hits; fame meets RMN threshold.",
+          "rmn": true
+        },
+        "chad-mitchell": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Folk revivalist with niche recognition below the required fame threshold.",
+          "rmn": false
+        },
+        "eduardo-serrato": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Drummer for Question Mark & the Mysterians; fame too low.",
+          "rmn": false
+        },
+        "j-j-cale": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Highly influential songwriter/guitarist but lacks the icon status for Deadikace.",
+          "rmn": true
+        },
+        "jim-messina": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Buffalo Springfield and Loggins & Messina member; central classic rock figure.",
+          "rmn": true
+        },
+        "kim-simmonds": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Savoy Brown founder; respected blues-rock figure for RMN audience.",
+          "rmn": true
+        },
+        "little-richard": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Household name legend and the Architect of Rock and Roll.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "little-richard",
+        "jim-messina",
+        "j-j-cale",
+        "andy-kim",
+        "kim-simmonds"
+      ],
+      "planned_at": "2026-12-05T11:58:58.710748",
+      "posted": [
+        "little-richard"
+      ]
     }
   },
-  "last_opener": "legendary_turns",
+  "last_opener": "born_this_day",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1336,6 +1351,14 @@
       "post_id": "126970343838153_122289077324060884",
       "posted_at": "2026-11-30T12:00:04.840477",
       "slot": "2026-11-30 13:00"
+    },
+    "little-richard:2026": {
+      "artist": "Little Richard",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Little%20Richard%20in%202007.jpg?width=1600",
+      "opener": "born_this_day",
+      "post_id": "126970343838153_122289527810060884",
+      "posted_at": "2026-12-05T12:00:08.718729",
+      "slot": "2026-12-05 13:00"
     },
     "little-willie-john:2026": {
       "artist": "Little Willie John",
