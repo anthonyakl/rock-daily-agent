@@ -1,66 +1,5 @@
 {
   "days": {
-    "2026-11-15": {
-      "decisions": {
-        "anni-frid-anderson": {
-          "deadikace": false,
-          "fame": 5,
-          "reason": "ABBA is pure pop/disco; excluded from both rock-focused pages.",
-          "rmn": false
-        },
-        "c-w-mccall": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Famous for 'Convoy'; fits RMN as a 70s country-rock/outlaw cultural icon.",
-          "rmn": true
-        },
-        "clyde-mcphatter": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Rock and Roll Hall of Fame legend; foundational figure for R&B and rock.",
-          "rmn": true
-        },
-        "david-teegarden": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Session drummer for Bob Seger; fame level too low for these pages.",
-          "rmn": false
-        },
-        "little-willie-john": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Influential R&B singer; original performer of the classic 'Fever'.",
-          "rmn": true
-        },
-        "petula-clark": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Legendary pop and theatre singer; genre not relevant to rock pages.",
-          "rmn": false
-        },
-        "tony-thompson": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Drummer for Power Station and Chic; played with Led Zeppelin at Live Aid.",
-          "rmn": true
-        }
-      },
-      "failed": [
-        "tony-thompson",
-        "c-w-mccall"
-      ],
-      "plan": [
-        "clyde-mcphatter",
-        "tony-thompson",
-        "c-w-mccall",
-        "little-willie-john"
-      ],
-      "planned_at": "2026-11-15T11:58:54.914997",
-      "posted": [
-        "clyde-mcphatter",
-        "little-willie-john"
-      ]
-    },
     "2026-11-16": {
       "decisions": {
         "chi-coltrane": {
@@ -1090,9 +1029,77 @@
       "posted": [
         "little-richard"
       ]
+    },
+    "2026-12-06": {
+      "decisions": {
+        "dave-brubeck": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Jazz legend; excluded from both pages due to non-rock genre.",
+          "rmn": false
+        },
+        "george-williams": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Member of The Tymes; primarily R&B/Doo-wop and fame level too low.",
+          "rmn": false
+        },
+        "jonathan-king": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Excluded due to criminal conviction for sexual abuse per instructions.",
+          "rmn": false
+        },
+        "mike-smith": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Lead singer/keyboardist for British Invasion stars The Dave Clark Five.",
+          "rmn": true
+        },
+        "peter-buck": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "R.E.M. co-founder and guitarist; major figure in 80s college/alternative rock.",
+          "rmn": true
+        },
+        "randy-rhoades": {
+          "deadikace": false,
+          "fame": 1,
+          "reason": "Duplicate/misspelled entry for Randy Rhoads with no data.",
+          "rmn": false
+        },
+        "randy-rhoads": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Legendary Ozzy Osbourne guitarist; excluded from Deadikace due to metal genre restriction.",
+          "rmn": true
+        },
+        "rick-buckler": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Drummer for The Jam; genre is primarily New Wave/Punk, excluded per instructions.",
+          "rmn": false
+        },
+        "steve-alaimo": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Teen idol and TV host; fame level too low for these pages.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [
+        "peter-buck",
+        "randy-rhoads",
+        "mike-smith"
+      ],
+      "planned_at": "2026-12-06T11:59:03.361329",
+      "posted": [
+        "peter-buck"
+      ]
     }
   },
-  "last_opener": "born_this_day",
+  "last_opener": "turns_today",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1441,6 +1448,14 @@
       "post_id": "126970343838153_122288414810060884",
       "posted_at": "2026-11-24T12:00:05.712587",
       "slot": "2026-11-24 13:00"
+    },
+    "peter-buck:2026": {
+      "artist": "Peter Buck",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Filthy%20Friends%20-%20Peter%20Buck%20-%2052512031982.jpg?width=1600",
+      "opener": "turns_today",
+      "post_id": "126970343838153_122289634052060884",
+      "posted_at": "2026-12-06T12:00:04.086962",
+      "slot": "2026-12-06 13:00"
     },
     "peter-noone:2026": {
       "artist": "Peter Noone",
