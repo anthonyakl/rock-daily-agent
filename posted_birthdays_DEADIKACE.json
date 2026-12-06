@@ -1,59 +1,5 @@
 {
   "days": {
-    "2026-11-15": {
-      "decisions": {
-        "anni-frid-anderson": {
-          "deadikace": false,
-          "fame": 5,
-          "reason": "ABBA is pure pop/disco, not rock-related enough for either page.",
-          "rmn": false
-        },
-        "c-w-mccall": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Famous for the massive 1970s truck-driving country-rock crossover hit Convoy.",
-          "rmn": true
-        },
-        "clyde-mcphatter": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Rock and Roll Hall of Famer, foundational figure in R&B and early rock.",
-          "rmn": true
-        },
-        "david-teegarden": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Respected session drummer for Bob Seger, but fame level is too low.",
-          "rmn": false
-        },
-        "little-willie-john": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Influential R&B singer known for the original version of Fever.",
-          "rmn": true
-        },
-        "petula-clark": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Legendary pop and theatre singer, but lacks rock-related genres.",
-          "rmn": false
-        },
-        "tony-thompson": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Drummer for Power Station and Chic; played with Led Zeppelin at Live Aid.",
-          "rmn": true
-        }
-      },
-      "failed": [],
-      "plan": [
-        "clyde-mcphatter"
-      ],
-      "planned_at": "2026-11-15T11:58:50.780974",
-      "posted": [
-        "clyde-mcphatter"
-      ]
-    },
     "2026-11-16": {
       "decisions": {
         "chi-coltrane": {
@@ -987,9 +933,75 @@
       "posted": [
         "little-richard"
       ]
+    },
+    "2026-12-06": {
+      "decisions": {
+        "dave-brubeck": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Jazz legend; genre is not rock-related.",
+          "rmn": false
+        },
+        "george-williams": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Member of The Tymes; soul/doo-wop genre and low fame.",
+          "rmn": false
+        },
+        "jonathan-king": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Excluded due to criminal conviction for sexual abuse.",
+          "rmn": false
+        },
+        "mike-smith": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Lead singer/keyboardist of Dave Clark Five; British Invasion star.",
+          "rmn": true
+        },
+        "peter-buck": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "R.E.M. co-founder and guitarist; major 80s rock figure turning 70 today.",
+          "rmn": true
+        },
+        "randy-rhoades": {
+          "deadikace": false,
+          "fame": 1,
+          "reason": "Duplicate/misspelled entry for Randy Rhoads.",
+          "rmn": false
+        },
+        "randy-rhoads": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Legendary Ozzy Osbourne guitarist; metal genre excludes him from Deadikace.",
+          "rmn": true
+        },
+        "rick-buckler": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Drummer for The Jam; famous in rock circles but genre is New Wave/Punk.",
+          "rmn": true
+        },
+        "steve-alaimo": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Teen idol and TV host; fame level too low for these pages.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [
+        "peter-buck"
+      ],
+      "planned_at": "2026-12-06T11:58:56.352984",
+      "posted": [
+        "peter-buck"
+      ]
     }
   },
-  "last_opener": "would_have_been",
+  "last_opener": "turns_today",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1203,6 +1215,14 @@
       "post_id": "105408620838450_1763595185768392",
       "posted_at": "2026-11-24T12:00:04.793599",
       "slot": "2026-11-24 13:00"
+    },
+    "peter-buck:2026": {
+      "artist": "Peter Buck",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Filthy%20Friends%20-%20Peter%20Buck%20-%2052512031982.jpg?width=1600",
+      "opener": "turns_today",
+      "post_id": "105408620838450_1778046694323241",
+      "posted_at": "2026-12-06T12:00:05.128165",
+      "slot": "2026-12-06 13:00"
     },
     "randy-newman:2026": {
       "artist": "Randy Newman",
