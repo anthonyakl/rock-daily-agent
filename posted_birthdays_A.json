@@ -1095,11 +1095,12 @@
       ],
       "planned_at": "2026-12-06T11:59:03.361329",
       "posted": [
-        "peter-buck"
+        "peter-buck",
+        "randy-rhoads"
       ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "would_have_been",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1479,6 +1480,14 @@
       "post_id": "126970343838153_122288895386060884",
       "posted_at": "2026-11-28T12:00:03.754081",
       "slot": "2026-11-28 13:00"
+    },
+    "randy-rhoads:2026": {
+      "artist": "Randy Rhoads",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/RandyRhoads1980.jpg?width=1600",
+      "opener": "would_have_been",
+      "post_id": "126970343838153_122289648686060884",
+      "posted_at": "2026-12-06T15:00:11.701065",
+      "slot": "2026-12-06 16:00"
     },
     "rick-savage:2026": {
       "artist": "Rick Savage",
