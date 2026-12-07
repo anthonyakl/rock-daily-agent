@@ -1,31 +1,5 @@
 {
   "days": {
-    "2026-11-16": {
-      "decisions": {
-        "chi-coltrane": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Known for 1970s rock hits like Thunder and Lightning.",
-          "rmn": true
-        },
-        "john-ryanes": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Only known for one-hit wonder doo-wop/rock group The Monotones.",
-          "rmn": false
-        },
-        "winifred-lovett": {
-          "deadikace": false,
-          "fame": 1,
-          "reason": "Obscure artist with unknown genres.",
-          "rmn": false
-        }
-      },
-      "failed": [],
-      "plan": [],
-      "planned_at": "2026-11-16T11:59:55.085765",
-      "posted": []
-    },
     "2026-11-17": {
       "decisions": {
         "bob-gaudio": {
@@ -999,9 +973,39 @@
       "posted": [
         "peter-buck"
       ]
+    },
+    "2026-12-07": {
+      "decisions": {
+        "bent-fabric": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Danish jazz/pop pianist; genres and fame level do not fit rock page criteria.",
+          "rmn": false
+        },
+        "harry-chapin": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous folk-rock storyteller; deceased but not a 'fame 5' icon for Deadikace.",
+          "rmn": true
+        },
+        "tom-waits": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Living legend of blues-rock and Americana with a massive cult following in target age.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "tom-waits"
+      ],
+      "planned_at": "2026-12-07T11:58:35.453691",
+      "posted": [
+        "tom-waits"
+      ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "happy_birthday",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1255,6 +1259,14 @@
       "post_id": "105408620838450_1766254808835763",
       "posted_at": "2026-11-26T15:00:03.208010",
       "slot": "2026-11-26 16:00"
+    },
+    "tom-waits:2026": {
+      "artist": "Tom Waits",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Tom%20Waits%20%281974%E2%80%9375%20Asylum%20publicity%20photo%20-%20headshot%29.jpg?width=1600",
+      "opener": "happy_birthday",
+      "post_id": "105408620838450_1779295934198317",
+      "posted_at": "2026-12-07T12:00:05.647044",
+      "slot": "2026-12-07 13:00"
     }
   }
 }
