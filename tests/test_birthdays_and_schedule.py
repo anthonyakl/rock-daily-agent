@@ -481,7 +481,7 @@ class DeadikacePerformanceRules(unittest.TestCase):
     """Rules taken from the page's Jul-Nov 2026 Facebook results."""
 
     def test_deadikace_scoring_bar_and_rubric(self):
-        self.assertEqual(7, agent.ENGAGEMENT_MIN_SCORE[agent.PAGE_DEADIKACE])
+        self.assertEqual(6, agent.ENGAGEMENT_MIN_SCORE[agent.PAGE_DEADIKACE])
         self.assertEqual(5, agent.ENGAGEMENT_MIN_SCORE[agent.PAGE_A])
         for phrase in ("reissues", "ZZ Top", "already passed"):
             self.assertIn(phrase, agent.DEADIKACE_RUBRIC_EXTRA + agent.ENGAGEMENT_RUBRIC)

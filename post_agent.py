@@ -161,6 +161,8 @@ DEADIKACE_PUBLIC_HOME_URL = "https://deadikace.com/"
 # Features/Flashback stories when the category archive is unavailable; only
 # the dedicated news-card markup belongs to the Latest News pool.
 DEADIKACE_LATEST_NEWS_SELECTOR = "a.dk-news__card"
+# Below this many articles, the scraper also reads the same-site REST list.
+DEADIKACE_MIN_POOL = 15
 
 # Each source has its own CSS selector since sites differ in structure.
 # Deadikace is listed first and is now enforced as a hard priority in
@@ -175,7 +177,8 @@ SOURCES = [
     # Mixing outside outlets (Loudwire, Rolling Stone, Louder, UCR) is what
     # produced the repeated Metallica Sphere / Aerosmith Hollywood Bowl posts:
     # the same event arrived again and again under different headlines.
-    ("Deadikace", "https://deadikace.com/category/rock-music-trends/", DEADIKACE_LATEST_NEWS_SELECTOR),
+    ("Deadikace", "https://deadikace.com/category/rock-music-trends/",
+     DEADIKACE_LATEST_NEWS_SELECTOR + ", h2.entry-title a, h3.entry-title a"),
 ]
 
 # The one source that always wins when it has anything eligible.
@@ -451,6 +454,30 @@ DEADIKACE_PAGE_ARTISTS = (
     "andy timmons", "carlos santana", "derek trucks", "john mayer",
     "joe satriani", "steve vai", "iron maiden", "metallica",
     "black sabbath", "scorpions",
+    # Added Dec 2026: artists that perform best on the page (Facebook
+    # results Jul-Nov 2026) and the members fans know by name.
+    "deep purple", "ian gillan", "glenn hughes", "ritchie blackmore", "roger glover",
+    "ian paice", "rainbow", "whitesnake", "david coverdale",
+    "ozzy osbourne", "tony iommi", "geezer butler", "bill ward", "ronnie james dio",
+    "robert plant", "john paul jones", "mick jagger", "keith richards",
+    "ronnie wood", "charlie watts", "bill wyman", "roger daltrey", "pete townshend",
+    "geddy lee", "alex lifeson", "neil peart", "billy gibbons", "dusty hill",
+    "frank beard", "joan jett", "heart", "ann wilson", "nancy wilson",
+    "cheap trick", "rick nielsen", "robin zander", "mark knopfler", "dire straits",
+    "van halen", "eddie van halen", "alex van halen", "sammy hagar",
+    "david lee roth", "ac/dc", "angus young", "brian johnson", "thin lizzy",
+    "phil lynott", "toto", "steve lukather", "journey", "neal schon",
+    "the cars", "tom petty and the heartbreakers", "mike campbell",
+    "mickey hart", "bill kreutzmann", "gregg allman", "duane allman",
+    "dickey betts", "warren haynes", "david crosby", "stephen stills",
+    "graham nash", "glenn frey", "don felder", "timothy b. schmit",
+    "mick fleetwood", "john mcvie", "christine mcvie", "brian may",
+    "roger taylor", "freddie mercury", "jefferson airplane", "grace slick",
+    "jim morrison", "robby krieger", "steven tyler", "joe perry",
+    "steve winwood", "dave mason", "ginger baker", "jack bruce",
+    "art garfunkel", "steven van zandt", "e street band", "willie nelson",
+    "jerry lee lewis", "carl palmer", "greg lake", "keith emerson",
+    "steve howe", "geoff downes", "asia", "michael giles", "bill bruford",
 )
 
 # These are deliberately explicit. The allowlist above is the primary guard,
@@ -1250,6 +1277,7 @@ def scrape_articles():
     seen_urls = set()
     for name, url, selector in SOURCES:
         print(f"[scraper] Fetching {name}...")
+        homepage_done = False
 
         if name == PRIORITY_SOURCE and WP_API_BASE_URL and WP_PROXY_TOKEN:
             proxy_articles, error = _fetch_deadikace_posts()
@@ -1283,6 +1311,7 @@ def scrape_articles():
                 if homepage_html is not None:
                     html = homepage_html
                     selector = DEADIKACE_LATEST_NEWS_SELECTOR
+                    homepage_done = True
                     print(f"[scraper] {name}: using same-site homepage Latest News recovery")
                 else:
                     print(f"[scraper] {name}: homepage recovery failed — {homepage_error}")
@@ -1328,8 +1357,8 @@ def scrape_articles():
             articles.append({"title": title, "url": link, "source": name})
             count += 1
 
-        if name == PRIORITY_SOURCE and count == 0:
-            homepage_html, homepage_error = _fetch_source_html(
+        if name == PRIORITY_SOURCE and count < DEADIKACE_MIN_POOL:
+            homepage_html, homepage_error = (None, "already read") if homepage_done else _fetch_source_html(
                 "Deadikace homepage recovery",
                 DEADIKACE_PUBLIC_HOME_URL,
             )
@@ -1350,18 +1379,22 @@ def scrape_articles():
                     articles.append({"title": title, "url": link, "source": name})
                     count += 1
                 print(f"[scraper] {name}: homepage Latest News recovery found {count} article(s)")
-            else:
+            elif not homepage_done:
                 print(f"[scraper] {name}: homepage recovery failed — {homepage_error}")
 
-            if count == 0:
+            if count < DEADIKACE_MIN_POOL:
+                # The homepage only shows the 9 newest cards; the REST list
+                # (30 newest Latest News posts) keeps days 3-5 reachable.
                 rest_articles, rest_error = _fetch_deadikace_posts(public=True)
                 if rest_articles is not None:
+                    added = 0
                     for article in rest_articles:
                         if article["url"] not in seen_urls:
                             seen_urls.add(article["url"])
                             articles.append(article)
-                    count = len(rest_articles)
-                    print(f"[scraper] {name}: {count} articles found via same-site REST recovery")
+                            added += 1
+                    count += added
+                    print(f"[scraper] {name}: {added} more article(s) via same-site REST recovery")
                 else:
                     print(f"[scraper] {name}: same-site REST recovery failed — {rest_error}")
 
@@ -1639,7 +1672,12 @@ def _scan_pool(pool, posted, scan_limit, max_days, label, enforce_recency=True):
 # 1-10 by Gemini against a rubric built from the pages' own best and worst
 # posts, then ranked by score with a freshness penalty so hot news still goes
 # out first. Weak topics below the page's bar are skipped entirely.
-ENGAGEMENT_MIN_SCORE = {PAGE_A: 5, PAGE_DEADIKACE: 7}
+ENGAGEMENT_MIN_SCORE = {PAGE_A: 5, PAGE_DEADIKACE: 6}
+# If the Deadikace page has posted no news for this long, the best story
+# scoring at least DROUGHT_MIN_SCORE goes out instead of skipping again.
+# Partisan politics is capped at 4 by the rubric, so it still stays out.
+DEADIKACE_DROUGHT_HOURS = 20
+DEADIKACE_DROUGHT_MIN_SCORE = 5
 ENGAGEMENT_AGE_PENALTY_PER_DAY = 1.0
 SAME_ARTIST_PENALTY = 3.0
 SAME_ARTIST_WINDOW_HOURS = 12
@@ -1807,7 +1845,7 @@ def _recent_page_artists(posted, hours=SAME_ARTIST_WINDOW_HOURS):
     return keys
 
 
-def rank_by_engagement(candidates, posted, target_page=None, scored=True):
+def rank_by_engagement(candidates, posted, target_page=None, scored=True, bar=None):
     """
     Orders already-scored candidates and drops weak topics. Returns the list
     best-first. When Gemini scoring was unavailable, keeps newest-first order
@@ -1818,7 +1856,8 @@ def rank_by_engagement(candidates, posted, target_page=None, scored=True):
     if not scored:
         return sorted(candidates, key=_deadikace_article_sort_value, reverse=True)
 
-    bar = ENGAGEMENT_MIN_SCORE[page_key]
+    if bar is None:
+        bar = ENGAGEMENT_MIN_SCORE[page_key]
     recent_artists = _recent_page_artists(posted)
     ranked = []
     for a in candidates:
@@ -1909,6 +1948,54 @@ def _deadikace_article_sort_value(article):
     return -age if isinstance(age, (int, float)) else float("-inf")
 
 
+def hours_since_last_post(posted):
+    """Hours since the newest entry in a page's news history (None if empty)."""
+    newest = None
+    for entry in (posted or {}).values():
+        if not isinstance(entry, dict):
+            continue
+        try:
+            when = datetime.fromisoformat(str(entry.get("posted_at", ""))[:26])
+        except ValueError:
+            continue
+        newest = when if newest is None or when > newest else newest
+    if newest is None:
+        return None
+    return max(0.0, (datetime.now() - newest).total_seconds() / 3600)
+
+
+PRIORITY_QUEUE_FILE = "priority_queue_DEADIKACE.json"
+
+
+def choose_priority_queue_article(posted, path=PRIORITY_QUEUE_FILE):
+    """
+    The page owner's must-post list: deadikace.com URLs in priority order.
+    Each news slot posts the first one not yet on the Deadikace page and at
+    most DEADIKACE_FALLBACK_AGE_DAYS old. Posted URLs drop out naturally
+    because they are in the page history.
+    """
+    try:
+        with open(path) as f:
+            queue = json.load(f)
+    except (OSError, ValueError):
+        return None
+    for url in queue if isinstance(queue, list) else []:
+        if not isinstance(url, str) or url in posted:
+            continue
+        try:
+            article, _ = choose_manual_deadikace_article(url, posted)
+        except Exception as e:
+            print(f"[queue] Skipping {url[:80]}: {e}")
+            continue
+        age = article.get("_age_days")
+        if age is None or age > DEADIKACE_FALLBACK_AGE_DAYS:
+            print(f"[queue] Skipping {url[:80]}: older than {DEADIKACE_FALLBACK_AGE_DAYS} days")
+            continue
+        print(f"[queue] Posting from the priority queue: '{article['title'][:80]}'")
+        return article
+    return None
+
+
 def choose_deadikace_page_article(articles, page_posted, _rmn_posted=None):
     """
     Selects content for the Deadikace Facebook page without touching Page A's
@@ -1983,7 +2070,13 @@ def choose_deadikace_page_article(articles, page_posted, _rmn_posted=None):
     candidates = candidates[:ENGAGEMENT_MAX_CANDIDATES]
     scored = score_articles_for_engagement(candidates, PAGE_DEADIKACE)
     if scored:
-        ranked = rank_by_engagement(candidates, page_posted, PAGE_DEADIKACE, scored=True)
+        bar = ENGAGEMENT_MIN_SCORE[PAGE_DEADIKACE]
+        quiet = hours_since_last_post(page_posted)
+        if quiet is None or quiet >= DEADIKACE_DROUGHT_HOURS:
+            bar = min(bar, DEADIKACE_DROUGHT_MIN_SCORE)
+            print(f"[score] No Deadikace news for "
+                  f"{'ever' if quiet is None else f'{quiet:.0f}h'} — accepting {bar}/10 and up")
+        ranked = rank_by_engagement(candidates, page_posted, PAGE_DEADIKACE, scored=True, bar=bar)
     else:
         # Scoring unavailable: previous behaviour — three-day tier newest
         # first, then the four-to-five-day tier.
@@ -3749,9 +3842,11 @@ def main():
         if is_deadikace_target():
             # Deadikace selection uses its own history only. Page A has an
             # independent audience and may publish the same underlying story.
-            article, forced_repeat = choose_deadikace_page_article(
-                articles, posted
-            )
+            article, forced_repeat = choose_priority_queue_article(posted), False
+            if not article:
+                article, forced_repeat = choose_deadikace_page_article(
+                    articles, posted
+                )
         else:
             article, forced_repeat = choose_article(articles, posted)
 

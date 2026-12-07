@@ -569,14 +569,19 @@ class DeadikaceSourceRecoveryTests(unittest.TestCase):
                     ("homepage html", None),
                 ],
             ),
-            mock.patch.object(agent, "_fetch_deadikace_posts") as fetch_rest,
+            mock.patch.object(agent, "_fetch_deadikace_posts",
+                              return_value=([{"title": "An older REST-only Latest News story",
+                                              "url": "https://deadikace.com/older-story/",
+                                              "source": "Deadikace"}], None)) as fetch_rest,
             mock.patch.object(agent, "BeautifulSoup", return_value=soup),
         ):
             articles, status = agent.scrape_articles()
 
         self.assertEqual("https://deadikace.com/latest-story/", articles[0]["url"])
-        self.assertEqual(1, status["Deadikace"]["count"])
-        fetch_rest.assert_not_called()
+        # The 9 homepage cards are topped up from the same-site REST list.
+        self.assertEqual("https://deadikace.com/older-story/", articles[1]["url"])
+        self.assertEqual(2, status["Deadikace"]["count"])
+        fetch_rest.assert_called_once_with(public=True)
 
     def test_unreachable_html_uses_same_site_rest_recovery(self):
         recovered = [{
@@ -623,7 +628,7 @@ class DeadikaceCategoryTests(unittest.TestCase):
             "https://deadikace.com/category/rock-music-trends/",
             deadikace_source[1],
         )
-        self.assertEqual(agent.DEADIKACE_LATEST_NEWS_SELECTOR, deadikace_source[2])
+        self.assertTrue(deadikace_source[2].startswith(agent.DEADIKACE_LATEST_NEWS_SELECTOR))
         self.assertNotIn("dk-feature", deadikace_source[2])
 
     def test_rest_category_lookup_uses_latest_news_slug(self):
@@ -645,3 +650,39 @@ class DeadikaceCategoryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DeadikaceCatchUp(unittest.TestCase):
+    def test_top_performers_are_eligible(self):
+        for title in ("Deep Purple Confirm New 2027 Album and Rescheduled Tour Dates",
+                      "Ann Wilson Shares Positive Surgery Update After Breaking Femur",
+                      "Steve Lukather Details Alex Van Halen's New Archival Project"):
+            self.assertTrue(agent.is_deadikace_article_eligible(title), title)
+        self.assertFalse(agent.is_deadikace_article_eligible(
+            "Goo Goo Dolls Release Covers Album Borrowed"))
+
+    def test_hours_since_last_post(self):
+        now = agent.datetime.now()
+        posted = {"u1": {"posted_at": (now - agent.timedelta(hours=30)).isoformat()},
+                  "u2": {"posted_at": (now - agent.timedelta(hours=3)).isoformat()}}
+        self.assertAlmostEqual(3, agent.hours_since_last_post(posted), delta=0.1)
+        self.assertIsNone(agent.hours_since_last_post({}))
+
+    def test_priority_queue_skips_posted_and_old(self):
+        import json, tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            json.dump(["https://deadikace.com/a/", "https://deadikace.com/b/",
+                       "https://deadikace.com/c/"], f)
+        ages = {"https://deadikace.com/b/": 9.0, "https://deadikace.com/c/": 1.0}
+
+        def fake_manual(url, posted):
+            return {"title": "T " + url, "url": url, "_age_days": ages[url]}, False
+
+        with mock.patch.object(agent, "choose_manual_deadikace_article", fake_manual):
+            art = agent.choose_priority_queue_article({"https://deadikace.com/a/": {}}, f.name)
+        self.assertEqual("https://deadikace.com/c/", art["url"])
+
+    def test_queue_file_is_valid(self):
+        import json
+        queue = json.load(open(ROOT / "priority_queue_DEADIKACE.json"))
+        self.assertTrue(all(u.startswith("https://deadikace.com/") for u in queue))
