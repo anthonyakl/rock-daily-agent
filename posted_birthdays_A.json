@@ -1,35 +1,5 @@
 {
   "days": {
-    "2026-11-16": {
-      "decisions": {
-        "chi-coltrane": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Known for 1972 hit 'Thunder and Lightning'; fame level fits RMN but not Deadikace.",
-          "rmn": true
-        },
-        "john-ryanes": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Member of The Monotones; fame level too low for both pages.",
-          "rmn": false
-        },
-        "winifred-lovett": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Member of The Manhattans; soul/R&B background and fame level do not meet criteria.",
-          "rmn": false
-        }
-      },
-      "failed": [],
-      "plan": [
-        "chi-coltrane"
-      ],
-      "planned_at": "2026-11-16T11:59:16.350512",
-      "posted": [
-        "chi-coltrane"
-      ]
-    },
     "2026-11-17": {
       "decisions": {
         "bob-gaudio": {
@@ -1100,9 +1070,40 @@
         "peter-buck",
         "randy-rhoads"
       ]
+    },
+    "2026-12-07": {
+      "decisions": {
+        "bent-fabric": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Jazz and pop pianist; genres and fame level do not fit either page.",
+          "rmn": false
+        },
+        "harry-chapin": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous folk-rock storyteller; deceased but not a top-tier fame 5 icon.",
+          "rmn": true
+        },
+        "tom-waits": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Living legend of blues-rock and Americana with a massive cult following.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "tom-waits",
+        "harry-chapin"
+      ],
+      "planned_at": "2026-12-07T11:58:42.502775",
+      "posted": [
+        "tom-waits"
+      ]
     }
   },
-  "last_opener": "would_have_been",
+  "last_opener": "turns_today",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1562,6 +1563,14 @@
       "post_id": "126970343838153_122289254636060884",
       "posted_at": "2026-12-02T15:00:03.218403",
       "slot": "2026-12-02 16:00"
+    },
+    "tom-waits:2026": {
+      "artist": "Tom Waits",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Tom-Waits-1974\u201375-Asylum-publicity-photo-with-cigarette-826x1024.jpg",
+      "opener": "turns_today",
+      "post_id": "126970343838153_122289730100060884",
+      "posted_at": "2026-12-07T12:00:03.881643",
+      "slot": "2026-12-07 13:00"
     }
   }
 }
