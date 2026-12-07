@@ -1092,7 +1092,9 @@
           "rmn": true
         }
       },
-      "failed": [],
+      "failed": [
+        "harry-chapin"
+      ],
       "plan": [
         "tom-waits",
         "harry-chapin"
