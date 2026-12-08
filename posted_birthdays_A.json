@@ -1106,7 +1106,10 @@
           "rmn": false
         }
       },
-      "failed": [],
+      "failed": [
+        "bobby-elliot",
+        "dan-hartman"
+      ],
       "plan": [
         "jim-morrison",
         "gregg-allman",
@@ -1117,11 +1120,12 @@
       "planned_at": "2026-12-08T11:59:10.787867",
       "posted": [
         "jim-morrison",
-        "gregg-allman"
+        "gregg-allman",
+        "jerry-butler"
       ]
     }
   },
-  "last_opener": "born_this_day",
+  "last_opener": "remembering",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1310,6 +1314,14 @@
       "opener": "would_have_been",
       "post_id": "126970343838153_122284253084060884",
       "posted_at": "2026-11-05T22:49:53.674285"
+    },
+    "jerry-butler:2026": {
+      "artist": "Jerry Butler",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Jerry_Butler_1998_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "opener": "remembering",
+      "post_id": "126970343838153_122289832826060884",
+      "posted_at": "2026-12-08T17:31:17.247582",
+      "slot": "2026-12-08 18:30"
     },
     "jim-morrison:2026": {
       "artist": "Jim Morrison",
