@@ -1,64 +1,5 @@
 {
   "days": {
-    "2026-11-17": {
-      "decisions": {
-        "bob-gaudio": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Four Seasons songwriter; fame is high but genre leans too pop for Deadikace.",
-          "rmn": true
-        },
-        "bob-mcbride": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Lead singer of Lighthouse; fame level below threshold for both pages.",
-          "rmn": false
-        },
-        "dino-martin": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Member of Dino, Desi & Billy; genres are not rock-related.",
-          "rmn": false
-        },
-        "gene-clark": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Founding member of The Byrds and pioneer of folk and country rock.",
-          "rmn": true
-        },
-        "gordon-lightfoot": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Legendary folk-rock singer-songwriter; household name in the USA and Canada.",
-          "rmn": true
-        },
-        "jeannie-deckers": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "The Singing Nun; not a rock artist and fame has faded.",
-          "rmn": false
-        },
-        "martin-barre": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Longtime lead guitarist for Jethro Tull; iconic figure in progressive and hard rock.",
-          "rmn": true
-        }
-      },
-      "failed": [
-        "gene-clark"
-      ],
-      "plan": [
-        "gordon-lightfoot",
-        "gene-clark",
-        "martin-barre"
-      ],
-      "planned_at": "2026-11-17T11:58:55.436416",
-      "posted": [
-        "gordon-lightfoot",
-        "martin-barre"
-      ]
-    },
     "2026-11-18": {
       "decisions": {
         "charles-williams": {
@@ -1003,9 +944,82 @@
       "posted": [
         "tom-waits"
       ]
+    },
+    "2026-12-08": {
+      "decisions": {
+        "bertie-higgins": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Soft rock/Tropical rock artist with one major hit; fame level too low.",
+          "rmn": false
+        },
+        "bobby-elliot": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Drummer for The Hollies; famous band but lacks individual fame for Deadikace.",
+          "rmn": true
+        },
+        "dan-hartman": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Wrote 'Free Ride' and solo hits; fame level 3 fits Rock Music News.",
+          "rmn": true
+        },
+        "geoff-daking": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Drummer for Blues Magoos; known mainly to dedicated fans of the genre.",
+          "rmn": false
+        },
+        "george-baker": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Pop rock artist with regional/cult fame; does not meet fame threshold.",
+          "rmn": false
+        },
+        "gregg-allman": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Southern rock legend and household name; essential for both classic rock audiences.",
+          "rmn": true
+        },
+        "jerry-butler": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Soul/R&B pioneer; excluded from both pages based on genre and page rules.",
+          "rmn": false
+        },
+        "jim-morrison": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Iconic Doors frontman and household name; fits all criteria for both pages.",
+          "rmn": true
+        },
+        "mike-botts": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Bread drummer and session man; fame level too low for these specific pages.",
+          "rmn": false
+        },
+        "sammy-davis-jr": {
+          "deadikace": false,
+          "fame": 5,
+          "reason": "Legendary entertainer but genres (Jazz/Easy Listening) are not rock-related.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [
+        "jim-morrison",
+        "gregg-allman"
+      ],
+      "planned_at": "2026-12-08T11:59:11.462118",
+      "posted": [
+        "jim-morrison"
+      ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "born_this_day",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1115,6 +1129,14 @@
       "opener": "remembering",
       "post_id": "105408620838450_1740224634772114",
       "posted_at": "2026-11-05T17:37:35.440662"
+    },
+    "jim-morrison:2026": {
+      "artist": "Jim Morrison",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Jim%20Morrison%201969.JPG?width=1600",
+      "opener": "born_this_day",
+      "post_id": "105408620838450_1780567234071187",
+      "posted_at": "2026-12-08T12:00:04.147488",
+      "slot": "2026-12-08 13:00"
     },
     "john-densmore:2026": {
       "artist": "John Densmore",
