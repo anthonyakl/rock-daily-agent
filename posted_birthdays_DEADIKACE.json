@@ -1015,11 +1015,12 @@
       ],
       "planned_at": "2026-12-08T11:59:11.462118",
       "posted": [
-        "jim-morrison"
+        "jim-morrison",
+        "gregg-allman"
       ]
     }
   },
-  "last_opener": "born_this_day",
+  "last_opener": "would_have_been",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1114,6 +1115,14 @@
       "post_id": "105408620838450_1754772349984009",
       "posted_at": "2026-11-17T12:00:03.470260",
       "slot": "2026-11-17 13:00"
+    },
+    "gregg-allman:2026": {
+      "artist": "Gregg Allman",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Gregg%20Allman%201975.JPG?width=1600",
+      "opener": "would_have_been",
+      "post_id": "105408620838450_1780747204053190",
+      "posted_at": "2026-12-08T15:00:04.782046",
+      "slot": "2026-12-08 16:00"
     },
     "hank-ballard:2026": {
       "artist": "Hank Ballard",
