@@ -312,17 +312,67 @@ def write_script(story, retries=3):
 
 
 # ── Images ───────────────────────────────────────────────────────────────────
+def _open_image(data):
+    try:
+        im = Image.open(BytesIO(data)).convert("RGB")
+    except Exception:
+        return None
+    return im if im.width >= 400 and im.height >= 300 else None
+
+
+def artist_profile_urls(article_url, limit=2):
+    """Artist profiles the article links to (the clickable names in its intro)."""
+    try:
+        html = requests.get(article_url, headers=pa.SCRAPE_HEADERS, timeout=20).text
+    except Exception:
+        return []
+    soup = BeautifulSoup(html, "html.parser")
+    body = soup.select_one(".entry-content") or soup.select_one("article") or soup
+    urls = []
+    for a in body.select('a[href*="/artists/"]'):
+        url = a["href"].split("#")[0].split("?")[0]
+        if "deadikace.com/artists/" in url and url not in urls:
+            urls.append(url)
+        if len(urls) >= limit:
+            break
+    return urls
+
+
+def artist_photos(article_url, need):
+    """Portrait + gallery photos from the artists' Deadikace profiles."""
+    import birthday_agent as bday
+    out = []
+    for url in artist_profile_urls(article_url):
+        try:
+            profile = bday.fetch_profile(url)
+        except Exception as e:
+            print(f"[reel] Profile {url} unavailable: {e}")
+            continue
+        sources = [profile.get("portrait")] + [g["url"] for g in profile.get("gallery") or []]
+        for src in sources:
+            if not src or len(out) >= need:
+                continue
+            im = _open_image(pa.download_image(src) or b"")
+            if im is not None:
+                out.append(im)
+        print(f"[reel] {len(out)} photo(s) so far from artist profiles ({profile.get('name')})")
+        if len(out) >= need:
+            break
+    return out
+
+
 def reel_images(url, want=3):
-    """Up to `want` photos from the article, biggest first; repeats if short."""
+    """
+    Up to `want` different photos: the article's own first, then the linked
+    artists' Deadikace profile photos. Repeats only when nothing else exists.
+    """
     imgs = []
     for cand in pa.collect_article_images(url, max_candidates=8):
-        try:
-            im = Image.open(BytesIO(cand["bytes"])).convert("RGB")
-        except Exception:
-            continue
-        if im.width < 400 or im.height < 300:
-            continue
-        imgs.append(im)
+        im = _open_image(cand["bytes"])
+        if im is not None:
+            imgs.append(im)
+    if len(imgs) < want:
+        imgs += artist_photos(url, want - len(imgs))
     if not imgs:
         return []
     while len(imgs) < want:
@@ -481,8 +531,19 @@ def render_reel(images, script, out_path):
 
 
 # ── Delivery ─────────────────────────────────────────────────────────────────
+def clean_hashtags(text):
+    tags = []
+    for word in re.split(r"[\s,]+", text or ""):
+        word = re.sub(r"[^\w]", "", word.lstrip("#"))
+        if word and f"#{word}".lower() not in {t.lower() for t in tags}:
+            tags.append(f"#{word}")
+    if "#classicrock" not in {t.lower() for t in tags}:
+        tags.append("#classicrock")
+    return " ".join(tags[:6])
+
+
 def caption_text(script, url):
-    return f"{script['caption']}\n\n{script['hashtags']}"
+    return f"{script['caption']}\n\n{clean_hashtags(script.get('hashtags'))}"
 
 
 def email_reels(made):

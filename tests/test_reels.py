@@ -44,6 +44,12 @@ class ScriptRules(unittest.TestCase):
         self.assertIn("missing line3", ra.validate_script({**GOOD, "line3": ""}, ARTICLE))
 
 
+class Hashtags(unittest.TestCase):
+    def test_hashes_added_and_deduplicated(self):
+        self.assertEqual("#PeteTownshend #TheWho #classicrock",
+                         ra.clean_hashtags("PeteTownshend #TheWho #thewho"))
+
+
 class HistoryBlock(unittest.TestCase):
     def test_finds_items_under_the_heading(self):
         html = """<section><h2>Latest News</h2><a href="https://deadikace.com/a/">
