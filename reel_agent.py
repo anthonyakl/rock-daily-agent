@@ -549,7 +549,7 @@ def caption_text(script, url):
 def email_reels(made):
     user, password = os.environ.get("SMTP_USERNAME"), os.environ.get("SMTP_PASSWORD")
     if not (user and password and NOTIFY_EMAIL):
-        print("[reel] SMTP_USERNAME / SMTP_PASSWORD not set — videos are only on the GitHub run")
+        print("[reel] SMTP_USERNAME / SMTP_PASSWORD not set — sending a GitHub issue instead")
         return False
     msg = EmailMessage()
     msg["Subject"] = f"Deadikace Reels ready ({len(made)}) — {datetime.now():%b %d}"
@@ -579,6 +579,41 @@ def email_reels(made):
         return True
     except Exception as e:
         print(f"[reel] Email failed: {e}")
+        return False
+
+
+def preview_link(path):
+    repo = os.environ.get("GITHUB_REPOSITORY", "anthonyakl/rock-daily-agent")
+    return f"https://github.com/{repo}/blob/reel-previews/reels/{os.path.basename(path)}"
+
+
+def open_reels_issue(made):
+    """No email set up: a GitHub issue (GitHub emails the repo owner about it)."""
+    token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
+    if not (token and repo):
+        return False
+    parts = []
+    for reel in made:
+        parts.append(
+            f"### {reel['kind'].title()}: {reel['title']}\n\n"
+            f"**Video:** {preview_link(reel['path'])} (open it, then the download button)\n\n"
+            f"**Caption to paste:**\n```\n{reel['caption']}\n```\n"
+            f"**First comment, about 1 hour after posting:** Full story: {reel['url']}\n"
+        )
+    body = ("Today's Reels for the Deadikace page. They are silent: add a song in the "
+            "Facebook app, paste the caption and publish. Close this issue once posted.\n\n"
+            + "\n---\n\n".join(parts))
+    try:
+        r = requests.post(f"https://api.github.com/repos/{repo}/issues",
+                          headers={"Authorization": f"Bearer {token}",
+                                   "Accept": "application/vnd.github+json"},
+                          json={"title": f"Deadikace Reels ready ({len(made)}) — {datetime.now():%b %d}",
+                                "body": body}, timeout=20)
+        r.raise_for_status()
+        print(f"[reel] GitHub issue opened: {r.json().get('html_url')}")
+        return True
+    except Exception as e:
+        print(f"[reel] GitHub issue failed: {e}")
         return False
 
 
@@ -644,7 +679,8 @@ def run():
     if not made:
         print("[reel] No reel made this run")
         return made
-    sent = os.environ.get("REEL_SEND_EMAIL", "true").lower() != "false" and email_reels(made)
+    deliver = os.environ.get("REEL_SEND_EMAIL", "true").lower() != "false"
+    sent = deliver and (email_reels(made) or open_reels_issue(made))
     for reel in made:
         history[reel["url"]] = {"made_at": datetime.now().isoformat(timespec="seconds"),
                                 "kind": reel["kind"], "title": reel["title"],

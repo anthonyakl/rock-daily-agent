@@ -26,6 +26,7 @@ on:
 
 permissions:
   contents: write
+  issues: write            # Reels notice when email is not set up
 
 jobs:
   reels:
@@ -58,6 +59,7 @@ jobs:
           FB_PAGE_TOKEN_DEADIKACE: ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
           WP_API_BASE_URL:         ${{ vars.WP_API_BASE_URL || secrets.WP_API_BASE_URL }}
           WP_PROXY_TOKEN:          ${{ secrets.WP_PROXY_TOKEN }}
+          GITHUB_TOKEN:            ${{ secrets.GITHUB_TOKEN }}
           SMTP_USERNAME:           ${{ secrets.SMTP_USERNAME }}
           SMTP_PASSWORD:           ${{ secrets.SMTP_PASSWORD }}
           NOTIFY_EMAIL:            ${{ secrets.NOTIFY_EMAIL }}
