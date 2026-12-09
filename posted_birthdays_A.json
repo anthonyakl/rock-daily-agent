@@ -1,53 +1,5 @@
 {
   "days": {
-    "2026-11-18": {
-      "decisions": {
-        "charles-williams": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Side member of disco/funk band; genres and fame do not meet criteria.",
-          "rmn": false
-        },
-        "graham-parker": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Pub rock and new wave pioneer; fame level and genre fit RMN.",
-          "rmn": true
-        },
-        "hank-ballard": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Rock and Roll Hall of Famer, wrote The Twist, pioneer of the genre.",
-          "rmn": true
-        },
-        "john-parr": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Known for St. Elmo's Fire; arena rock/pop-rock is RMN only material.",
-          "rmn": true
-        },
-        "kirk-hammett": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Metallica lead guitarist, household name, legendary status in hard rock and metal.",
-          "rmn": true
-        }
-      },
-      "failed": [],
-      "plan": [
-        "kirk-hammett",
-        "hank-ballard",
-        "john-parr",
-        "graham-parker"
-      ],
-      "planned_at": "2026-11-18T11:58:51.770517",
-      "posted": [
-        "kirk-hammett",
-        "hank-ballard",
-        "john-parr",
-        "graham-parker"
-      ]
-    },
     "2026-11-19": {
       "decisions": {
         "fred-lipsius": {
@@ -1123,6 +1075,56 @@
         "gregg-allman",
         "jerry-butler"
       ]
+    },
+    "2026-12-09": {
+      "decisions": {
+        "david-houston": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Country singer; not rock-related and deceased fame insufficient for tribute.",
+          "rmn": false
+        },
+        "dennis-dunaway": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Original Alice Cooper bassist and songwriter; high relevance for classic rock fans.",
+          "rmn": true
+        },
+        "donny-osmond": {
+          "deadikace": false,
+          "fame": 5,
+          "reason": "Household name but genre is bubblegum pop/variety, not rock-related.",
+          "rmn": false
+        },
+        "kenny-vance": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Jay and the Americans founder; pop-rock hits fit RMN audience.",
+          "rmn": true
+        },
+        "sammy-strain": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Hall of Fame R&B/soul singer; genres excluded from both pages.",
+          "rmn": false
+        },
+        "shirley-brickley": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Member of 60s vocal group The Orlons; fame too low for tribute.",
+          "rmn": false
+        }
+      },
+      "failed": [
+        "dennis-dunaway",
+        "kenny-vance"
+      ],
+      "plan": [
+        "dennis-dunaway",
+        "kenny-vance"
+      ],
+      "planned_at": "2026-12-09T17:28:29.738081",
+      "posted": []
     }
   },
   "last_opener": "remembering",
