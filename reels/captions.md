@@ -5,9 +5,9 @@
 Caption:
 
 ```
-Pete Townshend admits he wanted to stop touring decades ago but faced a $30 million debt after John Entwistle died. Do you think the band should have retired in 1978?
+Pete Townshend admits he wanted to stop touring decades ago but faced a massive $30 million debt. Do you think the band should have retired after Keith Moon passed away?
 
-PeteTownshend #TheWho #KeithMoon #JohnEntwistle #classicrock
+#PeteTownshend #TheWho #KeithMoon #classicrock
 ```
 
 Link for the first comment: https://deadikace.com/pete-townshend-admits-the-who-should-have-stopped-after-keith-moon-died/
