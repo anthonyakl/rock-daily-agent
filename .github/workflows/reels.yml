@@ -66,6 +66,29 @@ jobs:
           REEL_KINDS:       ${{ github.event.inputs.kinds || 'news,flashback' }}
           REEL_SEND_EMAIL:  ${{ github.event_name == 'schedule' && 'true' || github.event.inputs.send_email }}
 
+      - name: Save the Reels to the reel-previews branch
+        if: always() && hashFiles('reels_out/*.mp4') != ''
+        run: |
+          for f in reels_out/*.mp4; do
+            for t in 1.5 5.5 9.5; do
+              ffmpeg -loglevel error -y -ss $t -i "$f" -frames:v 1 -vf scale=360:-1 "${f%.mp4}-$t.jpg"
+            done
+          done
+          cp -r reels_out /tmp/reels_out
+          git config user.email actions@github.com
+          git config user.name "GitHub Actions"
+          git stash -u -q || true
+          if git fetch -q origin reel-previews; then
+            git checkout -q -B reel-previews FETCH_HEAD
+          else
+            git checkout -q --orphan reel-previews
+            git rm -rq --cached . && git clean -fdxq
+          fi
+          mkdir -p reels
+          cp /tmp/reels_out/* reels/
+          git add reels
+          git commit -qm "Reels ${{ github.run_id }}" && git push -q origin reel-previews
+
       - name: Keep the videos as a download
         if: always()
         uses: actions/upload-artifact@v4

@@ -223,6 +223,9 @@ comment, and kept as a download on the run for 14 days. Add music in the
 Facebook app, paste the caption and post. `reels_made.json` stops the same story
 being made twice.
 
+Every Reel (with three still frames) is also saved on the `reel-previews`
+branch, so it can be opened on github.com from any device.
+
 Manual run: Actions → Deadikace — Daily Reels → Run workflow. Paste an
 article URL to make one Reel from it, choose `news` or `flashback` only, or
 untick "Email the Reels" for a preview you download from the run.
