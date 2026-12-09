@@ -201,3 +201,28 @@ Long-lived tokens last ~60 days. When it expires:
 2. Update the `FB_PAGE_TOKEN` secret in GitHub Settings → Secrets
 
 *Tip: Set a reminder in your calendar for 55 days from now.*
+
+## Daily Reels (Deadikace page)
+
+`reel_agent.py`, run by **Deadikace — Daily Reels** (`reels.yml`) once a day
+around midday French time, makes up to two silent vertical Reels:
+
+- **News:** the strongest Deadikace-eligible story from the last two days
+  (same scoring as the page's news posts, 6/10 or more).
+- **Flashback / evergreen:** a "Today in Rock History" item from the homepage or
+  an older Deadikace story (30–400 days old) that is still interesting today.
+
+Each Reel is 1080×1920, 12 seconds: three of the article's photos with a slow
+zoom, the hook, two short lines, "Full story in the comments" and the logo, all
+inside the Reels safe zone. Every fact on screen must come from the article
+(numbers not in the article are rejected). No birthday Reels.
+
+Nothing is published automatically. The videos are emailed (same SMTP secrets
+as the birthday alerts) with the caption to paste and the link for the first
+comment, and kept as a download on the run for 14 days. Add music in the
+Facebook app, paste the caption and post. `reels_made.json` stops the same story
+being made twice.
+
+Manual run: Actions → Deadikace — Daily Reels → Run workflow. Paste an
+article URL to make one Reel from it, choose `news` or `flashback` only, or
+untick "Email the Reels" for a preview you download from the run.

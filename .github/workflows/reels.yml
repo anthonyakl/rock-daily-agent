@@ -1,0 +1,76 @@
+name: Deadikace — Daily Reels
+
+# Once a day: makes up to two silent Reels for the Deadikace page (the best
+# fresh news story + a flashback / evergreen story), emails them with a ready
+# caption, and keeps them as a download on the run. Nothing is published:
+# the page owner adds music in the Facebook app and posts them.
+on:
+  schedule:
+    - cron: "17 10 * * *"     # ~11:17 French time in winter, 12:17 in summer
+  workflow_dispatch:
+    inputs:
+      article_url:
+        description: "Optional: make one Reel from this deadikace.com article"
+        required: false
+        type: string
+      kinds:
+        description: "Which Reels to make: news,flashback | news | flashback"
+        required: false
+        default: "news,flashback"
+        type: string
+      send_email:
+        description: "Email the Reels (untick for a preview: download them from the run instead)"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  reels:
+    concurrency:
+      group: rock-daily-agent-REELS
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install requests Pillow beautifulsoup4
+
+      - name: Make today's Reels
+        run: python -u reel_agent.py
+        env:
+          GEMINI_API_KEY:          ${{ secrets.GEMINI_API_KEY }}
+          FB_PAGE_ID:              ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN:           ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID_DEADIKACE:    ${{ vars.FB_PAGE_ID_DEADIKACE || secrets.FB_PAGE_ID_DEADIKACE }}
+          FB_PAGE_TOKEN_DEADIKACE: ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
+          WP_API_BASE_URL:         ${{ vars.WP_API_BASE_URL || secrets.WP_API_BASE_URL }}
+          WP_PROXY_TOKEN:          ${{ secrets.WP_PROXY_TOKEN }}
+          SMTP_USERNAME:           ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD:           ${{ secrets.SMTP_PASSWORD }}
+          NOTIFY_EMAIL:            ${{ secrets.NOTIFY_EMAIL }}
+          TARGET_PAGE: "DEADIKACE"
+          REEL_ARTICLE_URL: ${{ github.event.inputs.article_url || '' }}
+          REEL_KINDS:       ${{ github.event.inputs.kinds || 'news,flashback' }}
+          REEL_SEND_EMAIL:  ${{ github.event_name == 'schedule' && 'true' || github.event.inputs.send_email }}
+
+      - name: Keep the videos as a download
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deadikace-reels-${{ github.run_id }}
+          path: reels_out/
+          if-no-files-found: ignore
+          retention-days: 14
