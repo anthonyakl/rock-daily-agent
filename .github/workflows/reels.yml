@@ -60,6 +60,7 @@ jobs:
           WP_API_BASE_URL:         ${{ vars.WP_API_BASE_URL || secrets.WP_API_BASE_URL }}
           WP_PROXY_TOKEN:          ${{ secrets.WP_PROXY_TOKEN }}
           GITHUB_TOKEN:            ${{ secrets.GITHUB_TOKEN }}
+          PEXELS_API_KEY:          ${{ secrets.PEXELS_API_KEY }}
           SMTP_USERNAME:           ${{ secrets.SMTP_USERNAME }}
           SMTP_PASSWORD:           ${{ secrets.SMTP_PASSWORD }}
           NOTIFY_EMAIL:            ${{ secrets.NOTIFY_EMAIL }}

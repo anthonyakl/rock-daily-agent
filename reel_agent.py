@@ -248,7 +248,8 @@ def pick_flashback(history):
 SCRIPT_SYSTEM = """\
 You write the on-screen text and the caption for a 12-second vertical Reel
 on Deadikace, a classic-rock Facebook page (audience mostly 55+ Americans).
-The video shows three photos, one line of text on each.
+The video has three shots (stock concert footage, a photo of the artist,
+more footage), one line of text on each.
 
 Return JSON:
 {
@@ -259,7 +260,12 @@ Return JSON:
             without giving the ending away",
  "caption":"1-2 short sentences (max 35 words) for the Facebook caption,
             ending with a question to fans; no link",
- "hashtags":"3-5 hashtags, the artist and #classicrock"
+ "hashtags":"3-5 hashtags, the artist and #classicrock",
+ "footage": ["2 short stock-footage searches (2-4 words each) for real video
+            clips that fit the story's mood, e.g. 'rock concert crowd',
+            'electric guitar solo stage', 'vinyl record player', 'drummer
+            stage lights', 'tour bus highway'. Generic scenes only: never an
+            artist's name"]
 }
 
 HARD RULES
@@ -298,6 +304,23 @@ def validate_script(script, source_text):
     return None
 
 
+DEFAULT_FOOTAGE = ["rock concert crowd", "electric guitar stage"]
+
+
+def footage_queries(script):
+    out = []
+    for q in script.get("footage") or []:
+        q = re.sub(r"[^a-z0-9 ]", "", str(q).lower()).strip()
+        if q and len(q.split()) <= 5 and q not in out:
+            out.append(q)
+    for q in DEFAULT_FOOTAGE:
+        if len(out) >= 2:
+            break
+        if q not in out:
+            out.append(q)
+    return out[:2]
+
+
 def write_script(story, retries=3):
     source = f"HEADLINE: {story['title']}\n\nARTICLE:\n{story['text']}"
     corrective = ""
@@ -305,7 +328,10 @@ def write_script(story, retries=3):
         data = pa.gemini_json(source + corrective, system=SCRIPT_SYSTEM, temperature=0.7)
         reason = validate_script(data, story["title"] + " " + story["text"])
         if not reason:
-            return {k: re.sub(r"\s+", " ", str(v)).strip() for k, v in data.items()}
+            clean = {k: re.sub(r"\s+", " ", str(v)).strip() for k, v in data.items()
+                     if k != "footage"}
+            clean["footage"] = footage_queries(data)
+            return clean
         print(f"[reel] Script rejected ({reason}) — retrying")
         corrective = f"\n\nYour previous answer was rejected: {reason}. Fix it."
     return None
@@ -378,6 +404,85 @@ def reel_images(url, want=3):
     while len(imgs) < want:
         imgs.append(imgs[len(imgs) % max(1, len(imgs))])
     return imgs[:want]
+
+
+# ── Stock footage (Pexels: free, commercial use allowed) ─────────────────────
+PEXELS_API_KEY = os.environ.get("PEXELS_API_KEY", "")
+PEXELS_SEARCH_URL = "https://api.pexels.com/v1/videos/search"
+MAX_CLIP_BYTES = 80_000_000
+
+
+def used_pexels_ids(history):
+    ids = set()
+    for entry in history.values():
+        if isinstance(entry, dict):
+            ids.update(entry.get("pexels_ids") or [])
+    return ids
+
+
+def _best_file(video):
+    """The portrait MP4 closest to 1920 px tall (at least 960)."""
+    files = [f for f in video.get("video_files") or []
+             if (f.get("file_type") or "").endswith("mp4") and f.get("height") and f.get("width")
+             and f["height"] > f["width"] and f["height"] >= 960]
+    if not files:
+        return None
+    return min(files, key=lambda f: abs(f["height"] - 1920))
+
+
+def find_footage(query, avoid_ids, min_seconds=5):
+    """Downloads one fitting portrait clip for `query`; returns {path, id, credit} or None."""
+    if not PEXELS_API_KEY:
+        return None
+    try:
+        r = requests.get(PEXELS_SEARCH_URL, headers={"Authorization": PEXELS_API_KEY},
+                         params={"query": query, "orientation": "portrait", "size": "medium",
+                                 "per_page": 20}, timeout=20)
+        r.raise_for_status()
+        videos = r.json().get("videos") or []
+    except Exception as e:
+        print(f"[reel] Pexels search '{query}' failed: {e}")
+        return None
+    for video in videos:
+        if video.get("id") in avoid_ids or (video.get("duration") or 0) < min_seconds:
+            continue
+        best = _best_file(video)
+        if not best:
+            continue
+        path = os.path.join(OUT_DIR, "footage", f"pexels-{video['id']}.mp4")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        try:
+            with requests.get(best["link"], stream=True, timeout=60) as resp:
+                resp.raise_for_status()
+                size = 0
+                with open(path, "wb") as f:
+                    for chunk in resp.iter_content(1 << 20):
+                        size += len(chunk)
+                        if size > MAX_CLIP_BYTES:
+                            raise RuntimeError("clip too large")
+                        f.write(chunk)
+        except Exception as e:
+            print(f"[reel] Clip {video.get('id')} download failed: {e}")
+            continue
+        credit = (video.get("user") or {}).get("name", "")
+        print(f"[reel] Footage for '{query}': Pexels {video['id']} by {credit} "
+              f"({best['width']}x{best['height']}, {video.get('duration')}s)")
+        return {"path": path, "id": video["id"], "credit": credit, "query": query}
+    print(f"[reel] No usable footage for '{query}'")
+    return None
+
+
+def gather_footage(queries, history):
+    avoid = used_pexels_ids(history)
+    clips = []
+    for q in queries:
+        clip = find_footage(q, avoid)
+        if clip:
+            avoid.add(clip["id"])
+            clips.append(clip)
+    if not PEXELS_API_KEY:
+        print("[reel] PEXELS_API_KEY not set — photos only")
+    return clips
 
 
 # ── Rendering ────────────────────────────────────────────────────────────────
@@ -476,13 +581,74 @@ def scene_specs(script):
     ]
 
 
-def render_reel(images, script, out_path):
+class PhotoShot:
+    """A still photo with a slow zoom (in on even scenes, out on odd ones)."""
+
+    def __init__(self, img, zoom_in=True):
+        self.back = background_layer(img)
+        self.zoom_in = zoom_in
+
+    def frames(self, n):
+        for i in range(n):
+            t = i / max(1, n - 1)
+            if not self.zoom_in:
+                t = 1 - t
+            zoom = 1.0 + (ZOOM_END - 1.0) * t
+            cw, ch = int(W * ZOOM_END / zoom), int(H * ZOOM_END / zoom)
+            left, top = (self.back.width - cw) // 2, (self.back.height - ch) // 2
+            yield self.back.crop((left, top, left + cw, top + ch)).resize((W, H), Image.BILINEAR)
+
+
+class VideoShot:
+    """A stock clip, cropped to fill 9:16, decoded frame by frame by ffmpeg."""
+
+    def __init__(self, path, start=0.5):
+        self.path, self.start = path, start
+
+    def frames(self, n):
+        vf = (f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},"
+              "eq=brightness=-0.04:saturation=1.05")
+        cmd = ["ffmpeg", "-loglevel", "error", "-ss", str(self.start), "-i", self.path,
+               "-t", f"{n / FPS + 0.5:.2f}", "-vf", vf, "-an",
+               "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        size, last = W * H * 3, None
+        try:
+            for _ in range(n):
+                raw = proc.stdout.read(size)
+                if len(raw) == size:
+                    last = Image.frombytes("RGB", (W, H), raw)
+                if last is None:
+                    last = Image.new("RGB", (W, H))
+                yield last
+        finally:
+            proc.stdout.close()
+            proc.kill()
+            proc.wait()
+
+
+def plan_shots(images, clips):
+    """
+    Footage - artist photo - footage when there are clips; photos otherwise.
+    The real artist photo always sits in the middle so viewers know who the
+    story is about.
+    """
+    photos = [PhotoShot(img, zoom_in=(n % 2 == 0)) for n, img in enumerate(images)]
+    videos = [VideoShot(c["path"]) for c in clips]
+    if len(videos) >= 2 and photos:
+        return [videos[0], photos[0], videos[1]]
+    if len(videos) == 1 and photos:
+        return [videos[0], photos[0], photos[1 % len(photos)]]
+    return photos[:3]
+
+
+def render_reel(images, script, out_path, clips=()):
     """Writes a silent 1080x1920 H.264 MP4 and returns its path."""
     if not shutil.which("ffmpeg"):
         raise RuntimeError("ffmpeg is not installed")
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     specs = scene_specs(script)
-    backs = [background_layer(img) for img in images[:len(specs)]]
+    shots = plan_shots(images, list(clips))
     overlays = [text_overlay(spec) for spec in specs]
     n_scene = int(SCENE_SECONDS * FPS)
     n_fade = int(CROSSFADE_SECONDS * FPS)
@@ -496,30 +662,30 @@ def render_reel(images, script, out_path):
            "-movflags", "+faststart", out_path]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
 
-    def frame(scene, i):
-        back = backs[scene]
-        t = i / max(1, n_scene - 1)
-        zoom = ZOOM_END - (ZOOM_END - 1.0) * (1 - t) if scene % 2 == 0 else ZOOM_END - (ZOOM_END - 1.0) * t
-        cw = int(W * ZOOM_END / zoom)
-        ch = int(H * ZOOM_END / zoom)
-        left = (back.width - cw) // 2
-        top = (back.height - ch) // 2
-        img = back.crop((left, top, left + cw, top + ch)).resize((W, H), Image.BILINEAR).convert("RGBA")
+    def with_text(img, scene, i):
         ov = overlays[scene]
         if i < n_text_fade:
-            alpha = ov.getchannel("A").point(lambda a: int(a * i / n_text_fade))
             ov = ov.copy()
-            ov.putalpha(alpha)
-        return Image.alpha_composite(img, ov).convert("RGB")
+            ov.putalpha(overlays[scene].getchannel("A").point(lambda a: int(a * i / n_text_fade)))
+        return Image.alpha_composite(img.convert("RGBA"), ov).convert("RGB")
 
+    # Each scene runs n_fade frames longer and its tail is blended into the
+    # start of the next scene, so cuts are short crossfades with both moving.
     try:
+        carry = []
         for scene in range(len(specs)):
-            for i in range(n_scene):
-                img = frame(scene, i)
-                if scene < len(specs) - 1 and i >= n_scene - n_fade:
-                    j = i - (n_scene - n_fade)
-                    img = Image.blend(img, frame(scene + 1, 0), (j + 1) / (n_fade + 1))
+            last = scene == len(specs) - 1
+            count = n_scene + (0 if last else n_fade)
+            carry_next = []
+            for i, img in enumerate(shots[scene].frames(count)):
+                img = with_text(img, scene, i)
+                if i < len(carry):
+                    img = Image.blend(carry[i], img, (i + 1) / (len(carry) + 1))
+                if not last and i >= n_scene:
+                    carry_next.append(img)
+                    continue
                 proc.stdin.write(img.tobytes())
+            carry = [] if last else carry_next
         proc.stdin.close()
     except BrokenPipeError:
         pass
@@ -560,6 +726,7 @@ def email_reels(made):
             f"REEL {n} — {reel['kind'].upper()}\n{reel['title']}\n\n"
             f"Caption to paste:\n{reel['caption']}\n\n"
             f"First comment (add it about 1 hour after posting):\nFull story: {reel['url']}\n"
+            + (f"Footage: {', '.join(reel['credits'])}\n" if reel.get("credits") else "")
         )
     msg.set_content(
         "Today's Reels for the Deadikace page are attached. They are silent: add a "
@@ -599,6 +766,7 @@ def open_reels_issue(made):
             f"**Video:** {preview_link(reel['path'])} (open it, then the download button)\n\n"
             f"**Caption to paste:**\n```\n{reel['caption']}\n```\n"
             f"**First comment, about 1 hour after posting:** Full story: {reel['url']}\n"
+            + (f"\nFootage: {', '.join(reel['credits'])}\n" if reel.get("credits") else "")
         )
     body = ("Today's Reels for the Deadikace page. They are silent: add a song in the "
             "Facebook app, paste the caption and publish. Close this issue once posted.\n\n"
@@ -635,7 +803,7 @@ def write_summary(made):
 
 
 # ── Main ─────────────────────────────────────────────────────────────────────
-def make_reel(kind, pick):
+def make_reel(kind, pick, history=None):
     story = article_text(pick["url"])
     story["title"] = story["title"] or pick["title"]
     if len(story["text"]) < 200:
@@ -651,9 +819,12 @@ def make_reel(kind, pick):
         return None
     slug = re.sub(r"[^a-z0-9]+", "-", story["title"].lower()).strip("-")[:60]
     path = os.path.join(OUT_DIR, f"{datetime.now():%Y%m%d}-{kind}-{slug}.mp4")
-    render_reel(images, script, path)
+    clips = gather_footage(script.get("footage") or DEFAULT_FOOTAGE, history or {})
+    render_reel(images, script, path, clips)
     return {"kind": kind, "title": story["title"], "url": story["url"], "path": path,
-            "caption": caption_text(script, story["url"]), "script": script}
+            "caption": caption_text(script, story["url"]), "script": script,
+            "pexels_ids": [c["id"] for c in clips],
+            "credits": [f"{c['credit']} on Pexels" for c in clips if c.get("credit")]}
 
 
 def run():
@@ -664,7 +835,7 @@ def run():
     manual_url = os.environ.get("REEL_ARTICLE_URL", "").strip()
     made = []
     if manual_url:
-        reel = make_reel("news", {"url": manual_url, "title": ""})
+        reel = make_reel("news", {"url": manual_url, "title": ""}, history)
         if reel:
             made.append(reel)
     else:
@@ -672,7 +843,7 @@ def run():
             pick = pick_news(history) if kind == "news" else pick_flashback(history)
             if not pick:
                 continue
-            reel = make_reel(kind, pick)
+            reel = make_reel(kind, pick, history)
             if reel:
                 made.append(reel)
     write_summary(made)
@@ -684,6 +855,7 @@ def run():
     for reel in made:
         history[reel["url"]] = {"made_at": datetime.now().isoformat(timespec="seconds"),
                                 "kind": reel["kind"], "title": reel["title"],
+                                "pexels_ids": reel.get("pexels_ids", []),
                                 "emailed": bool(sent)}
     if not manual_url and os.environ.get("REEL_SEND_EMAIL", "true").lower() != "false":
         save_history(history)

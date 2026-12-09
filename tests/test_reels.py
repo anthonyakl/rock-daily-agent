@@ -44,6 +44,23 @@ class ScriptRules(unittest.TestCase):
         self.assertIn("missing line3", ra.validate_script({**GOOD, "line3": ""}, ARTICLE))
 
 
+class Footage(unittest.TestCase):
+    def test_queries_drop_names_punctuation_and_fill_defaults(self):
+        self.assertEqual(["rock concert crowd", "electric guitar stage"],
+                         ra.footage_queries({"footage": ["Rock concert crowd!"]}))
+
+    def test_best_file_is_portrait_and_closest_to_1920(self):
+        video = {"video_files": [
+            {"file_type": "video/mp4", "width": 1920, "height": 1080, "link": "land"},
+            {"file_type": "video/mp4", "width": 720, "height": 1280, "link": "small"},
+            {"file_type": "video/mp4", "width": 1080, "height": 1920, "link": "hd"},
+            {"file_type": "video/mp4", "width": 2160, "height": 3840, "link": "4k"}]}
+        self.assertEqual("hd", ra._best_file(video)["link"])
+
+    def test_used_ids_are_collected_from_history(self):
+        self.assertEqual({1, 2}, ra.used_pexels_ids({"u": {"pexels_ids": [1, 2]}, "v": {}}))
+
+
 class Hashtags(unittest.TestCase):
     def test_hashes_added_and_deduplicated(self):
         self.assertEqual("#PeteTownshend #TheWho #classicrock",
@@ -77,6 +94,25 @@ class Rendering(unittest.TestCase):
              "stream=width,height", "-of", "csv=p=0", out],
             capture_output=True, text=True).stdout.strip()
         self.assertEqual("1080,1920", probe)
+
+    def test_renders_with_stock_footage(self):
+        tmp = tempfile.mkdtemp()
+        clip = os.path.join(tmp, "clip.mp4")
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i",
+                        "testsrc2=size=720x1280:rate=30", "-t", "2", "-pix_fmt", "yuv420p", clip],
+                       check=True)
+        imgs = [Image.new("RGB", (800, 1000), (30, 30, 90))]
+        shots = ra.plan_shots(imgs, [{"path": clip}, {"path": clip}])
+        self.assertEqual(["VideoShot", "PhotoShot", "VideoShot"],
+                         [type(s).__name__ for s in shots])
+        with mock.patch.object(ra, "SCENE_SECONDS", 0.5), mock.patch.object(ra, "FPS", 10):
+            out = os.path.join(tmp, "t.mp4")
+            ra.render_reel(imgs, GOOD, out, [{"path": clip}, {"path": clip}])
+        frames = subprocess.run(
+            ["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0",
+             "-show_entries", "stream=nb_read_frames", "-of", "csv=p=0", out],
+            capture_output=True, text=True).stdout.strip()
+        self.assertEqual("15", frames)
 
 
 if __name__ == "__main__":
