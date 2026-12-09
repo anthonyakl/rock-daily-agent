@@ -1,49 +1,5 @@
 {
   "days": {
-    "2026-11-18": {
-      "decisions": {
-        "charles-williams": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Side member of disco/funk band; genre and fame do not meet criteria.",
-          "rmn": false
-        },
-        "graham-parker": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Pub rock/rock singer-songwriter; fame level 3 and genre suit RMN.",
-          "rmn": true
-        },
-        "hank-ballard": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Rock and Roll Hall of Famer, wrote The Twist, pioneer of the genre.",
-          "rmn": true
-        },
-        "john-parr": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Known for St. Elmo's Fire; arena rock/pop-rock fits RMN but not Deadikace.",
-          "rmn": true
-        },
-        "kirk-hammett": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Household name, lead guitarist for Metallica, legendary status in hard rock/metal.",
-          "rmn": true
-        }
-      },
-      "failed": [],
-      "plan": [
-        "kirk-hammett",
-        "hank-ballard"
-      ],
-      "planned_at": "2026-11-18T11:59:07.254063",
-      "posted": [
-        "kirk-hammett",
-        "hank-ballard"
-      ]
-    },
     "2026-11-19": {
       "decisions": {
         "fred-lipsius": {
@@ -1018,6 +974,50 @@
         "jim-morrison",
         "gregg-allman"
       ]
+    },
+    "2026-12-09": {
+      "decisions": {
+        "david-houston": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Country singer; genre not rock-related for these specific pages.",
+          "rmn": false
+        },
+        "dennis-dunaway": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Original Alice Cooper bassist and songwriter; high relevance for classic rock fans.",
+          "rmn": true
+        },
+        "donny-osmond": {
+          "deadikace": false,
+          "fame": 5,
+          "reason": "Household name but genre is bubblegum pop/variety, not rock-related.",
+          "rmn": false
+        },
+        "kenny-vance": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Founding member of Jay and the Americans; discovered Steely Dan.",
+          "rmn": true
+        },
+        "sammy-strain": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Hall of Fame R&B/Soul singer; genres excluded from both pages.",
+          "rmn": false
+        },
+        "shirley-brickley": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Member of 60s vocal group The Orlons; fame too low for RMN.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [],
+      "planned_at": "2026-12-09T11:59:12.092611",
+      "posted": []
     }
   },
   "last_opener": "would_have_been",
