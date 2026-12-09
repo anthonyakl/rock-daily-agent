@@ -473,6 +473,7 @@ def find_footage(query, avoid_ids, min_seconds=5):
 
 
 def gather_footage(queries, history):
+    print(f"[reel] Footage searches: {queries}")
     avoid = used_pexels_ids(history)
     clips = []
     for q in queries:
