@@ -71,7 +71,7 @@ Changes on top of v18:
 """
 
 import os, json, re, requests, random, subprocess, math, unicodedata, time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from io import BytesIO
 from bs4 import BeautifulSoup
 from PIL import Image, ImageDraw, ImageFilter
@@ -2035,6 +2035,110 @@ def hours_since_last_post(posted):
 PRIORITY_QUEUE_FILE = "priority_queue_DEADIKACE.json"
 
 
+# ── Evergreen fallback ──────────────────────────────────────────────────────
+# On a day with no strong fresh news, the Deadikace page posts one older
+# Deadikace story that is still worth reading (the story behind a song, a
+# legendary concert, a feud, a surprising admission) instead of staying silent.
+EVERGREEN_AFTER_HOURS = 20          # page silent this long (news) before it kicks in
+EVERGREEN_MIN_SCORE = 7
+EVERGREEN_MIN_AGE_DAYS = 30
+EVERGREEN_MAX_AGE_DAYS = 400
+
+EVERGREEN_SYSTEM = """\
+You pick ONE older story for Deadikace, a classic-rock Facebook page (mostly
+American fans aged 50+), on a day without strong fresh news. It will be posted
+as a story worth revisiting, not as news.
+
+A good evergreen story is still interesting today WITHOUT its news peg:
+the story behind a famous song or album, a legendary concert, a band feud or
+break-up, a surprising admission or opinion by a legend, how a band met, a
+record-breaking moment, a tribute between legends.
+
+Score 1-3 (never pick) anything tied to a date or an event that has passed or
+will pass: tour dates, ticket sales, festival line-ups, award shows,
+"new album coming", release announcements, reissues/box sets, deaths
+announced as news, health updates, anything with "this week", "today",
+"upcoming". Also score low: politics, metal/modern/younger acts, charity
+events, tribute bands, trivia lists.
+
+Artists this audience loves most: ZZ Top, Black Sabbath/Ozzy, Deep Purple,
+the Eagles, The Who, Led Zeppelin, the Rolling Stones, Rush, Dylan, Clapton,
+Springsteen, Heart, Joan Jett, Cheap Trick, Scorpions, Santana, Fleetwood Mac,
+the Doors, Hendrix, Janis Joplin, Pink Floyd, Queen.
+
+Return JSON: [{"id": <int>, "score": 1-10, "reason": "<short>"}] for every item.
+"""
+
+
+def evergreen_candidates(limit=60):
+    """Deadikace stories 30-400 days old, through the public REST API."""
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    params = {
+        "per_page": limit, "orderby": "date",
+        "before": (now - timedelta(days=EVERGREEN_MIN_AGE_DAYS)).strftime("%Y-%m-%dT%H:%M:%S"),
+        "after": (now - timedelta(days=EVERGREEN_MAX_AGE_DAYS)).strftime("%Y-%m-%dT%H:%M:%S"),
+        "_fields": "link,title,date,excerpt",
+    }
+    try:
+        r = requests.get(f"{DEADIKACE_PUBLIC_API_BASE_URL}/wp-json/wp/v2/posts", params=params,
+                         headers={**SCRAPE_HEADERS, "Accept": "application/json"}, timeout=(12, 30))
+        r.raise_for_status()
+        posts = r.json()
+    except Exception as e:
+        print(f"[evergreen] Older stories unavailable: {_redact(e)}")
+        return []
+    out = []
+    for post in posts if isinstance(posts, list) else []:
+        title = BeautifulSoup((post.get("title") or {}).get("rendered", ""), "html.parser").get_text(" ", strip=True)
+        excerpt = BeautifulSoup((post.get("excerpt") or {}).get("rendered", ""), "html.parser").get_text(" ", strip=True)
+        if post.get("link") and title:
+            out.append({"title": clean_title(title), "url": post["link"], "excerpt": excerpt[:500],
+                        "published": (post.get("date") or "")[:10], "source": "Deadikace"})
+    return out
+
+
+def _evergreen_posted_today(posted):
+    today = datetime.now().date().isoformat()
+    return any(isinstance(e, dict) and e.get("kind") == "evergreen"
+               and str(e.get("posted_at", "")).startswith(today) for e in posted.values())
+
+
+def choose_evergreen_article(posted, candidates=None):
+    quiet = hours_since_last_post(posted)
+    if quiet is not None and quiet < EVERGREEN_AFTER_HOURS:
+        return None
+    if _evergreen_posted_today(posted):
+        print("[evergreen] Already posted an evergreen story today")
+        return None
+    pool = [c for c in (candidates if candidates is not None else evergreen_candidates())
+            if c["url"] not in posted and is_deadikace_article_eligible(c["title"], c.get("excerpt", ""))]
+    print(f"[evergreen] Page quiet for {'ever' if quiet is None else f'{quiet:.0f}h'} — "
+          f"judging {len(pool)} older Deadikace stories")
+    if not pool:
+        return None
+    lines = [f"[{i}] {c['title']}\n    {c.get('excerpt', '')[:300]}" for i, c in enumerate(pool)]
+    try:
+        data = gemini_json("Items:\n\n" + "\n\n".join(lines), system=EVERGREEN_SYSTEM, temperature=0.2)
+        scores = {int(d["id"]): int(d.get("score", 0)) for d in data if isinstance(d, dict) and "id" in d}
+    except Exception as e:
+        print(f"[evergreen] Scoring unavailable ({_redact(e)}) — no evergreen post")
+        return None
+    best = max(range(len(pool)), key=lambda i: scores.get(i, 0))
+    if scores.get(best, 0) < EVERGREEN_MIN_SCORE:
+        print(f"[evergreen] Best older story only {scores.get(best, 0)}/10 — nothing posted")
+        return None
+    article = dict(pool[best])
+    try:
+        pub, excerpt, title = fetch_article_details(article["url"], max_chars=2500)
+        article["excerpt"] = excerpt or article["excerpt"]
+        article["title"] = clean_title(title) if title else article["title"]
+    except Exception as e:
+        print(f"[evergreen] Article text unavailable ({_redact(e)}) — using the excerpt")
+    article.update({"_evergreen": True, "_engagement": scores[best], "_main_artist": ""})
+    print(f"[evergreen] Picked {scores[best]}/10 from {article.get('published')}: '{article['title'][:80]}'")
+    return article
+
+
 def choose_priority_queue_article(posted, path=PRIORITY_QUEUE_FILE):
     """
     The page owner's must-post list: deadikace.com URLs in priority order.
@@ -2467,6 +2571,16 @@ def _validate_caption(caption, article):
     return None
 
 
+EVERGREEN_CAPTION_NOTE = """\
+THIS IS AN ARCHIVE STORY, first published a while ago. Present it as a great
+story worth revisiting, never as breaking news: do not use "just", "today",
+"this week", "has announced", "upcoming", "new" or "recently", and use the
+past tense for events that are over. Do not mention when the article was
+published.
+
+"""
+
+
 def generate_caption(article):
     """
     Writes the Facebook caption for ONE already-chosen article.
@@ -2486,7 +2600,7 @@ HEADLINE: {article['title']}
 ARTICLE EXCERPT:
 {excerpt}
 
-Remember: 3-4 sentences, roughly 55-100 words. The first sentence is the hook:
+{EVERGREEN_CAPTION_NOTE if article.get("_evergreen") else ""}Remember: 3-4 sentences, roughly 55-100 words. The first sentence is the hook:
 it must make sense on its own, lead with the most famous name in the story,
 and include any controversial or high-stakes element from the excerpt. Clearly
 identify the headline's other central people/bands too. Tease: keep one or two
@@ -3922,6 +4036,8 @@ def main():
                 article, forced_repeat = choose_deadikace_page_article(
                     articles, posted
                 )
+            if not article:
+                article = choose_evergreen_article(posted)
         else:
             article, forced_repeat = choose_article(articles, posted)
 
@@ -3987,6 +4103,7 @@ def main():
             "artist": article.get("_main_artist", ""),
             "score": article.get("_engagement"),
             "slot": this_slot,
+            **({"kind": "evergreen"} if article.get("_evergreen") else {}),
         }
         save_posted(posted, TARGET_PAGE)
         commit_posted_history(TARGET_PAGE)  # raises loudly on failure

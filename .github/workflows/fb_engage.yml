@@ -11,6 +11,16 @@ on:
         required: false
         default: "run"
         type: string
+      items:
+        description: 'apply_items: JSON of approved drafts, e.g. {"3": null, "5": "edited text"}'
+        required: false
+        default: "{}"
+        type: string
+      drop:
+        description: "apply_items: draft numbers to discard, e.g. 2,4"
+        required: false
+        default: ""
+        type: string
   issue_comment:
     types: [created]
 
@@ -49,4 +59,6 @@ jobs:
           GITHUB_TOKEN:            ${{ secrets.GITHUB_TOKEN }}
           TARGET_PAGE: "DEADIKACE"
           FB_ENGAGE_MODE: ${{ github.event_name == 'issue_comment' && 'apply' || github.event.inputs.mode || 'run' }}
+          ENGAGE_ITEMS: ${{ github.event.inputs.items || '{}' }}
+          ENGAGE_DROP: ${{ github.event.inputs.drop || '' }}
           ENGAGE_APPROVE_ALL: ${{ github.event_name == 'issue_comment' && contains(github.event.comment.body, '/post all') && 'true' || 'false' }}

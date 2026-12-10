@@ -34,7 +34,7 @@ class Approval(unittest.TestCase):
                   "action": "reply", "reply": "Lucky you", "post_title": "Deep Purple", "at": "x"},
             "2": {"comment_id": "c2", "comment": "buy crypto", "category": "spam",
                   "action": "hide", "reply": "", "post_title": "Deep Purple", "at": "x"},
-            "3": {"comment_id": "c3", "comment": "Clickbait", "category": "criticism",
+            "3": {"comment_id": "c3", "comment": "Wrong year", "category": "mistake_report",
                   "action": "reply", "reply": "Fair", "post_title": "Rush", "at": "x"}}}
         body = fe.render_issue(state)
         self.assertIn("needs your eye", body)
@@ -85,13 +85,21 @@ class Policy(unittest.TestCase):
         self.assertEqual([], actions["reply"])
         self.assertEqual([], actions["hide"])
         queued = {v["comment_id"]: v["action"] for v in state["pending"].values()}
-        self.assertEqual({"c1": "reply", "c2": "reply", "c3": "hide"}, queued)
+        self.assertEqual({"c1": "reply", "c3": "hide"}, queued)     # c2 (attack on the page) is left alone
 
     def test_after_review_week_sensitive_still_waits(self):
         actions, state = self._run(False, self.VERDICTS, self.COMMENTS)
         self.assertEqual(["c1"], actions["reply"])
         self.assertEqual(["c3"], actions["hide"])
-        self.assertEqual({"c2"}, {v["comment_id"] for v in state["pending"].values()})
+        self.assertEqual(set(), {v["comment_id"] for v in state["pending"].values()})
+
+    def test_mistake_reports_wait_for_the_owner(self):
+        comments = [{"id": "m1", "message": "He joined in 1969, not 1968", "can_like": True, "can_hide": True}]
+        verdicts = [{"i": 0, "category": "mistake_report", "positive": False, "hide": False,
+                     "reply_priority": 4, "reply": "Good catch, checking that"}]
+        actions, state = self._run(False, verdicts, comments)
+        self.assertEqual([], actions["reply"])
+        self.assertEqual({"m1"}, {v["comment_id"] for v in state["pending"].values()})
 
 
 class DailyCaps(Policy):

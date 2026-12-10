@@ -712,3 +712,41 @@ class ScoreCache(unittest.TestCase):
                 os.chdir(old)
         self.assertEqual(1, len(calls))
         self.assertEqual(7, a2[0]["_engagement"])
+
+
+class Evergreen(unittest.TestCase):
+    POOL = [
+        {"title": "Deep Purple Smoke on the Water story behind the fire", "url": "https://deadikace.com/a/",
+         "excerpt": "", "source": "Deadikace"},
+        {"title": "Black Sabbath announce 2026 tour dates", "url": "https://deadikace.com/b/",
+         "excerpt": "", "source": "Deadikace"},
+    ]
+
+    def _choose(self, posted, scores):
+        def fake(prompt, system=None, temperature=None):
+            return [{"id": i, "score": s} for i, s in enumerate(scores)]
+        with mock.patch.object(agent, "gemini_json", fake), \
+                mock.patch.object(agent, "fetch_article_details", return_value=("", "Full text", "")):
+            return agent.choose_evergreen_article(posted, candidates=[dict(c) for c in self.POOL])
+
+    def test_quiet_page_gets_the_best_story(self):
+        old = (agent.datetime.now() - agent.timedelta(hours=30)).isoformat()
+        art = self._choose({"x": {"posted_at": old}}, [8, 2])
+        self.assertEqual("https://deadikace.com/a/", art["url"])
+        self.assertTrue(art["_evergreen"])
+
+    def test_not_when_page_posted_recently_or_story_weak(self):
+        recent = (agent.datetime.now() - agent.timedelta(hours=3)).isoformat()
+        self.assertIsNone(self._choose({"x": {"posted_at": recent}}, [9, 2]))
+        old = (agent.datetime.now() - agent.timedelta(hours=30)).isoformat()
+        self.assertIsNone(self._choose({"x": {"posted_at": old}}, [6, 5]))
+
+    def test_once_a_day_and_never_a_story_already_posted(self):
+        old = (agent.datetime.now() - agent.timedelta(hours=30)).isoformat()
+        today = agent.datetime.now().date().isoformat()
+        with mock.patch.object(agent, "hours_since_last_post", return_value=25):
+            self.assertIsNone(self._choose({"y": {"posted_at": today + "T00:01:00", "kind": "evergreen"}}, [9, 2]))
+        self.assertIsNone(self._choose({"https://deadikace.com/a/": {"posted_at": old}}, [2]))
+
+    def test_caption_prompt_marks_archive_story(self):
+        self.assertIn("ARCHIVE STORY", agent.EVERGREEN_CAPTION_NOTE)

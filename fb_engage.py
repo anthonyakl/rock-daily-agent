@@ -5,8 +5,9 @@ What it does on the posts of the last 48 hours:
   - likes positive comments (automatic)
   - drafts replies in the page owner's voice to questions, fan memories,
     opinions/debates and compliments (a few per post, best ones first)
-  - drafts replies to fans pointing out a mistake, criticism of the post or
-    the page, and negative comments about the page: ALWAYS sent for approval
+  - drafts replies to fans pointing out a mistake: kept for the owner to check
+    in chat ("show me the comment drafts"), posted with mode apply_items
+  - leaves criticism of the post and negative comments about the page alone
   - hides clear spam and very hateful comments
   - never replies to politics, insults or trolls
 
@@ -47,7 +48,9 @@ ISSUE_TITLE = "Comment replies to approve"
 ISSUE_LABEL = "comment-replies"
 
 AUTO_REPLY_CATEGORIES = {"question", "memory", "opinion", "compliment"}
-REVIEW_ALWAYS_CATEGORIES = {"mistake_report", "criticism", "negative_about_page"}
+REVIEW_ALWAYS_CATEGORIES = {"mistake_report"}          # checked by the owner in chat first
+SILENT_CATEGORIES = {"criticism", "negative_about_page"}  # left alone: no reply, no like
+USE_ISSUE = False                                       # owner approves in chat, not on GitHub
 HIDE_CATEGORIES = {"spam", "hateful"}
 NEVER_REPLY = {"political", "troll", "spam", "hateful", "other"}
 
@@ -314,6 +317,8 @@ def render_issue(state):
 
 
 def sync_issue(state):
+    if not USE_ISSUE:
+        return state.get("issue")
     body = render_issue(state)
     number = state.get("issue")
     try:
@@ -439,6 +444,10 @@ def run(page="DEADIKACE"):
                 except Exception as e:
                     print(f"[engage] Like failed: {e}")
 
+            if cat in SILENT_CATEGORIES:
+                state["seen"][c["id"]] = record
+                continue
+
             text = clean_reply(v.get("reply"))
             wants_reply = (text and cat not in NEVER_REPLY and not page_already_replied(c, page_id)
                            and replies_here < MAX_REPLIES_PER_POST)
@@ -523,6 +532,46 @@ def apply_approvals(page="DEADIKACE"):
     return done
 
 
+def apply_items(page="DEADIKACE"):
+    """
+    Posts the drafts the owner approved in chat.
+    ENGAGE_ITEMS: JSON {"<n>": "<edited reply>" or null to keep the draft}
+    ENGAGE_DROP:  comma-separated draft numbers to discard
+    """
+    page_id, token = page_creds(page)
+    state = load_state(page)
+    items = json.loads(os.environ.get("ENGAGE_ITEMS") or "{}")
+    drop = [n.strip() for n in (os.environ.get("ENGAGE_DROP") or "").split(",") if n.strip()]
+    done = {"replied": 0, "hidden": 0, "dropped": 0}
+    for n, edited in items.items():
+        item = state["pending"].get(str(n))
+        if not item:
+            print(f"[engage] #{n} not found")
+            continue
+        try:
+            if item["action"] == "hide":
+                hide(item["comment_id"], token)
+                done["hidden"] += 1
+            else:
+                reply(item["comment_id"], token, (edited or item["reply"]).strip())
+                done["replied"] += 1
+            state["seen"][item["comment_id"]] = {"at": now_iso(), "category": item["category"],
+                                                 "action": f"{item['action']}_approved"}
+            state["pending"].pop(str(n))
+            pause()
+        except Exception as e:
+            print(f"[engage] #{n} failed: {e}")
+    for n in drop:
+        item = state["pending"].pop(n, None)
+        if item:
+            state["seen"][item["comment_id"]] = {"at": now_iso(), "category": item["category"],
+                                                 "action": "dropped"}
+            done["dropped"] += 1
+    save_state(page, state)
+    print(f"[engage] Chat approvals: {done}")
+    return done
+
+
 def probe(page="DEADIKACE"):
     page_id, token = page_creds(page)
     out = {}
@@ -552,4 +601,7 @@ if __name__ == "__main__":
         commit_state(page)
     elif mode == "apply":
         apply_approvals(page)
+        commit_state(page)
+    elif mode == "apply_items":
+        apply_items(page)
         commit_state(page)

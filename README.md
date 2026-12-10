@@ -230,6 +230,15 @@ Manual run: Actions → Deadikace — Daily Reels → Run workflow. Paste an
 article URL to make one Reel from it, choose `news` or `flashback` only, or
 untick "Email the Reels" for a preview you download from the run.
 
+## Evergreen fallback (Deadikace page)
+
+When no fresh story reaches the page's bar and the page has had no news post
+for 20 hours, the news slot posts one older Deadikace story (30–400 days old)
+that is still interesting without its news peg — the story behind a song, a
+legendary concert, a feud, a surprising admission — scored 7/10 or more by
+Gemini. At most one a day, never a story the page already posted, and the
+caption presents it as a story worth revisiting, never as news.
+
 ## Comment engagement (Deadikace page)
 
 `fb_engage.py` runs after every "Post Link Comments" run (about an hour after
@@ -245,8 +254,9 @@ each slot) on the posts of the last 48 hours:
   **always** wait for approval.
 
 Replies, likes and hides are automatic (the owner ended the trial on
-11 Dec 2026), except the sensitive categories, which wait in the GitHub issue
-"Comment replies to approve": comment `/post all` to post them all, or tick
-items, edit any `Reply:` line and comment `/post`. Limits, to stay well clear
-of Meta's spam detection: 20–60 s between actions; per run at most 4 replies,
-10 likes, 3 hides; per day at most 20 replies, 60 likes, 8 hides. State: `engage_state_DEADIKACE.json`.
+11 Dec 2026). Criticism of a post and negative comments about the page or its
+owner are left alone (no reply, no like). Fans pointing out a mistake get a
+draft that waits in `engage_state_DEADIKACE.json` until the owner checks it in
+chat; approved drafts are posted with the workflow's `apply_items` mode.
+Limits, to stay well clear of Meta's spam detection: 20–60 s between actions;
+per run at most 4 replies, 10 likes, 3 hides; per day at most 20 replies, 60 likes, 8 hides. State: `engage_state_DEADIKACE.json`.
