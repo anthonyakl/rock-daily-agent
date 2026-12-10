@@ -1,32 +1,51 @@
 name: Deadikace — Facebook comment engagement
 
+# Runs by itself after every "Post Link Comments" run (see comments.yml).
+# Here: manual runs, and posting the replies you ticked in the approval issue
+# when you comment /post on it.
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "probe = report what the page token may do (changes nothing)"
+        description: "run = one engagement pass, apply = post ticked items, probe = report permissions"
         required: false
-        default: "probe"
+        default: "run"
         type: string
+  issue_comment:
+    types: [created]
 
 permissions:
-  contents: read
+  contents: write
+  issues: write
 
 jobs:
   engage:
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (contains(github.event.comment.body, '/post') &&
+       contains(join(github.event.issue.labels.*.name, ','), 'comment-replies') &&
+       github.event.comment.user.login == github.repository_owner)
+    concurrency:
+      group: rock-daily-agent-comments
+      cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install requests
+      - run: pip install requests Pillow beautifulsoup4
       - run: python -u fb_engage.py
         env:
+          GEMINI_API_KEY:          ${{ secrets.GEMINI_API_KEY }}
           FB_PAGE_ID:              ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN:           ${{ secrets.FB_PAGE_TOKEN }}
           FB_PAGE_ID_DEADIKACE:    ${{ vars.FB_PAGE_ID_DEADIKACE || secrets.FB_PAGE_ID_DEADIKACE }}
           FB_PAGE_TOKEN_DEADIKACE: ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
-          FB_ENGAGE_MODE:          ${{ github.event.inputs.mode || 'probe' }}
+          GITHUB_TOKEN:            ${{ secrets.GITHUB_TOKEN }}
           TARGET_PAGE: "DEADIKACE"
+          FB_ENGAGE_MODE: ${{ github.event_name == 'issue_comment' && 'apply' || github.event.inputs.mode || 'run' }}

@@ -229,3 +229,22 @@ branch, so it can be opened on github.com from any device.
 Manual run: Actions → Deadikace — Daily Reels → Run workflow. Paste an
 article URL to make one Reel from it, choose `news` or `flashback` only, or
 untick "Email the Reels" for a preview you download from the run.
+
+## Comment engagement (Deadikace page)
+
+`fb_engage.py` runs after every "Post Link Comments" run (about an hour after
+each slot) on the posts of the last 48 hours:
+
+- **Likes** positive comments (automatic).
+- **Replies** in the page owner's voice (short, warm, chill, rarely 🤘🎸🔥,
+  French only to French comments, never invents facts) to questions, fan
+  memories, opinions and compliments: best 4 per post at most.
+- **Hides** clear spam and very hateful comments.
+- **Never replies** to politics, insults or trolls.
+- Mistake reports, criticism of the post and negative comments about the page
+  **always** wait for approval.
+
+Until 18 Dec 2026 every reply and hide waits for approval in the GitHub issue
+"Comment replies to approve": tick the items to keep, edit any `Reply:` line,
+then comment `/post` on the issue. Actions are spaced out (6–20 s apart) and
+capped per run. State: `engage_state_DEADIKACE.json`.

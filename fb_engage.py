@@ -1,23 +1,507 @@
 """
-Facebook comment engagement for the Deadikace page (likes, replies, hiding spam).
+Facebook comment engagement for the Deadikace page.
 
-FB_ENGAGE_MODE=probe  reads the latest posts' comments and reports what the page
-                      token is allowed to do (can_like / can_comment / can_hide).
-                      Posts, likes and hides nothing.
+What it does on the posts of the last 48 hours:
+  - likes positive comments (automatic)
+  - drafts replies in the page owner's voice to questions, fan memories,
+    opinions/debates and compliments (a few per post, best ones first)
+  - drafts replies to fans pointing out a mistake, criticism of the post or
+    the page, and negative comments about the page: ALWAYS sent for approval
+  - hides clear spam and very hateful comments
+  - never replies to politics, insults or trolls
+
+Approval: until REVIEW_UNTIL every reply and hide goes to one GitHub issue
+("Comment replies to approve"). Tick the ones to keep, edit the reply text in
+place if needed, then comment /post on the issue: only the ticked items are
+posted. After REVIEW_UNTIL, ordinary replies and hides are automatic and only
+the sensitive categories still wait for approval.
+
+Modes (FB_ENGAGE_MODE):
+  probe  report what the page token may do (changes nothing)
+  run    one engagement pass (likes, auto replies/hides, new drafts to approve)
+  apply  post the items ticked in the approval issue
 """
 
 import json
 import os
+import random
+import re
+import time
+from datetime import datetime, timedelta, timezone
 
 import requests
 
 GRAPH = "https://graph.facebook.com/v19.0"
+REVIEW_UNTIL = "2026-12-18"          # first week: everything is approved by hand
+LOOKBACK_HOURS = 48
+MAX_REPLIES_PER_POST = 4
+MAX_REPLIES_PER_RUN = 12
+MAX_LIKES_PER_RUN = 40
+MAX_HIDES_PER_RUN = 10
+PAUSE_RANGE = (6, 20)                # seconds between write actions, so it never looks like a burst
+ISSUE_TITLE = "Comment replies to approve"
+ISSUE_LABEL = "comment-replies"
+
+AUTO_REPLY_CATEGORIES = {"question", "memory", "opinion", "compliment"}
+REVIEW_ALWAYS_CATEGORIES = {"mistake_report", "criticism", "negative_about_page"}
+HIDE_CATEGORIES = {"spam", "hateful"}
+NEVER_REPLY = {"political", "troll", "spam", "hateful", "other"}
 
 
+# ── Graph API ────────────────────────────────────────────────────────────────
 def page_creds(page):
     if page == "A":
         return os.environ["FB_PAGE_ID"], os.environ["FB_PAGE_TOKEN"]
     return os.environ["FB_PAGE_ID_DEADIKACE"], os.environ["FB_PAGE_TOKEN_DEADIKACE"]
+
+
+def graph_get(path, token, **params):
+    params["access_token"] = token
+    r = requests.get(f"{GRAPH}/{path}", params=params, timeout=30)
+    if not r.ok:
+        raise RuntimeError(f"GET {path}: {r.json().get('error', {}).get('message', r.status_code)}")
+    return r.json()
+
+
+def graph_post(path, token, **data):
+    data["access_token"] = token
+    r = requests.post(f"{GRAPH}/{path}", data=data, timeout=30)
+    if not r.ok:
+        raise RuntimeError(f"POST {path}: {r.json().get('error', {}).get('message', r.status_code)}")
+    return r.json()
+
+
+def pause():
+    if os.environ.get("GITHUB_ACTIONS"):
+        time.sleep(random.uniform(*PAUSE_RANGE))
+
+
+# ── State ────────────────────────────────────────────────────────────────────
+def state_file(page):
+    return f"engage_state_{'A' if page == 'A' else 'DEADIKACE'}.json"
+
+
+def load_state(page):
+    try:
+        with open(state_file(page)) as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        data = {}
+    data.setdefault("seen", {})
+    data.setdefault("pending", {})
+    data.setdefault("next_id", 1)
+    return data
+
+
+def save_state(page, state):
+    cutoff = datetime.now(timezone.utc) - timedelta(days=7)
+    state["seen"] = {k: v for k, v in state["seen"].items()
+                     if _parse(v.get("at")) and _parse(v.get("at")) >= cutoff}
+    with open(state_file(page), "w") as f:
+        json.dump(state, f, indent=1, ensure_ascii=False)
+
+
+def _parse(stamp):
+    try:
+        dt = datetime.fromisoformat(str(stamp).replace("Z", "+00:00").replace("+0000", "+00:00"))
+        return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def now_iso():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def in_review_period(today=None):
+    today = today or datetime.now(timezone.utc).date()
+    return today.isoformat() <= REVIEW_UNTIL
+
+
+# ── Reading posts and comments ───────────────────────────────────────────────
+URL_RE = re.compile(r"https?://(?:www\.)?deadikace\.com/[^\s)\"']+")
+
+
+def recent_posts(page_id, token, hours=LOOKBACK_HOURS):
+    since = int((datetime.now(timezone.utc) - timedelta(hours=hours)).timestamp())
+    data = graph_get(f"{page_id}/posts", token, since=since, limit=25,
+                     fields="id,message,created_time")
+    return data.get("data", [])
+
+
+def post_comments(post_id, token):
+    fields = ("id,message,created_time,from,user_likes,can_like,can_hide,is_hidden,"
+              "comment_count,comments.limit(25){from{id}}")
+    out, after = [], None
+    for _ in range(5):
+        params = {"fields": fields, "filter": "toplevel", "order": "reverse_chronological", "limit": 100}
+        if after:
+            params["after"] = after
+        data = graph_get(f"{post_id}/comments", token, **params)
+        out += data.get("data", [])
+        after = (data.get("paging") or {}).get("cursors", {}).get("after")
+        if not (data.get("paging") or {}).get("next"):
+            break
+    return out
+
+
+def page_already_replied(comment, page_id):
+    for reply in (comment.get("comments") or {}).get("data", []):
+        if (reply.get("from") or {}).get("id") == page_id:
+            return True
+    return False
+
+
+def post_context(post, comments, page_id):
+    """The post caption plus the article it links to (from the page's own link comment)."""
+    url = None
+    for c in comments:
+        if (c.get("from") or {}).get("id") == page_id:
+            m = URL_RE.search(c.get("message") or "")
+            if m:
+                url = m.group(0)
+                break
+    if not url:
+        m = URL_RE.search(post.get("message") or "")
+        url = m.group(0) if m else None
+    text = ""
+    if url:
+        try:
+            import post_agent as pa
+            _, text, title = pa.fetch_article_details(url, max_chars=2500)
+            text = f"{title}\n{text}"
+        except Exception as e:
+            print(f"[engage] Article text unavailable for {url}: {e}")
+    return {"caption": post.get("message") or "", "url": url, "article": text}
+
+
+# ── Writing in the page owner's voice ────────────────────────────────────────
+VOICE_SYSTEM = """\
+You manage comment replies for Deadikace, a classic-rock Facebook page run by
+Anthony, a musician and lifelong rock fan. Its audience is mostly American
+classic-rock fans aged 50+. Replies are posted as the page, so they must read
+like Anthony typed them himself on his phone, never like a brand or an AI.
+
+ANTHONY'S VOICE
+- Neutral, warm and friendly. Cool, chill, rational but passionate, like a
+  musician talking to another fan. Slightly teasing at times, never enough to
+  risk offending anyone. Not corporate, not perfectly politically correct,
+  but balanced.
+- Short. Most replies are a few words to one sentence. Only a long,
+  thoughtful comment earns two or three sentences.
+- English. Reply in French only when the comment is in French.
+- Emoji: very rarely, only 🤘 🎸 🔥, and never more than one.
+- Never: "Great question", "Absolutely!", "Thanks for sharing", "We
+  appreciate", "As a fan…", hashtags, exclamation marks on every sentence,
+  em dashes, the word "indeed", or restating the comment back to them.
+- Never invent facts. Answer a question only if the ARTICLE or CAPTION below
+  contains the answer; otherwise do not reply to it.
+- Never mention being a page, a team, an AI or "our article". Never ask for
+  likes, shares or follows. Never include links.
+
+CATEGORIES (pick one per comment)
+- question: asks something about the story or the artist
+- memory: a personal memory (a show they saw, when they first heard a song)
+- opinion: a strong opinion or debate point about the music or the artist
+- compliment: short praise of the artist or band ("Legend!", "Love them")
+- mistake_report: says the post or article has a factual mistake
+- criticism: criticises the post itself (clickbait, old news, wrong photo)
+- negative_about_page: negative about Deadikace or its owner, not the story
+- political: politics, parties, elections, governments, wars
+- troll: insults, provocation, mocking other fans
+- spam: ads, links, scams, crypto, "check my profile", unrelated promotion,
+  copy-paste nonsense
+- hateful: slurs, threats, hatred of a group of people
+- other: anything else (single emoji, tags of friends, off-topic)
+
+For each comment return:
+- category
+- positive: true when the comment is friendly or enthusiastic about the
+  artist, the music, the story or the page (not only praise of the page)
+- hide: true ONLY for clear spam or genuinely hateful comments
+- reply_priority: 1-5 (5 = the comment most worth a reply: a thoughtful
+  memory, an interesting question you can answer, a lively debate point)
+- reply: the reply text in Anthony's voice, or "" when it should not get one
+  (political, troll, spam, hateful, other, or a question the article cannot
+  answer)
+"""
+
+
+def classify_and_draft(context, comments):
+    import post_agent as pa
+    lines = []
+    for i, c in enumerate(comments):
+        text = re.sub(r"\s+", " ", c.get("message") or "")[:600]
+        lines.append(f"[{i}] {text}")
+    prompt = (
+        f"POST CAPTION:\n{context['caption'][:1200]}\n\n"
+        f"ARTICLE:\n{(context['article'] or '(not available)')[:2500]}\n\n"
+        "COMMENTS:\n" + "\n".join(lines) +
+        '\n\nReturn JSON: [{"i": <int>, "category": "...", "positive": true|false, '
+        '"hide": true|false, "reply_priority": 1-5, "reply": "..."}] with one entry per comment.'
+    )
+    data = pa.gemini_json(prompt, system=VOICE_SYSTEM, temperature=0.6)
+    by_i = {}
+    for item in data if isinstance(data, list) else []:
+        try:
+            by_i[int(item["i"])] = item
+        except (KeyError, TypeError, ValueError):
+            continue
+    return by_i
+
+
+BANNED_PHRASES = ("great question", "thanks for sharing", "we appreciate", "absolutely!",
+                  "as an ai", "our article", "our page", "http", "#", "—")
+
+
+def clean_reply(text):
+    text = re.sub(r"\s+", " ", (text or "")).strip().strip('"')
+    if not text:
+        return ""
+    low = text.lower()
+    if any(p in low for p in BANNED_PHRASES):
+        return ""
+    if len(text.split()) > 60:
+        return ""
+    emojis = re.findall(r"[\U0001F300-\U0001FAFF☀-➿]", text)
+    if len(emojis) > 1 or any(e not in ("🤘", "🎸", "🔥") for e in emojis):
+        text = re.sub(r"[\U0001F300-\U0001FAFF☀-➿]", "", text).strip()
+    return text
+
+
+# ── Approval issue ───────────────────────────────────────────────────────────
+def gh(method, path, **kwargs):
+    token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
+    if not (token and repo):
+        raise RuntimeError("GITHUB_TOKEN / GITHUB_REPOSITORY not set")
+    r = requests.request(method, f"https://api.github.com/repos/{repo}/{path}",
+                         headers={"Authorization": f"Bearer {token}",
+                                  "Accept": "application/vnd.github+json"}, timeout=20, **kwargs)
+    r.raise_for_status()
+    return r.json() if r.text else {}
+
+
+ITEM_RE = re.compile(r"^- \[( |x|X)\] \*\*#(\d+)\b", re.M)
+REPLY_LINE_RE = re.compile(r"^\s*Reply:\s?(.*)$")
+
+
+def render_issue(state):
+    lines = [
+        "Tick the replies and hides to keep. You can edit any **Reply:** line in place "
+        "(click ✏️ to edit this issue). Then add a comment with **/post** and only the "
+        "ticked items are posted. Unticked items expire after 48 hours.",
+        "",
+    ]
+    for n, item in sorted(state["pending"].items(), key=lambda kv: int(kv[0])):
+        label = "HIDE" if item["action"] == "hide" else "REPLY"
+        flag = " ⚠️ needs your eye" if item.get("category") in REVIEW_ALWAYS_CATEGORIES else ""
+        lines += [
+            f"- [ ] **#{n} {label}** · {item['category']}{flag} · post: {item['post_title'][:70]}",
+            f"  > {item['comment'][:400]}",
+        ]
+        if item["action"] == "reply":
+            lines.append(f"  Reply: {item['reply']}")
+        lines.append("")
+    if not state["pending"]:
+        lines.append("_Nothing waiting right now._")
+    return "\n".join(lines)
+
+
+def sync_issue(state):
+    body = render_issue(state)
+    number = state.get("issue")
+    try:
+        if number:
+            issue = gh("GET", f"issues/{number}")
+            if issue.get("state") == "open":
+                gh("PATCH", f"issues/{number}", json={"body": body})
+                return number
+        if not state["pending"]:
+            return None
+        issue = gh("POST", "issues", json={"title": ISSUE_TITLE, "body": body, "labels": [ISSUE_LABEL]})
+        state["issue"] = issue["number"]
+        print(f"[engage] Approval issue: {issue.get('html_url')}")
+        return issue["number"]
+    except Exception as e:
+        print(f"[engage] Could not update the approval issue: {e}")
+        return number
+
+
+def parse_approvals(body):
+    """{item number: edited reply text or None} for ticked items."""
+    approved = {}
+    lines = body.splitlines()
+    for idx, line in enumerate(lines):
+        m = ITEM_RE.match(line)
+        if not m or m.group(1) == " ":
+            continue
+        n = m.group(2)
+        reply = None
+        for follow in lines[idx + 1: idx + 5]:
+            if ITEM_RE.match(follow):
+                break
+            rm = REPLY_LINE_RE.match(follow)
+            if rm:
+                reply = rm.group(1).strip()
+                break
+        approved[n] = reply
+    return approved
+
+
+# ── Actions ──────────────────────────────────────────────────────────────────
+def like(comment_id, token):
+    graph_post(f"{comment_id}/likes", token)
+
+
+def reply(comment_id, token, text):
+    return graph_post(f"{comment_id}/comments", token, message=text)
+
+
+def hide(comment_id, token):
+    graph_post(comment_id, token, is_hidden="true")
+
+
+def run(page="DEADIKACE"):
+    import post_agent as pa
+    pa.resolve_gemini_endpoint()
+    page_id, token = page_creds(page)
+    state = load_state(page)
+    review_all = in_review_period()
+    counts = {"liked": 0, "replied": 0, "hidden": 0, "drafted": 0}
+
+    # Expire old drafts.
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=48)
+    for n in [n for n, item in state["pending"].items() if (_parse(item["at"]) or cutoff) < cutoff]:
+        state["pending"].pop(n)
+
+    pending_ids = {item["comment_id"] for item in state["pending"].values()}
+    for post in recent_posts(page_id, token):
+        comments = post_comments(post["id"], token)
+        new = [c for c in comments
+               if c["id"] not in state["seen"] and c["id"] not in pending_ids
+               and (c.get("from") or {}).get("id") != page_id
+               and not c.get("is_hidden") and (c.get("message") or "").strip()]
+        if not new:
+            continue
+        context = post_context(post, comments, page_id)
+        try:
+            verdicts = classify_and_draft(context, new)
+        except Exception as e:
+            print(f"[engage] Could not judge comments on {post['id']}: {e}")
+            continue
+        title = (context["caption"].split("\n")[0] or post["id"])
+        replies_here = 0
+        ranked = sorted(range(len(new)), key=lambda i: -int((verdicts.get(i) or {}).get("reply_priority") or 0))
+        for i in ranked:
+            c, v = new[i], verdicts.get(i)
+            if not v:
+                continue
+            cat = str(v.get("category") or "other").lower()
+            record = {"at": now_iso(), "category": cat}
+
+            if cat in HIDE_CATEGORIES and v.get("hide") and c.get("can_hide"):
+                if not review_all and counts["hidden"] < MAX_HIDES_PER_RUN:
+                    try:
+                        hide(c["id"], token)
+                        counts["hidden"] += 1
+                        record["action"] = "hidden"
+                        pause()
+                    except Exception as e:
+                        print(f"[engage] Hide failed: {e}")
+                else:
+                    _queue(state, c, cat, "hide", "", title)
+                    counts["drafted"] += 1
+                    record["action"] = "hide_queued"
+                state["seen"][c["id"]] = record
+                continue
+
+            if v.get("positive") and c.get("can_like") and not c.get("user_likes") \
+                    and counts["liked"] < MAX_LIKES_PER_RUN and cat not in NEVER_REPLY - {"other"}:
+                try:
+                    like(c["id"], token)
+                    counts["liked"] += 1
+                    record["liked"] = True
+                    pause()
+                except Exception as e:
+                    print(f"[engage] Like failed: {e}")
+
+            text = clean_reply(v.get("reply"))
+            wants_reply = (text and cat not in NEVER_REPLY and not page_already_replied(c, page_id)
+                           and replies_here < MAX_REPLIES_PER_POST)
+            if wants_reply:
+                sensitive = cat in REVIEW_ALWAYS_CATEGORIES
+                if review_all or sensitive or cat not in AUTO_REPLY_CATEGORIES:
+                    _queue(state, c, cat, "reply", text, title)
+                    counts["drafted"] += 1
+                    record["action"] = "reply_queued"
+                    replies_here += 1
+                elif counts["replied"] < MAX_REPLIES_PER_RUN:
+                    try:
+                        reply(c["id"], token, text)
+                        counts["replied"] += 1
+                        replies_here += 1
+                        record["action"] = "replied"
+                        record["reply"] = text
+                        pause()
+                    except Exception as e:
+                        print(f"[engage] Reply failed: {e}")
+            state["seen"][c["id"]] = record
+
+    sync_issue(state)
+    save_state(page, state)
+    print(f"[engage] Done: {counts} (review mode {'on' if review_all else 'off'})")
+    return counts
+
+
+def _queue(state, comment, category, action, text, post_title):
+    n = str(state["next_id"])
+    state["next_id"] += 1
+    state["pending"][n] = {
+        "comment_id": comment["id"], "comment": re.sub(r"\s+", " ", comment.get("message") or ""),
+        "category": category, "action": action, "reply": text,
+        "post_title": post_title, "at": now_iso(),
+    }
+
+
+def apply_approvals(page="DEADIKACE"):
+    page_id, token = page_creds(page)
+    state = load_state(page)
+    number = state.get("issue")
+    if not number:
+        print("[engage] No approval issue")
+        return {}
+    body = gh("GET", f"issues/{number}").get("body") or ""
+    approved = parse_approvals(body)
+    done = {"replied": 0, "hidden": 0}
+    for n, edited in approved.items():
+        item = state["pending"].get(n)
+        if not item:
+            continue
+        try:
+            if item["action"] == "hide":
+                hide(item["comment_id"], token)
+                done["hidden"] += 1
+            else:
+                text = (edited if edited is not None else item["reply"]).strip()
+                if not text:
+                    continue
+                reply(item["comment_id"], token, text)
+                done["replied"] += 1
+            state["seen"][item["comment_id"]] = {"at": now_iso(), "category": item["category"],
+                                                 "action": f"{item['action']}_approved"}
+            state["pending"].pop(n)
+            pause()
+        except Exception as e:
+            print(f"[engage] #{n} failed: {e}")
+    sync_issue(state)
+    save_state(page, state)
+    print(f"[engage] Approved items posted: {done}")
+    try:
+        gh("POST", f"issues/{number}/comments",
+           json={"body": f"Posted {done['replied']} replies and hid {done['hidden']} comments."})
+    except Exception:
+        pass
+    return done
 
 
 def probe(page="DEADIKACE"):
@@ -27,36 +511,26 @@ def probe(page="DEADIKACE"):
     data = r.json().get("data", {}) if r.ok else {}
     out["token_type"] = data.get("type")
     out["scopes"] = sorted(data.get("scopes") or [])
-    out["expires_at"] = data.get("expires_at")
-    if not r.ok:
-        out["debug_error"] = r.json().get("error", {}).get("message")
-    r = requests.get(f"{GRAPH}/{page_id}/posts", params={
-        "access_token": token, "limit": 5,
-        "fields": "id,created_time,comments.limit(25).summary(true){id,created_time,can_like,can_comment,can_hide,can_remove,like_count,comment_count,user_likes,from}"},
-        timeout=30)
-    if not r.ok:
-        out["posts_error"] = r.json().get("error", {})
-    else:
-        posts = r.json().get("data", [])
-        stats = []
-        for p in posts:
-            cs = (p.get("comments") or {}).get("data", [])
-            stats.append({
-                "post": p["id"][-6:], "created": p.get("created_time", "")[:16],
-                "total_comments": (p.get("comments") or {}).get("summary", {}).get("total_count"),
-                "read": len(cs),
-                "with_author": sum(1 for c in cs if c.get("from")),
-                "can_like": sum(1 for c in cs if c.get("can_like")),
-                "can_comment": sum(1 for c in cs if c.get("can_comment")),
-                "can_hide": sum(1 for c in cs if c.get("can_hide")),
-                "already_liked": sum(1 for c in cs if c.get("user_likes")),
-            })
-        out["posts"] = stats
+    posts = recent_posts(page_id, token, hours=72)
+    out["posts_last_72h"] = len(posts)
     print("[engage] " + json.dumps(out, indent=1))
     return out
 
 
+def commit_state(page):
+    if os.environ.get("GITHUB_ACTIONS"):
+        import post_agent as pa
+        pa.commit_files([state_file(page)], "chore: update comment engagement state")
+
+
 if __name__ == "__main__":
     mode = os.environ.get("FB_ENGAGE_MODE", "probe")
+    page = os.environ.get("ENGAGE_PAGE", "DEADIKACE")
     if mode == "probe":
-        probe(os.environ.get("TARGET_PAGE", "DEADIKACE"))
+        probe(page)
+    elif mode == "run":
+        run(page)
+        commit_state(page)
+    elif mode == "apply":
+        apply_approvals(page)
+        commit_state(page)

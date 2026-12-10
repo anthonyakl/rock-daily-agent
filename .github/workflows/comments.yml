@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write          # commits pending_comments_*.json back to the repo
+  issues: write            # comment-reply approval issue
 
 jobs:
   comments:
@@ -36,3 +37,17 @@ jobs:
           FB_PAGE_TOKEN_DEADIKACE: ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
           TARGET_PAGE: "A"
           POST_KIND: "comments"
+
+      # Likes / replies / hides on the Deadikace page's comments (fb_engage.py).
+      - name: Comment engagement (Deadikace)
+        if: always()
+        run: python -u fb_engage.py
+        env:
+          GEMINI_API_KEY:          ${{ secrets.GEMINI_API_KEY }}
+          FB_PAGE_ID:              ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN:           ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID_DEADIKACE:    ${{ vars.FB_PAGE_ID_DEADIKACE || secrets.FB_PAGE_ID_DEADIKACE }}
+          FB_PAGE_TOKEN_DEADIKACE: ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
+          GITHUB_TOKEN:            ${{ secrets.GITHUB_TOKEN }}
+          TARGET_PAGE: "DEADIKACE"
+          FB_ENGAGE_MODE: "run"
