@@ -1019,10 +1019,12 @@
       "failed": [],
       "plan": [],
       "planned_at": "2026-12-10T11:59:01.271100",
-      "posted": []
+      "posted": [
+        "meg-white"
+      ]
     }
   },
-  "last_opener": "would_have_been",
+  "last_opener": "happy_birthday",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1212,6 +1214,14 @@
       "post_id": "105408620838450_1754962246631686",
       "posted_at": "2026-11-17T15:00:10.412211",
       "slot": "2026-11-17 16:00"
+    },
+    "meg-white:2026": {
+      "artist": "Meg White",
+      "image_url": null,
+      "opener": "happy_birthday",
+      "post_id": "105408620838450_1783745807086663",
+      "posted_at": "2026-12-10T22:23:32.544322",
+      "slot": null
     },
     "mickey-thomas:2026": {
       "artist": "Mickey Thomas",
