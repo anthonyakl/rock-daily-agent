@@ -1,43 +1,5 @@
 {
   "days": {
-    "2026-11-19": {
-      "decisions": {
-        "fred-lipsius": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Original saxophonist for Blood, Sweat & Tears; jazz-rock pioneer with multiple Grammys.",
-          "rmn": true
-        },
-        "hank-medress": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Member of The Tokens; fame level below threshold for both pages.",
-          "rmn": false
-        },
-        "pete-moore": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Rock Hall of Fame inductee, original member of Motown legends The Miracles.",
-          "rmn": true
-        },
-        "ray-collins": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Original Mothers of Invention vocalist; fame level below threshold for both pages.",
-          "rmn": false
-        }
-      },
-      "failed": [
-        "pete-moore",
-        "fred-lipsius"
-      ],
-      "plan": [
-        "pete-moore",
-        "fred-lipsius"
-      ],
-      "planned_at": "2026-11-19T11:58:51.627989",
-      "posted": []
-    },
     "2026-11-20": {
       "decisions": {
         "duane-allman": {
@@ -1125,9 +1087,54 @@
       ],
       "planned_at": "2026-12-09T17:28:29.738081",
       "posted": []
+    },
+    "2026-12-10": {
+      "decisions": {
+        "chad-stewart": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "British Invasion duo member; fame level and pop-rock style fit RMN only.",
+          "rmn": true
+        },
+        "meg-white": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous drummer of The White Stripes; genre fits RMN but too modern for Deadikace.",
+          "rmn": true
+        },
+        "ralph-tavares": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "R&B/Disco artist; genres do not meet the rock-related criteria for either page.",
+          "rmn": false
+        },
+        "susan-dey": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Primarily an actress; no rock music credentials or genres listed.",
+          "rmn": false
+        },
+        "walter-orange": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Commodores drummer; genres are Funk/Disco/Pop which are excluded from both pages.",
+          "rmn": false
+        }
+      },
+      "failed": [
+        "meg-white"
+      ],
+      "plan": [
+        "meg-white",
+        "chad-stewart"
+      ],
+      "planned_at": "2026-12-10T11:59:07.133303",
+      "posted": [
+        "chad-stewart"
+      ]
     }
   },
-  "last_opener": "remembering",
+  "last_opener": "turns_today",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1189,6 +1196,14 @@
       "opener": "happy_birthday",
       "post_id": "126970343838153_122284232828060884",
       "posted_at": "2026-11-05T17:40:02.133657"
+    },
+    "chad-stewart:2026": {
+      "artist": "Chad Stewart",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Chad-Stewart-Faster-Pussycat.jpg",
+      "opener": "turns_today",
+      "post_id": "126970343838153_122289994790060884",
+      "posted_at": "2026-12-10T12:00:20.479811",
+      "slot": "2026-12-10 13:00"
     },
     "chi-coltrane:2026": {
       "artist": "Chi Coltrane",
