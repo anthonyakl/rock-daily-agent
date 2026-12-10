@@ -686,3 +686,29 @@ class DeadikaceCatchUp(unittest.TestCase):
         import json
         queue = json.load(open(ROOT / "priority_queue_DEADIKACE.json"))
         self.assertTrue(all(u.startswith("https://deadikace.com/") for u in queue))
+
+
+class ScoreCache(unittest.TestCase):
+    def test_score_is_kept_between_slots(self):
+        import tempfile
+        calls = []
+
+        def fake(prompt, system=None, temperature=None):
+            calls.append(prompt)
+            return [{"id": 0, "score": 7 if len(calls) == 1 else 3, "main_artist": "Journey", "reason": "x"}]
+
+        old = os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chdir(tmp)
+            try:
+                with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}), \
+                        mock.patch.object(agent, "gemini_json", fake), \
+                        mock.patch.object(agent, "commit_files"):
+                    a1 = [{"title": "Journey Adds New 2027 Dates", "url": "https://deadikace.com/j/"}]
+                    agent.score_articles_for_engagement(a1, agent.PAGE_DEADIKACE)
+                    a2 = [{"title": "Journey Adds New 2027 Dates", "url": "https://deadikace.com/j/"}]
+                    agent.score_articles_for_engagement(a2, agent.PAGE_DEADIKACE)
+            finally:
+                os.chdir(old)
+        self.assertEqual(1, len(calls))
+        self.assertEqual(7, a2[0]["_engagement"])

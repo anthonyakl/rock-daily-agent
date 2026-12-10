@@ -522,3 +522,21 @@ class DeadikacePerformanceRules(unittest.TestCase):
     def test_birthday_rules_exclude_weak_deadikace_tributes(self):
         for name in ("Hank Ballard", "Ike Turner", "Kirk Hammett", "Duane Allman"):
             self.assertIn(name, bday.BIRTHDAY_RULES)
+
+
+class EarlyRunGuard(unittest.TestCase):
+    def test_run_hours_early_for_its_slot_is_skipped(self):
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        now = datetime(2026, 12, 10, 15, 56, tzinfo=ZoneInfo("Europe/Paris"))
+        with mock.patch.dict(os.environ, {"SCHEDULE_SLOT": "02:00"}):
+            proceed, key = agent.slot_guard([{}], now=now)
+        self.assertFalse(proceed)
+
+    def test_run_a_few_minutes_early_still_proceeds(self):
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        now = datetime(2026, 12, 10, 14, 57, tzinfo=ZoneInfo("Europe/Paris"))
+        with mock.patch.dict(os.environ, {"SCHEDULE_SLOT": "15:00"}):
+            proceed, key = agent.slot_guard([{}], now=now)
+        self.assertTrue(proceed)

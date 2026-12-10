@@ -1791,19 +1791,87 @@ def _heuristic_engagement_score(article):
     return max(1, min(10, round(4 + raw / 3)))
 
 
+# An article keeps the score it first got for this long, so the same story is
+# not 7/10 in one slot and 3/10 in the next (Gemini scores vary run to run;
+# on 2026-12-10 Journey's new dates went 7 -> 3 and were never posted).
+SCORE_CACHE_HOURS = 36
+
+
+def score_cache_file(page):
+    return f"score_cache_{'A' if page == PAGE_A else 'DEADIKACE'}.json"
+
+
+def _load_score_cache(page):
+    try:
+        with open(score_cache_file(page)) as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_score_cache(page, cache):
+    cutoff = datetime.now() - timedelta(hours=SCORE_CACHE_HOURS)
+    kept = {}
+    for url, entry in cache.items():
+        try:
+            if datetime.fromisoformat(entry.get("at", "")[:19]) >= cutoff:
+                kept[url] = entry
+        except ValueError:
+            continue
+    with open(score_cache_file(page), "w") as f:
+        json.dump(kept, f, indent=1)
+    if os.environ.get("GITHUB_ACTIONS"):
+        try:
+            commit_files([score_cache_file(page)], "chore: update score cache")
+        except Exception as e:
+            print(f"[score] Could not save the score cache ({e}) — scores may vary next slot")
+
+
 def score_articles_for_engagement(candidates, target_page=None):
     """
     Adds article["_engagement"] (1-10), ["_main_artist"] and ["_score_reason"].
     Returns True when Gemini scored the batch, False when the offline fallback
     was used (selection then degrades to the previous newest-first behaviour).
+    Scores are cached per page for SCORE_CACHE_HOURS.
     """
     if not candidates:
         return True
+    page = TARGET_PAGE if target_page is None else target_page
+    if not os.environ.get("GITHUB_ACTIONS"):
+        return _score_batch(candidates, page)          # local runs and tests: no cache
+    cache = _load_score_cache(page)
+    fresh = []
+    for a in candidates:
+        hit = cache.get(a.get("url", ""))
+        if hit:
+            try:
+                if datetime.now() - datetime.fromisoformat(hit["at"][:19]) < timedelta(hours=SCORE_CACHE_HOURS):
+                    a["_engagement"] = int(hit["score"])
+                    a["_main_artist"] = hit.get("artist", "")
+                    a["_score_reason"] = hit.get("reason", "") + " (kept from earlier slot)"
+                    continue
+            except (KeyError, ValueError, TypeError):
+                pass
+        fresh.append(a)
+    if not fresh:
+        return True
+    ok = _score_batch(fresh, page)
+    if ok:
+        now = datetime.now().isoformat(timespec="seconds")
+        for a in fresh:
+            if a.get("url"):
+                cache[a["url"]] = {"score": a["_engagement"], "artist": a.get("_main_artist", ""),
+                                   "reason": a.get("_score_reason", ""), "at": now}
+        _save_score_cache(page, cache)
+    return ok
+
+
+def _score_batch(candidates, page):
     lines = []
     for i, a in enumerate(candidates):
         excerpt = re.sub(r"\s+", " ", a.get("excerpt", "") or "")[:420]
         lines.append(f"[{i}] HEADLINE: {a.get('title', '')}\n    EXCERPT: {excerpt}")
-    page = TARGET_PAGE if target_page is None else target_page
     rubric = ENGAGEMENT_RUBRIC + (DEADIKACE_RUBRIC_EXTRA if page == PAGE_DEADIKACE else "")
     prompt = (
         f"TODAY is {datetime.now().strftime('%A %d %B %Y')}.\n\n"
@@ -3659,6 +3727,13 @@ def slot_guard(history_sets, now=None):
     if late > MAX_SLOT_LATENESS_MINUTES:
         print(f"[schedule] This run is {late:.0f} minutes late for the {hhmm} slot "
               f"(GitHub started it late) — skipping instead of posting at the wrong time.")
+        return False, None
+    if late < -(MAX_SLOT_WAIT_MINUTES + 5):
+        # A GitHub cron run delivered many hours late can map onto a slot that
+        # is still far ahead (2026-12-10: the 02:00 cron ran at 15:56 French
+        # time). Never post that early.
+        print(f"[schedule] This run is {-late:.0f} minutes early for the {hhmm} slot "
+              f"— skipping instead of posting at the wrong time.")
         return False, None
     key = slot_key(hhmm, now)
     if slot_already_done(key, *history_sets):
