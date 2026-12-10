@@ -540,3 +540,16 @@ class EarlyRunGuard(unittest.TestCase):
         with mock.patch.dict(os.environ, {"SCHEDULE_SLOT": "15:00"}):
             proceed, key = agent.slot_guard([{}], now=now)
         self.assertTrue(proceed)
+
+
+class LegendaryOpener(unittest.TestCase):
+    def test_band_names_starting_with_the(self):
+        import datetime as dt
+        p = {"name": "Meg White", "born": dt.date(1974, 12, 10)}
+        d = dt.date(2026, 12, 10)
+        self.assertEqual("The White Stripes' legendary drummer turns 52 today!",
+                         bday.build_opener("legendary_turns", p, d, descriptor="The White Stripes drummer"))
+        self.assertEqual("The Who's legendary guitarist turns 52 today!",
+                         bday.build_opener("legendary_turns", p, d, descriptor="The Who guitarist"))
+        self.assertEqual("The legendary Deep Purple bassist turns 52 today!",
+                         bday.build_opener("legendary_turns", p, d, descriptor="Deep Purple bassist"))

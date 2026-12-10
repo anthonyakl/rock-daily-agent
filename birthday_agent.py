@@ -552,6 +552,14 @@ def build_opener(kind, profile, day, pronoun=None, descriptor=None):
     if kind == "turns_today":
         return f"{name} turns {age} today!"
     if kind == "legendary_turns":
+        # "The legendary The White Stripes drummer" -> "The White Stripes' legendary drummer"
+        if re.match(r"(?i)the\s", descriptor or ""):
+            role = next((r for r in sorted(DESCRIPTOR_ROLES, key=len, reverse=True)
+                         if descriptor.lower().endswith(" " + r)), "")
+            band = descriptor[: len(descriptor) - len(role)].strip() if role else descriptor
+            if role:
+                return f"{band}' legendary {role} turns {age} today!" if band.endswith("s") \
+                    else f"{band}'s legendary {role} turns {age} today!"
         return f"The legendary {descriptor} turns {age} today!"
     if kind == "remembering":
         return f"Remembering {name} on {pronoun} birthday today."
