@@ -1,0 +1,32 @@
+name: Deadikace — Facebook comment engagement
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "probe = report what the page token may do (changes nothing)"
+        required: false
+        default: "probe"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  engage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests
+      - run: python -u fb_engage.py
+        env:
+          FB_PAGE_ID:              ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN:           ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID_DEADIKACE:    ${{ vars.FB_PAGE_ID_DEADIKACE || secrets.FB_PAGE_ID_DEADIKACE }}
+          FB_PAGE_TOKEN_DEADIKACE: ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
+          FB_ENGAGE_MODE:          ${{ github.event.inputs.mode || 'probe' }}
+          TARGET_PAGE: "DEADIKACE"
