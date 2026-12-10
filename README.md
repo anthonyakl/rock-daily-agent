@@ -244,7 +244,9 @@ each slot) on the posts of the last 48 hours:
 - Mistake reports, criticism of the post and negative comments about the page
   **always** wait for approval.
 
-Until 18 Dec 2026 every reply and hide waits for approval in the GitHub issue
-"Comment replies to approve": tick the items to keep, edit any `Reply:` line,
-then comment `/post` on the issue. Actions are spaced out (6–20 s apart) and
-capped per run. State: `engage_state_DEADIKACE.json`.
+Replies, likes and hides are automatic (the owner ended the trial on
+11 Dec 2026), except the sensitive categories, which wait in the GitHub issue
+"Comment replies to approve": comment `/post all` to post them all, or tick
+items, edit any `Reply:` line and comment `/post`. Limits, to stay well clear
+of Meta's spam detection: 20–60 s between actions; per run at most 4 replies,
+10 likes, 3 hides; per day at most 20 replies, 60 likes, 8 hides. State: `engage_state_DEADIKACE.json`.

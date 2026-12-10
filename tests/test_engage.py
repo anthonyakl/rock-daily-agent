@@ -43,14 +43,14 @@ class Approval(unittest.TestCase):
         self.assertEqual({"1": "Lucky you man", "2": None}, fe.parse_approvals(body))
 
     def test_review_period(self):
-        self.assertTrue(fe.in_review_period(date(2026, 12, 18)))
-        self.assertFalse(fe.in_review_period(date(2026, 12, 19)))
+        self.assertTrue(fe.in_review_period(date(2026, 12, 10)))
+        self.assertFalse(fe.in_review_period(date(2026, 12, 11)))
 
 
 class Policy(unittest.TestCase):
-    def _run(self, review, verdicts, comments):
+    def _run(self, review, verdicts, comments, state=None):
         actions = {"like": [], "reply": [], "hide": []}
-        state = {"seen": {}, "pending": {}, "next_id": 1}
+        state = state or {"seen": {}, "pending": {}, "next_id": 1}
         pa = mock.MagicMock()
         pa.gemini_json.return_value = verdicts
         with mock.patch.dict(sys.modules, {"post_agent": pa}), \
@@ -92,6 +92,16 @@ class Policy(unittest.TestCase):
         self.assertEqual(["c1"], actions["reply"])
         self.assertEqual(["c3"], actions["hide"])
         self.assertEqual({"c2"}, {v["comment_id"] for v in state["pending"].values()})
+
+
+class DailyCaps(Policy):
+    def test_nothing_more_once_the_daily_caps_are_reached(self):
+        from datetime import datetime, timezone
+        today = datetime.now(timezone.utc).date().isoformat()
+        state = {"seen": {}, "pending": {}, "next_id": 1,
+                 "daily": {today: dict(fe.DAILY_CAPS)}}
+        actions, _ = self._run(False, self.VERDICTS, self.COMMENTS, state)
+        self.assertEqual({"like": [], "reply": [], "hide": []}, actions)
 
 
 if __name__ == "__main__":

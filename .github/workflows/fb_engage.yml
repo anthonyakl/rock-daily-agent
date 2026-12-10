@@ -49,3 +49,4 @@ jobs:
           GITHUB_TOKEN:            ${{ secrets.GITHUB_TOKEN }}
           TARGET_PAGE: "DEADIKACE"
           FB_ENGAGE_MODE: ${{ github.event_name == 'issue_comment' && 'apply' || github.event.inputs.mode || 'run' }}
+          ENGAGE_APPROVE_ALL: ${{ github.event_name == 'issue_comment' && contains(github.event.comment.body, '/post all') && 'true' || 'false' }}

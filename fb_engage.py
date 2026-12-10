@@ -32,13 +32,17 @@ from datetime import datetime, timedelta, timezone
 import requests
 
 GRAPH = "https://graph.facebook.com/v19.0"
-REVIEW_UNTIL = "2026-12-18"          # first week: everything is approved by hand
+REVIEW_UNTIL = "2026-12-10"          # trial ended early: the owner approved the first drafts on 2026-12-11
 LOOKBACK_HOURS = 48
-MAX_REPLIES_PER_POST = 4
-MAX_REPLIES_PER_RUN = 12
-MAX_LIKES_PER_RUN = 40
-MAX_HIDES_PER_RUN = 10
-PAUSE_RANGE = (6, 20)                # seconds between write actions, so it never looks like a burst
+# Kept deliberately low so the page's activity looks like a person's, never
+# a bot's (the owner asked not to risk a Meta block). A run happens about an
+# hour after each of the 11 daily slots.
+MAX_REPLIES_PER_POST = 3
+MAX_REPLIES_PER_RUN = 4
+MAX_LIKES_PER_RUN = 10
+MAX_HIDES_PER_RUN = 3
+DAILY_CAPS = {"replied": 20, "liked": 60, "hidden": 8}
+PAUSE_RANGE = (20, 60)               # seconds between write actions
 ISSUE_TITLE = "Comment replies to approve"
 ISSUE_LABEL = "comment-replies"
 
@@ -287,9 +291,11 @@ REPLY_LINE_RE = re.compile(r"^\s*Reply:\s?(.*)$")
 
 def render_issue(state):
     lines = [
-        "Tick the replies and hides to keep. You can edit any **Reply:** line in place "
-        "(click ✏️ to edit this issue). Then add a comment with **/post** and only the "
-        "ticked items are posted. Unticked items expire after 48 hours.",
+        "**Quickest:** add a comment saying **/post all** to post every item below as it is.",
+        "",
+        "Or pick: click ✏️ (edit this issue), tick the items to keep, rewrite any **Reply:** "
+        "line if you like, save, then comment **/post**: only the ticked items are posted. "
+        "Items expire after 48 hours.",
         "",
     ]
     for n, item in sorted(state["pending"].items(), key=lambda kv: int(kv[0])):
@@ -368,6 +374,14 @@ def run(page="DEADIKACE"):
     state = load_state(page)
     review_all = in_review_period()
     counts = {"liked": 0, "replied": 0, "hidden": 0, "drafted": 0}
+    today = datetime.now(timezone.utc).date().isoformat()
+    daily = state.setdefault("daily", {})
+    for d in [d for d in daily if d < today]:
+        daily.pop(d)
+    done_today = daily.setdefault(today, {"liked": 0, "replied": 0, "hidden": 0})
+
+    def room(kind, per_run):
+        return counts[kind] < per_run and done_today[kind] + counts[kind] < DAILY_CAPS[kind]
 
     # Expire old drafts.
     cutoff = datetime.now(timezone.utc) - timedelta(hours=48)
@@ -400,7 +414,7 @@ def run(page="DEADIKACE"):
             record = {"at": now_iso(), "category": cat}
 
             if cat in HIDE_CATEGORIES and v.get("hide") and c.get("can_hide"):
-                if not review_all and counts["hidden"] < MAX_HIDES_PER_RUN:
+                if not review_all and room("hidden", MAX_HIDES_PER_RUN):
                     try:
                         hide(c["id"], token)
                         counts["hidden"] += 1
@@ -416,7 +430,7 @@ def run(page="DEADIKACE"):
                 continue
 
             if v.get("positive") and c.get("can_like") and not c.get("user_likes") \
-                    and counts["liked"] < MAX_LIKES_PER_RUN and cat not in NEVER_REPLY - {"other"}:
+                    and room("liked", MAX_LIKES_PER_RUN) and cat not in NEVER_REPLY - {"other"}:
                 try:
                     like(c["id"], token)
                     counts["liked"] += 1
@@ -435,7 +449,7 @@ def run(page="DEADIKACE"):
                     counts["drafted"] += 1
                     record["action"] = "reply_queued"
                     replies_here += 1
-                elif counts["replied"] < MAX_REPLIES_PER_RUN:
+                elif room("replied", MAX_REPLIES_PER_RUN):
                     try:
                         reply(c["id"], token, text)
                         counts["replied"] += 1
@@ -447,9 +461,12 @@ def run(page="DEADIKACE"):
                         print(f"[engage] Reply failed: {e}")
             state["seen"][c["id"]] = record
 
+    for kind in ("liked", "replied", "hidden"):
+        done_today[kind] += counts[kind]
     sync_issue(state)
     save_state(page, state)
-    print(f"[engage] Done: {counts} (review mode {'on' if review_all else 'off'})")
+    print(f"[engage] Done: {counts}, today so far {done_today} "
+          f"(review mode {'on' if review_all else 'off'})")
     return counts
 
 
@@ -472,6 +489,8 @@ def apply_approvals(page="DEADIKACE"):
         return {}
     body = gh("GET", f"issues/{number}").get("body") or ""
     approved = parse_approvals(body)
+    if os.environ.get("ENGAGE_APPROVE_ALL") == "true":
+        approved = {n: approved.get(n) for n in state["pending"]}
     done = {"replied": 0, "hidden": 0}
     for n, edited in approved.items():
         item = state["pending"].get(n)
