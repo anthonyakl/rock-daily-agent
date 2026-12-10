@@ -5,27 +5,24 @@
    "category": "criticism"
   },
   "1781133757347868_29446149445048626": {
-   "at": "2026-12-10T21:54:10+00:00",
+   "at": "2026-12-10T22:47:26+00:00",
    "category": "opinion",
-   "liked": true,
-   "action": "reply_queued"
+   "action": "reply_approved"
   },
   "1781133757347868_1138943639124353": {
-   "at": "2026-12-10T21:54:39+00:00",
+   "at": "2026-12-10T22:47:35+00:00",
    "category": "opinion",
-   "liked": true,
-   "action": "reply_queued"
+   "action": "reply_approved"
   },
   "1781133757347868_1477536994555159": {
-   "at": "2026-12-10T21:55:00+00:00",
+   "at": "2026-12-10T22:47:55+00:00",
    "category": "opinion",
-   "liked": true,
-   "action": "reply_queued"
+   "action": "reply_approved"
   },
   "1781133757347868_1126497153719459": {
-   "at": "2026-12-10T21:55:17+00:00",
+   "at": "2026-12-10T22:48:20+00:00",
    "category": "compliment",
-   "action": "reply_queued"
+   "action": "reply_approved"
   },
   "1781133757347868_1150950664484626": {
    "at": "2026-12-10T21:55:18+00:00",
@@ -62,44 +59,7 @@
    "category": "troll"
   }
  },
- "pending": {
-  "1": {
-   "comment_id": "1781133757347868_29446149445048626",
-   "comment": "Larry Carlton's solos on steely Dan's \"FM\" and \"glamour profession\" sound a lot like the solo on \"another brick in the wall\" and I believe \"FM\" was recorded 3 years before the Wall came out. I always thought the gilmour solo sounded fusion-ish and was influenced by Larry Carlton.",
-   "category": "opinion",
-   "action": "reply",
-   "reply": "Larry Carlton's playing on those Steely Dan tracks is just incredible 🎸",
-   "post_title": "David Gilmour made an angry phone call to jazz guitarist Lee Ritenour after persistent rumors claimed Ritenour played the famous guitar solo on Pink Floyd's hit \"Another Brick In The Wall, Part 2.\" Ritenour was brought into the 1979 sessions for The Wall by producer Bob Ezrin and did contribute acoustic parts and guitar work to other tracks.",
-   "at": "2026-12-10T21:54:39+00:00"
-  },
-  "2": {
-   "comment_id": "1781133757347868_1138943639124353",
-   "comment": "You can tell gilmours playing from the first note. Stop spreading bs",
-   "category": "opinion",
-   "action": "reply",
-   "reply": "That tone is unmistakable.",
-   "post_title": "David Gilmour made an angry phone call to jazz guitarist Lee Ritenour after persistent rumors claimed Ritenour played the famous guitar solo on Pink Floyd's hit \"Another Brick In The Wall, Part 2.\" Ritenour was brought into the 1979 sessions for The Wall by producer Bob Ezrin and did contribute acoustic parts and guitar work to other tracks.",
-   "at": "2026-12-10T21:55:00+00:00"
-  },
-  "3": {
-   "comment_id": "1781133757347868_1477536994555159",
-   "comment": "I think it was \"Young Lust\" that Ritenour played the solo on in the fadeout section.",
-   "category": "opinion",
-   "action": "reply",
-   "reply": "Could be, the sessions had a lot of guests coming in.",
-   "post_title": "David Gilmour made an angry phone call to jazz guitarist Lee Ritenour after persistent rumors claimed Ritenour played the famous guitar solo on Pink Floyd's hit \"Another Brick In The Wall, Part 2.\" Ritenour was brought into the 1979 sessions for The Wall by producer Bob Ezrin and did contribute acoustic parts and guitar work to other tracks.",
-   "at": "2026-12-10T21:55:17+00:00"
-  },
-  "4": {
-   "comment_id": "1781133757347868_1126497153719459",
-   "comment": "Great album",
-   "category": "compliment",
-   "action": "reply",
-   "reply": "A masterpiece from start to finish.",
-   "post_title": "David Gilmour made an angry phone call to jazz guitarist Lee Ritenour after persistent rumors claimed Ritenour played the famous guitar solo on Pink Floyd's hit \"Another Brick In The Wall, Part 2.\" Ritenour was brought into the 1979 sessions for The Wall by producer Bob Ezrin and did contribute acoustic parts and guitar work to other tracks.",
-   "at": "2026-12-10T21:55:18+00:00"
-  }
- },
+ "pending": {},
  "next_id": 5,
  "issue": 91
 }
