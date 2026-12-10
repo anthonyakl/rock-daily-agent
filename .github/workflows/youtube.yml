@@ -10,7 +10,7 @@ on:
         type: string
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   youtube:
@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install requests Pillow
+      - run: pip install requests Pillow beautifulsoup4
       - name: Run
         run: python -u youtube_agent.py
         env:
@@ -29,3 +29,28 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           YT_MODE:          ${{ github.event.inputs.mode || 'check' }}
+          GEMINI_API_KEY:          ${{ secrets.GEMINI_API_KEY }}
+          FB_PAGE_ID:              ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN:           ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID_DEADIKACE:    ${{ vars.FB_PAGE_ID_DEADIKACE || secrets.FB_PAGE_ID_DEADIKACE }}
+          FB_PAGE_TOKEN_DEADIKACE: ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
+          WP_API_BASE_URL:         ${{ vars.WP_API_BASE_URL || secrets.WP_API_BASE_URL }}
+          WP_PROXY_TOKEN:          ${{ secrets.WP_PROXY_TOKEN }}
+          TARGET_PAGE: "DEADIKACE"
+
+      - name: Save the pack to the youtube-packs branch
+        if: github.event.inputs.mode == 'pack' && hashFiles('youtube_pack/pack.json') != ''
+        run: |
+          cp -r youtube_pack /tmp/youtube_pack
+          git config user.email actions@github.com
+          git config user.name "GitHub Actions"
+          git stash -u -q || true
+          if git fetch -q origin youtube-packs; then
+            git checkout -q -B youtube-packs FETCH_HEAD
+          else
+            git checkout -q --orphan youtube-packs
+            git rm -rq --cached . && git clean -fdxq
+          fi
+          rm -rf latest && mkdir -p latest && cp /tmp/youtube_pack/* latest/
+          git add -A latest
+          git commit -qm "YouTube pack ${{ github.run_id }}" && git push -q origin youtube-packs
