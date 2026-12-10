@@ -1,41 +1,5 @@
 {
   "days": {
-    "2026-11-19": {
-      "decisions": {
-        "fred-lipsius": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Original saxophonist for Blood, Sweat & Tears; jazz-rock pioneer with multiple Grammys.",
-          "rmn": true
-        },
-        "hank-medress": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Member of The Tokens; fame level below threshold for both pages.",
-          "rmn": false
-        },
-        "pete-moore": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Rock Hall of Fame inductee, original member of Motown legends The Miracles.",
-          "rmn": true
-        },
-        "ray-collins": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Original Mothers of Invention vocalist; fame level below threshold for both pages.",
-          "rmn": false
-        }
-      },
-      "failed": [
-        "pete-moore"
-      ],
-      "plan": [
-        "pete-moore"
-      ],
-      "planned_at": "2026-11-19T11:58:45.989788",
-      "posted": []
-    },
     "2026-11-20": {
       "decisions": {
         "duane-allman": {
@@ -1017,6 +981,44 @@
       "failed": [],
       "plan": [],
       "planned_at": "2026-12-09T11:59:12.092611",
+      "posted": []
+    },
+    "2026-12-10": {
+      "decisions": {
+        "chad-stewart": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "British Invasion duo Chad and Jeremy; moderately recognized pop-rock, not classic rock core.",
+          "rmn": true
+        },
+        "meg-white": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous drummer for The White Stripes; genre too modern for Deadikace audience.",
+          "rmn": true
+        },
+        "ralph-tavares": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "R&B/Disco artist; genres do not meet rock criteria for either page.",
+          "rmn": false
+        },
+        "susan-dey": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Actress (Partridge Family); no musical career or rock genres listed.",
+          "rmn": false
+        },
+        "walter-orange": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Commodores drummer; genres are funk, soul, and disco, not rock-related.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [],
+      "planned_at": "2026-12-10T11:59:01.271100",
       "posted": []
     }
   },
