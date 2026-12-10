@@ -56,9 +56,30 @@ def check():
     return channel
 
 
+def probe():
+    """Uploads a tiny test image (publishes nothing) to see if the posts API is open to this project."""
+    import io
+    from PIL import Image
+    token = access_token()
+    channel = my_channel(token)
+    buf = io.BytesIO()
+    Image.new("RGB", (800, 800), (197, 31, 43)).save(buf, "JPEG")
+    r = requests.post("https://youtube.googleapis.com/upload/youtube/v3/posts/image",
+                      params={"channelId": channel["id"], "uploadType": "media"},
+                      headers={"Authorization": f"Bearer {token}", "Content-Type": "image/jpeg"},
+                      data=buf.getvalue(), timeout=30)
+    body = r.text[:600].replace("\n", " ")
+    print(f"[youtube] imageUpload probe: HTTP {r.status_code} {body}")
+    r2 = requests.get(f"{API}/posts", params={"part": "snippet", "channelId": channel["id"], "maxResults": 1},
+                      headers={"Authorization": f"Bearer {token}"}, timeout=20)
+    print(f"[youtube] posts.list probe: HTTP {r2.status_code} {r2.text[:400]}".replace("\n", " "))
+
+
 if __name__ == "__main__":
     mode = os.environ.get("YT_MODE", "check")
     if mode == "check":
         check()
+    elif mode == "probe":
+        probe()
     else:
         sys.exit(f"[youtube] Unknown mode {mode}")
