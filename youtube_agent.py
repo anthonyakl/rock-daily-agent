@@ -117,7 +117,9 @@ def upcoming_slots(now=None, limit_hours=17):
 
 
 def with_link(caption, url):
-    caption = caption.rstrip()
+    # Facebook captions point to the link comment; YouTube gets the link inline.
+    caption = "\n".join(line for line in caption.splitlines()
+                        if "in the comments" not in line.lower()).rstrip()
     return f"{caption}\n\n{LINK_CTA} {url}"
 
 

@@ -26,6 +26,8 @@ class Pack(unittest.TestCase):
     def test_link_cta(self):
         self.assertEqual("Big news.\n\nMore details here: https://deadikace.com/x/",
                          yt.with_link("Big news.  ", "https://deadikace.com/x/"))
+        self.assertEqual("Big news.\n\nMore details here: u",
+                         yt.with_link("Big news.\n\nRead the full story in the comments below 👇", "u"))
 
 
 if __name__ == "__main__":
