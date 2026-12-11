@@ -1,47 +1,5 @@
 {
   "days": {
-    "2026-11-20": {
-      "decisions": {
-        "duane-allman": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Legendary guitarist, perfect fit for both pages.",
-          "rmn": true
-        },
-        "frank-marino": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Known hard rock guitarist fits RMN.",
-          "rmn": true
-        },
-        "george-grantham": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Poco drummer is too obscure.",
-          "rmn": false
-        },
-        "norman-greenbaum": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Famous one-hit wonder fits RMN.",
-          "rmn": true
-        },
-        "tony-butalo": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Too obscure for either page.",
-          "rmn": false
-        }
-      },
-      "failed": [],
-      "plan": [
-        "duane-allman"
-      ],
-      "planned_at": "2026-11-20T12:00:02.817625",
-      "posted": [
-        "duane-allman"
-      ]
-    },
     "2026-11-21": {
       "decisions": {
         "dr-john": {
@@ -1022,6 +980,44 @@
       "posted": [
         "meg-white"
       ]
+    },
+    "2026-12-11": {
+      "decisions": {
+        "brenda-lee": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Legendary 60s pop/country singer; genre not central enough for Deadikace.",
+          "rmn": true
+        },
+        "david-gates": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Soft rock frontman of Bread; fame level and genre below Deadikace requirements.",
+          "rmn": true
+        },
+        "j-frank-wilson": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "One-hit wonder status; fame too low for either page.",
+          "rmn": false
+        },
+        "jermaine-jackson": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous pop/R&B artist; genres are not rock-related.",
+          "rmn": false
+        },
+        "nikki-sixx": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous hard rock/metal figure; excluded from Deadikace due to metal genre policy.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [],
+      "planned_at": "2026-12-11T11:58:41.615945",
+      "posted": []
     }
   },
   "last_opener": "happy_birthday",
