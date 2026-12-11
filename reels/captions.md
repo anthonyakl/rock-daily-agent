@@ -1,13 +1,25 @@
 # Deadikace Reels
 
-## News: Pete Townshend: The Who Should Have Stopped 48 Years Ago
+## News: Journey Keyboardist Jonathan Cain Reverses Decision to Retire
 
 Caption:
 
 ```
-Pete Townshend reflects on why he stayed with the band despite wanting to walk away decades ago. Do you think the band should have retired after Keith Moon passed?
+Jonathan Cain decided not to leave Journey after all. Would you go see them on a Tuesday night?
 
-#TheWho #PeteTownshend #KeithMoon #classicrock
+#JonathanCain #Journey #NealSchon #classicrock
 ```
 
-Link for the first comment: https://deadikace.com/pete-townshend-admits-the-who-should-have-stopped-after-keith-moon-died/
+Link for the first comment: https://deadikace.com/journey-keyboardist-jonathan-cain-reverses-decision-to-retire/
+
+## Flashback: Deep Purple Fireball: Inside the Underrated 1971 Classic
+
+Caption:
+
+```
+Deep Purple pushed their boundaries beyond straightforward hard rock on the 1971 album Fireball. What is your favorite track from this classic record?
+
+#DeepPurple #IanGillan #RitchieBlackmore #classicrock
+```
+
+Link for the first comment: https://deadikace.com/inside-deep-purples-fireball-the-album-ian-gillan-loved-and-ritchie-blackmore-hated/
