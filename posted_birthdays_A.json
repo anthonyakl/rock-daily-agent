@@ -1125,11 +1125,12 @@
       ],
       "planned_at": "2026-12-11T11:58:42.505417",
       "posted": [
-        "nikki-sixx"
+        "nikki-sixx",
+        "brenda-lee"
       ]
     }
   },
-  "last_opener": "legendary_turns",
+  "last_opener": "happy_birthday",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1176,6 +1177,14 @@
       "post_id": "126970343838153_122285619710060884",
       "posted_at": "2026-11-12T20:30:03.794436",
       "slot": "2026-11-12 21:30"
+    },
+    "brenda-lee:2026": {
+      "artist": "Brenda Lee",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Brenda%20Lee%201960.jpg?width=1600",
+      "opener": "happy_birthday",
+      "post_id": "126970343838153_122290106468060884",
+      "posted_at": "2026-12-11T15:00:03.837505",
+      "slot": "2026-12-11 16:00"
     },
     "bruce-horsby:2026": {
       "artist": "Bruce Horsby",
