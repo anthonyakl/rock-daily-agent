@@ -1126,11 +1126,12 @@
       "planned_at": "2026-12-11T11:58:42.505417",
       "posted": [
         "nikki-sixx",
-        "brenda-lee"
+        "brenda-lee",
+        "david-gates"
       ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "turns_today",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1240,6 +1241,14 @@
       "post_id": "126970343838153_122285113658060884",
       "posted_at": "2026-11-10T12:01:11.611758",
       "slot": "2026-11-10 13:00"
+    },
+    "david-gates:2026": {
+      "artist": "David Gates",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/David-Gates-2000.jpg",
+      "opener": "turns_today",
+      "post_id": "126970343838153_122290120064060884",
+      "posted_at": "2026-12-11T17:30:04.196248",
+      "slot": "2026-12-11 18:30"
     },
     "don-barnes:2026": {
       "artist": "Don Barnes",
