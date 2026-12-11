@@ -1,54 +1,5 @@
 {
   "days": {
-    "2026-11-20": {
-      "decisions": {
-        "duane-allman": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Legendary Allman Brothers founder and guitar icon; essential classic rock and blues figure.",
-          "rmn": true
-        },
-        "frank-marino": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Respected hard rock/blues guitarist of Mahogany Rush; fame level fits RMN but not Deadikace.",
-          "rmn": true
-        },
-        "george-grantham": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Drummer for Poco; country rock pioneer known to fans but lacks solo household fame.",
-          "rmn": true
-        },
-        "norman-greenbaum": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Famous for 'Spirit in the Sky', a staple of classic rock and psychedelic rock.",
-          "rmn": true
-        },
-        "tony-butalo": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "The Lettermen are traditional pop/vocal group, not rock-related.",
-          "rmn": false
-        }
-      },
-      "failed": [
-        "norman-greenbaum",
-        "frank-marino",
-        "george-grantham"
-      ],
-      "plan": [
-        "duane-allman",
-        "norman-greenbaum",
-        "frank-marino",
-        "george-grantham"
-      ],
-      "planned_at": "2026-11-20T11:58:59.774264",
-      "posted": [
-        "duane-allman"
-      ]
-    },
     "2026-11-21": {
       "decisions": {
         "dr-john": {
@@ -1132,9 +1083,53 @@
       "posted": [
         "chad-stewart"
       ]
+    },
+    "2026-12-11": {
+      "decisions": {
+        "brenda-lee": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Legendary 60s pop/country/rock singer; too pop/country for Deadikace, fits RMN rock-and-roll criteria.",
+          "rmn": true
+        },
+        "david-gates": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Bread frontman; soft rock/pop rock genre is too light for Deadikace but fits RMN.",
+          "rmn": true
+        },
+        "j-frank-wilson": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "One-hit wonder for 'Last Kiss'; fame too low for both pages.",
+          "rmn": false
+        },
+        "jermaine-jackson": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous Jackson 5 member; genre is R&B/Soul/Pop, not rock-related.",
+          "rmn": false
+        },
+        "nikki-sixx": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous Motley Crue bassist; metal/glam genre excluded from Deadikace but perfect for RMN.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "nikki-sixx",
+        "brenda-lee",
+        "david-gates"
+      ],
+      "planned_at": "2026-12-11T11:58:42.505417",
+      "posted": [
+        "nikki-sixx"
+      ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "legendary_turns",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1475,6 +1470,14 @@
       "post_id": "126970343838153_122285555480060884",
       "posted_at": "2026-11-12T12:01:53.537677",
       "slot": "2026-11-12 13:00"
+    },
+    "nikki-sixx:2026": {
+      "artist": "Nikki Sixx",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Nikki-Sixx-683x1024.jpg",
+      "opener": "legendary_turns",
+      "post_id": "126970343838153_122290093562060884",
+      "posted_at": "2026-12-11T12:00:04.522929",
+      "slot": "2026-12-11 13:00"
     },
     "ozzy-osbourne:2026": {
       "artist": "Ozzy Osbourne",
