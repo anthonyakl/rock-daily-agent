@@ -230,7 +230,10 @@ Manual run: Actions → Deadikace — Daily Reels → Run workflow. Paste an
 article URL to make one Reel from it, choose `news` or `flashback` only, or
 untick "Email the Reels" for a preview you download from the run.
 
-## Evergreen fallback (Deadikace page)
+## Evergreen fallback (Deadikace page) — PAUSED
+
+Paused on 11 Dec 2026 (`EVERGREEN_ENABLED = False` in post_agent.py): the first
+evergreen post performed poorly and its visual needs reworking.
 
 When no fresh story reaches the page's bar and the page has had no news post
 for 20 hours, the news slot posts one older Deadikace story (30–400 days old)

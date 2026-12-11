@@ -2039,6 +2039,9 @@ PRIORITY_QUEUE_FILE = "priority_queue_DEADIKACE.json"
 # On a day with no strong fresh news, the Deadikace page posts one older
 # Deadikace story that is still worth reading (the story behind a song, a
 # legendary concert, a feud, a surprising admission) instead of staying silent.
+# Paused on 2026-12-11 by the page owner: the first one (Deep Purple Fireball)
+# got only 10 likes and its visual was weak. Re-enable after reworking it.
+EVERGREEN_ENABLED = False
 EVERGREEN_AFTER_HOURS = 20          # page silent this long (news) before it kicks in
 EVERGREEN_MIN_SCORE = 7
 EVERGREEN_MIN_AGE_DAYS = 30
@@ -4036,7 +4039,7 @@ def main():
                 article, forced_repeat = choose_deadikace_page_article(
                     articles, posted
                 )
-            if not article:
+            if not article and EVERGREEN_ENABLED:
                 article = choose_evergreen_article(posted)
         else:
             article, forced_repeat = choose_article(articles, posted)
