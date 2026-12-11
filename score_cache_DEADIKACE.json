@@ -34,5 +34,29 @@
   "artist": "Lynyrd Skynyrd",
   "reason": "Co-headlining summer tour announcement is routine music news.",
   "at": "2026-12-11T03:28:37"
+ },
+ "https://deadikace.com/adam-lambert-says-hed-love-to-play-more-shows-with-queen/": {
+  "score": 4,
+  "artist": "Queen",
+  "reason": "Routine 'willingness' quote from a younger singer; Queen underperforms here.",
+  "at": "2026-12-11T13:59:05"
+ },
+ "https://deadikace.com/fleetwood-mac-reunite-in-teaser-for-new-apple-tv-doc-the-chain/": {
+  "score": 9,
+  "artist": "Fleetwood Mac",
+  "reason": "Shocking reunion of feuding legends Nicks and Buckingham for a film.",
+  "at": "2026-12-11T13:59:05"
+ },
+ "https://deadikace.com/journey-drummer-deen-castronovo-officially-leaves-band/": {
+  "score": 8,
+  "artist": "Journey",
+  "reason": "Major lineup change and permanent departure of a well-known member.",
+  "at": "2026-12-11T13:59:05"
+ },
+ "https://deadikace.com/zz-top-announce-first-uk-tour-dates-since-frank-beards-passing/": {
+  "score": 3,
+  "artist": "ZZ Top",
+  "reason": "UK-only tour dates; audience interest is primarily in US news.",
+  "at": "2026-12-11T13:59:05"
  }
 }
