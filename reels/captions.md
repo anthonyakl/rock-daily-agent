@@ -1,25 +1,25 @@
 # Deadikace Reels
 
-## News: Journey Keyboardist Jonathan Cain Reverses Decision to Retire
+## News: Fleetwood Mac Reunite in Teaser for New Apple TV Doc The Chain
 
 Caption:
 
 ```
-Jonathan Cain decided not to leave Journey after all. Would you go see them on a Tuesday night?
+Fleetwood Mac are back together in the studio for a new definitive documentary coming to Apple TV+. What is your favorite track from the band?
 
-#JonathanCain #Journey #NealSchon #classicrock
+#FleetwoodMac #StevieNicks #classicrock #Rumours
 ```
 
-Link for the first comment: https://deadikace.com/journey-keyboardist-jonathan-cain-reverses-decision-to-retire/
+Link for the first comment: https://deadikace.com/fleetwood-mac-reunite-in-teaser-for-new-apple-tv-doc-the-chain/
 
-## Flashback: Deep Purple Fireball: Inside the Underrated 1971 Classic
+## Flashback: Pete Townshend: Springsteen, Queen, and U2 Took The Who's Audience
 
 Caption:
 
 ```
-Deep Purple pushed their boundaries beyond straightforward hard rock on the 1971 album Fireball. What is your favorite track from this classic record?
+Did you see these legendary bands live back in the day? Tell us in the comments below.
 
-#DeepPurple #IanGillan #RitchieBlackmore #classicrock
+#PeteTownshend #TheWho #BruceSpringsteen #Queen #classicrock
 ```
 
-Link for the first comment: https://deadikace.com/inside-deep-purples-fireball-the-album-ian-gillan-loved-and-ritchie-blackmore-hated/
+Link for the first comment: https://deadikace.com/pete-townshend-names-the-three-bands-that-filled-the-whos-stadium-shoes/
