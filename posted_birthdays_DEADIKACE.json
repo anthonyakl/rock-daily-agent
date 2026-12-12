@@ -1,33 +1,5 @@
 {
   "days": {
-    "2026-11-21": {
-      "decisions": {
-        "dr-john": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Legendary New Orleans blues and rock figure; fits both pages perfectly.",
-          "rmn": true
-        },
-        "livingston-taylor": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Fame level 2; known mainly as James Taylor's brother and to dedicated fans.",
-          "rmn": false
-        },
-        "lonnie-jordan": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Founding member of War; fame level 3 and funk-rock genre suit RMN.",
-          "rmn": true
-        }
-      },
-      "failed": [],
-      "plan": [
-        "dr-john"
-      ],
-      "planned_at": "2026-11-21T11:58:36.989728",
-      "posted": []
-    },
     "2026-11-22": {
       "decisions": {
         "dennis-larden": {
@@ -1018,9 +990,81 @@
       "plan": [],
       "planned_at": "2026-12-11T11:58:41.615945",
       "posted": []
+    },
+    "2026-12-12": {
+      "decisions": {
+        "alan-ward": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "The Honeycombs guitarist; fame level too low for these specific pages.",
+          "rmn": false
+        },
+        "connie-francis": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous 50s/60s star; RMN accepts rock and roll pioneers; too pop for Deadikace.",
+          "rmn": true
+        },
+        "dave-munden": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "The Tremeloes drummer; British Invasion pop-rock hits; fits RMN criteria.",
+          "rmn": true
+        },
+        "dickey-betts": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Legendary Allman Brothers co-founder; writer of Ramblin' Man; iconic Southern rock figure.",
+          "rmn": true
+        },
+        "dionne-warwick": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous pop/R&B star, but genres are outside the rock scope for both pages.",
+          "rmn": false
+        },
+        "frank-sinatra": {
+          "deadikace": false,
+          "fame": 5,
+          "reason": "Household name but genre (Swing/Jazz) is not rock-related for these pages.",
+          "rmn": false
+        },
+        "ralph-scala": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Blues Magoos member; mainly known to dedicated fans of 60s psych-rock.",
+          "rmn": false
+        },
+        "rob-tyner": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "MC5 lead singer; proto-punk/hard rock cult icon; fits RMN rock criteria.",
+          "rmn": true
+        },
+        "terry-kirkman": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "The Association songwriter; known for hits like Cherish; fits RMN pop-rock criteria.",
+          "rmn": true
+        },
+        "tim-hauser": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Manhattan Transfer founder; jazz/pop vocal group is not rock-related.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [
+        "dickey-betts"
+      ],
+      "planned_at": "2026-12-12T11:59:05.332305",
+      "posted": [
+        "dickey-betts"
+      ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "would_have_been",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1067,6 +1111,14 @@
       "post_id": "105408620838450_1751965196931391",
       "posted_at": "2026-11-15T12:00:03.980230",
       "slot": "2026-11-15 13:00"
+    },
+    "dickey-betts:2026": {
+      "artist": "Dickey Betts",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Dickey-Betts-Pistoia-Blues-Festival-2008-683x1024.jpg",
+      "opener": "would_have_been",
+      "post_id": "105408620838450_1785755170219060",
+      "posted_at": "2026-12-12T12:00:04.172559",
+      "slot": "2026-12-12 13:00"
     },
     "don-barnes:2026": {
       "artist": "Don Barnes",
