@@ -1,80 +1,5 @@
 {
   "days": {
-    "2026-11-22": {
-      "decisions": {
-        "dennis-larden": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Fame level too low for both pages; mainly known to dedicated fans.",
-          "rmn": false
-        },
-        "floyd-sneed": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Famous drummer for Three Dog Night, a staple of classic rock radio.",
-          "rmn": true
-        },
-        "matteo-mancuso": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Highly skilled but currently obscure to the general 35-70 American demographic.",
-          "rmn": false
-        },
-        "rod-price": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Renowned slide guitarist for Foghat, central to blues rock and hard rock.",
-          "rmn": true
-        },
-        "steve-caldwell": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Fame level too low; member of a regional/specialized group.",
-          "rmn": false
-        },
-        "steve-van-zandt": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Household name, E Street Band legend, Sopranos actor, and heartland rock icon.",
-          "rmn": true
-        },
-        "steve-wahrer": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Voice of Surfin' Bird; famous hit but fame level below Deadikace threshold.",
-          "rmn": true
-        },
-        "terry-stafford": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Known for hits Suspicion and Amarillo by Morning; fits RMN rock-variant criteria.",
-          "rmn": true
-        },
-        "tina-weymouth": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Famous, but genres like New Wave and Art Pop are excluded by instructions.",
-          "rmn": false
-        }
-      },
-      "failed": [
-        "floyd-sneed",
-        "rod-price",
-        "steve-wahrer",
-        "terry-stafford"
-      ],
-      "plan": [
-        "steve-van-zandt",
-        "floyd-sneed",
-        "rod-price",
-        "steve-wahrer",
-        "terry-stafford"
-      ],
-      "planned_at": "2026-11-22T11:58:55.085314",
-      "posted": [
-        "steve-van-zandt"
-      ]
-    },
     "2026-11-23": {
       "decisions": {
         "betty-everett": {
@@ -1176,9 +1101,48 @@
       "posted": [
         "dickey-betts"
       ]
+    },
+    "2026-12-13": {
+      "decisions": {
+        "jeff-skunk-baxter": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Jeff Lynne (ELO/Wilburys) is a household name and classic rock legend.",
+          "rmn": true
+        },
+        "skip-prokop": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Lighthouse founder; fame level is too low for these specific American rock pages.",
+          "rmn": false
+        },
+        "ted-nugent": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Famous hard rock guitarist and solo artist; fits the core classic rock demographic.",
+          "rmn": true
+        },
+        "tony-gomez": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Member of The Foundations; primarily soul/pop and lacks sufficient fame for these pages.",
+          "rmn": false
+        }
+      },
+      "failed": [
+        "jeff-skunk-baxter"
+      ],
+      "plan": [
+        "jeff-skunk-baxter",
+        "ted-nugent"
+      ],
+      "planned_at": "2026-12-13T11:58:56.742085",
+      "posted": [
+        "ted-nugent"
+      ]
     }
   },
-  "last_opener": "born_this_day",
+  "last_opener": "legendary_turns",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1678,6 +1642,14 @@
       "post_id": "126970343838153_122288189912060884",
       "posted_at": "2026-11-22T12:00:06.520293",
       "slot": "2026-11-22 13:00"
+    },
+    "ted-nugent:2026": {
+      "artist": "Ted Nugent",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Ted%20Nugent%20at%20the%20Redneck%20Country%20Club%2C%20July%206%2C%202017%20MG%209582%20%2834970958393%29.jpg?width=1600",
+      "opener": "legendary_turns",
+      "post_id": "126970343838153_122290285646060884",
+      "posted_at": "2026-12-13T12:00:33.745027",
+      "slot": "2026-12-13 13:00"
     },
     "terry-reid:2026": {
       "artist": "Terry Reid",
