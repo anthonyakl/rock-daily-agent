@@ -1,25 +1,5 @@
 {
   "days": {
-    "2026-11-23": {
-      "decisions": {
-        "betty-everett": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Soul/R&B singer known for Shoop Shoop Song; fame level below both pages' requirements.",
-          "rmn": false
-        },
-        "bruce-horsby": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Famous for The Way It Is; pop-rock/heartland rock fits RMN but not Deadikace.",
-          "rmn": true
-        }
-      },
-      "failed": [],
-      "plan": [],
-      "planned_at": "2026-11-23T11:59:09.246190",
-      "posted": []
-    },
     "2026-11-24": {
       "decisions": {
         "bev-bevan": {
@@ -1030,9 +1010,51 @@
       "posted": [
         "ted-nugent"
       ]
+    },
+    "2026-12-14": {
+      "decisions": {
+        "charlie-rich": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Famous country/rockabilly crossover artist; not a fame 5 icon for Deadikace.",
+          "rmn": true
+        },
+        "cliff-williams": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Longtime AC/DC bassist; fits classic rock core for both pages.",
+          "rmn": true
+        },
+        "joyce-vincent-wilson": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Member of Tony Orlando and Dawn; genre is pop/R&B, not rock.",
+          "rmn": false
+        },
+        "patty-duke": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Primarily an actress; music career was pop, not rock-related.",
+          "rmn": false
+        },
+        "warren-ryanes": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Member of 50s doo-wop group The Monotones; too obscure and wrong genre.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [
+        "cliff-williams"
+      ],
+      "planned_at": "2026-12-14T11:58:54.868836",
+      "posted": [
+        "cliff-williams"
+      ]
     }
   },
-  "last_opener": "legendary_turns",
+  "last_opener": "happy_birthday",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1071,6 +1093,14 @@
       "post_id": "105408620838450_1775551187906125",
       "posted_at": "2026-12-04T11:39:59.089275",
       "slot": "2026-12-05 00:30"
+    },
+    "cliff-williams:2026": {
+      "artist": "Cliff Williams",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/1982%20Cliff%20Williams.jpg?width=1600",
+      "opener": "happy_birthday",
+      "post_id": "105408620838450_1788142709980306",
+      "posted_at": "2026-12-14T12:00:05.825896",
+      "slot": "2026-12-14 13:00"
     },
     "clyde-mcphatter:2026": {
       "artist": "Clyde McPhatter",
