@@ -10,5 +10,41 @@
   "artist": "ZZ Top",
   "reason": "Legendary band, but UK-specific tour dates have low US audience interest.",
   "at": "2026-12-13T13:56:55"
+ },
+ "https://deadikace.com/dweezil-zappa-announces-20th-anniversary-uk-tour-dates/": {
+  "score": 3,
+  "artist": "Dweezil Zappa",
+  "reason": "Niche artist and UK-specific tour dates have low US audience appeal.",
+  "at": "2026-12-14T13:58:58"
+ },
+ "https://deadikace.com/metallica-inducted-into-california-hall-of-fame/": {
+  "score": 1,
+  "artist": "Metallica",
+  "reason": "The ceremony occurred last Thursday; news is now stale for this audience.",
+  "at": "2026-12-14T13:58:58"
+ },
+ "https://deadikace.com/peter-frampton-recalls-lifelong-bond-with-david-bowie/": {
+  "score": 7,
+  "artist": "Peter Frampton",
+  "reason": "Two legends linked by a personal bond; high nostalgia and emotional value.",
+  "at": "2026-12-14T13:58:58"
+ },
+ "https://deadikace.com/mick-jagger-and-bruce-springsteen-cover-stones-in-nyc/": {
+  "score": 10,
+  "artist": "Mick Jagger & Bruce Springsteen",
+  "reason": "Two massive legends performing together in a rare, high-stakes surprise event.",
+  "at": "2026-12-14T13:58:58"
+ },
+ "https://deadikace.com/nicko-mcbrain-details-retirement-ufos-and-new-memoir/": {
+  "score": 9,
+  "artist": "Nicko McBrain",
+  "reason": "Legendary drummer discusses retirement, health struggles, and a new memoir.",
+  "at": "2026-12-14T13:58:58"
+ },
+ "https://deadikace.com/pink-floyd-streams-lost-1977-portland-concert-from-vaults/": {
+  "score": 9,
+  "artist": "Pink Floyd",
+  "reason": "Historic, previously lost 1970s live footage from a legendary band's peak.",
+  "at": "2026-12-14T13:58:58"
  }
 }
