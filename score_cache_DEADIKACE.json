@@ -34,5 +34,35 @@
   "artist": "ZZ Top",
   "reason": "UK tour dates outside the USA score poorly for this audience.",
   "at": "2026-12-13T02:01:06"
+ },
+ "https://deadikace.com/metallica-inducted-into-california-hall-of-fame/": {
+  "score": 3,
+  "artist": "Metallica",
+  "reason": "Hall of Fame ceremony news underperforms; involves divisive political figures.",
+  "at": "2026-12-14T13:59:25"
+ },
+ "https://deadikace.com/peter-frampton-recalls-lifelong-bond-with-david-bowie/": {
+  "score": 4,
+  "artist": "Peter Frampton",
+  "reason": "Light anecdotes and decades-old trivia about a deceased legend flop.",
+  "at": "2026-12-14T13:59:25"
+ },
+ "https://deadikace.com/mick-jagger-and-bruce-springsteen-cover-stones-in-nyc/": {
+  "score": 8,
+  "artist": "Mick Jagger",
+  "reason": "Rare live collaboration between two massive household-name legends.",
+  "at": "2026-12-14T13:59:25"
+ },
+ "https://deadikace.com/nicko-mcbrain-details-retirement-ufos-and-new-memoir/": {
+  "score": 9,
+  "artist": "Nicko McBrain",
+  "reason": "Legendary drummer details retirement and health struggles; high-stakes personal story.",
+  "at": "2026-12-14T13:59:25"
+ },
+ "https://deadikace.com/pink-floyd-streams-lost-1977-portland-concert-from-vaults/": {
+  "score": 4,
+  "artist": "Pink Floyd",
+  "reason": "Archival vault releases and old live tapes generally underperform.",
+  "at": "2026-12-14T13:59:25"
  }
 }
