@@ -1157,11 +1157,12 @@
       ],
       "planned_at": "2026-12-14T11:58:54.887840",
       "posted": [
-        "cliff-williams"
+        "cliff-williams",
+        "charlie-rich"
       ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "born_this_day",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1239,6 +1240,14 @@
       "post_id": "126970343838153_122289994790060884",
       "posted_at": "2026-12-10T12:00:20.479811",
       "slot": "2026-12-10 13:00"
+    },
+    "charlie-rich:2026": {
+      "artist": "Charlie Rich",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Charlie-Rich-1973.jpg",
+      "opener": "born_this_day",
+      "post_id": "126970343838153_122290386866060884",
+      "posted_at": "2026-12-14T17:30:04.339053",
+      "slot": "2026-12-14 18:30"
     },
     "chi-coltrane:2026": {
       "artist": "Chi Coltrane",
