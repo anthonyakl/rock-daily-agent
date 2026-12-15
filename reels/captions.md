@@ -1,13 +1,25 @@
 # Deadikace Reels
 
-## Flashback: The Doors Guitarist Robby Krieger Announces Death of Wife Lynn
+## News: Nicko Mc Brain Details Retirement, UFOs and New Memoir
 
 Caption:
 
 ```
-Robby Krieger shared the heartbreaking news that his wife Lynn Ann Veres has passed away after nearly 54 years of marriage. What is your favorite memory of The Doors?
+Nicko McBrain looks back on his incredible journey with Iron Maiden and beyond. Did you read his new autobiography yet?
 
-#RobbyKrieger #TheDoors #classicrock #LoveHerMadly
+#NickoMcBrain #IronMaiden #classicrock #metal
 ```
 
-Link for the first comment: https://deadikace.com/the-doors-guitarist-robby-krieger-announces-death-of-wife-lynn/
+Link for the first comment: https://deadikace.com/nicko-mcbrain-details-retirement-ufos-and-new-memoir/
+
+## Flashback: Tom Petty Intervened When Daughter Listened to Aerosmith
+
+Caption:
+
+```
+Tom Petty had strong opinions about what his daughter listened to in her teens. What is the first album you ever bought?
+
+#TomPetty #Aerosmith #classicrock #JimiHendrix
+```
+
+Link for the first comment: https://deadikace.com/when-tom-petty-stopped-his-daughter-from-playing-aerosmith/
