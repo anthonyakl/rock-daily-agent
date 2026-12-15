@@ -1,68 +1,5 @@
 {
   "days": {
-    "2026-11-24": {
-      "decisions": {
-        "bev-bevan": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Founding member of ELO and The Move; Rock and Roll Hall of Fame inductee.",
-          "rmn": true
-        },
-        "chris-hayes": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Lead guitarist for Huey Lewis and the News; major 80s arena rock fame.",
-          "rmn": true
-        },
-        "clement-burke": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Blondie drummer; excluded due to primary New Wave genre association.",
-          "rmn": false
-        },
-        "donald-duck-dunn": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Legendary Booker T. & the M.G.'s bassist; profile data incorrectly describes cartoon character.",
-          "rmn": true
-        },
-        "jim-yester": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Core member of The Association; known for major 60s sunshine pop-rock hits.",
-          "rmn": true
-        },
-        "lee-michaels": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Known for Top 10 hit 'Do You Know What I Mean'; classic rock staple.",
-          "rmn": true
-        },
-        "pete-best": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Famous early Beatles drummer; household name status for classic rock fans.",
-          "rmn": true
-        }
-      },
-      "failed": [
-        "bev-bevan",
-        "jim-yester",
-        "lee-michaels",
-        "chris-hayes"
-      ],
-      "plan": [
-        "pete-best",
-        "bev-bevan",
-        "jim-yester",
-        "lee-michaels",
-        "chris-hayes"
-      ],
-      "planned_at": "2026-11-24T11:58:50.629311",
-      "posted": [
-        "pete-best"
-      ]
-    },
     "2026-11-25": {
       "decisions": {
         "bob-lind": {
@@ -1160,9 +1097,66 @@
         "cliff-williams",
         "charlie-rich"
       ]
+    },
+    "2026-12-15": {
+      "decisions": {
+        "alan-freed": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Influential DJ who popularized 'rock and roll'; deceased non-icon status for Deadikace.",
+          "rmn": true
+        },
+        "carmine-appice": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Legendary rock drummer for Vanilla Fudge, Cactus, and Rod Stewart.",
+          "rmn": true
+        },
+        "cindy-birdsong": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Member of The Supremes; genre is pop/soul, not rock-related.",
+          "rmn": false
+        },
+        "dave-clark": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Leader of major British Invasion band; fits classic rock and 60s criteria.",
+          "rmn": true
+        },
+        "jerry-wallace": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Country and easy listening singer; fame too low and genre mismatch.",
+          "rmn": false
+        },
+        "jesse-belvin": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Doo-wop and R&B pioneer; excluded from both pages per guidelines.",
+          "rmn": false
+        },
+        "paul-simonon": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "The Clash bassist; excluded from Deadikace due to punk/new wave genres.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "dave-clark",
+        "carmine-appice",
+        "alan-freed",
+        "paul-simonon"
+      ],
+      "planned_at": "2026-12-15T11:59:04.249169",
+      "posted": [
+        "dave-clark"
+      ]
     }
   },
-  "last_opener": "born_this_day",
+  "last_opener": "turns_today",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
@@ -1280,6 +1274,14 @@
       "post_id": "126970343838153_122286586760060884",
       "posted_at": "2026-11-15T12:00:04.273623",
       "slot": "2026-11-15 13:00"
+    },
+    "dave-clark:2026": {
+      "artist": "Dave Clark",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Dave-Clark-Dave-Clark-Five-1965.jpg",
+      "opener": "turns_today",
+      "post_id": "126970343838153_122290457522060884",
+      "posted_at": "2026-12-15T12:00:03.858274",
+      "slot": "2026-12-15 13:00"
     },
     "dave-loggins:2026": {
       "artist": "Dave Loggins",
