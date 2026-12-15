@@ -137,15 +137,37 @@
   "1788142709980306_2470170280180396": {
    "at": "2026-12-15T11:04:27+00:00",
    "category": "other"
+  },
+  "1789389123188998_2166721800900329": {
+   "at": "2026-12-15T14:01:40+00:00",
+   "category": "mistake_report",
+   "action": "reply_queued"
+  },
+  "1788142709980306_2671419046631249": {
+   "at": "2026-12-15T14:01:43+00:00",
+   "category": "opinion",
+   "liked": true,
+   "action": "replied",
+   "reply": "Hard to beat that riff. Classic."
   }
  },
- "pending": {},
- "next_id": 5,
+ "pending": {
+  "5": {
+   "comment_id": "1789389123188998_2166721800900329",
+   "comment": "He's 87 today.",
+   "category": "mistake_report",
+   "action": "reply",
+   "reply": "Actually, he was born in 1939, so he's 85 today.",
+   "post_title": "The Dave Clark Five's legendary drummer turns 87 today!",
+   "at": "2026-12-15T14:01:40+00:00"
+  }
+ },
+ "next_id": 6,
  "issue": 91,
  "daily": {
   "2026-12-15": {
-   "liked": 6,
-   "replied": 5,
+   "liked": 7,
+   "replied": 6,
    "hidden": 0
   }
  }
