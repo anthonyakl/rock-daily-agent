@@ -1,6 +1,8 @@
 name: Deadikace — YouTube posts
 
 on:
+  schedule:
+    - cron: "17 10 * * *"     # daily pack, ~11:17 French time in winter (12:17 in summer)
   workflow_dispatch:
     inputs:
       mode:
@@ -28,7 +30,7 @@ jobs:
           YT_CLIENT_ID:     ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-          YT_MODE:          ${{ github.event.inputs.mode || 'check' }}
+          YT_MODE:          ${{ github.event_name == 'schedule' && 'pack' || github.event.inputs.mode || 'check' }}
           GEMINI_API_KEY:          ${{ secrets.GEMINI_API_KEY }}
           FB_PAGE_ID:              ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN:           ${{ secrets.FB_PAGE_TOKEN }}
@@ -39,7 +41,7 @@ jobs:
           TARGET_PAGE: "DEADIKACE"
 
       - name: Save the pack to the youtube-packs branch
-        if: github.event.inputs.mode == 'pack' && hashFiles('youtube_pack/pack.json') != ''
+        if: (github.event_name == 'schedule' || github.event.inputs.mode == 'pack') && hashFiles('youtube_pack/pack.json') != ''
         run: |
           cp -r youtube_pack /tmp/youtube_pack
           git config user.email actions@github.com
