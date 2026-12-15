@@ -102,6 +102,41 @@
   "1786988726762371_1519277710055334": {
    "at": "2026-12-15T05:56:33+00:00",
    "category": "troll"
+  },
+  "1788142709980306_1725035445844363": {
+   "at": "2026-12-15T11:01:31+00:00",
+   "category": "opinion",
+   "liked": true,
+   "action": "replied",
+   "reply": "Powerage is such a killer album. Great picks."
+  },
+  "1788142709980306_1183464040747834": {
+   "at": "2026-12-15T11:02:22+00:00",
+   "category": "compliment",
+   "liked": true,
+   "action": "replied",
+   "reply": "He's the best."
+  },
+  "1788142709980306_1881314539678688": {
+   "at": "2026-12-15T11:02:56+00:00",
+   "category": "compliment",
+   "liked": true,
+   "action": "replied",
+   "reply": "Absolute legend."
+  },
+  "1788142709980306_1767565428066845": {
+   "at": "2026-12-15T11:03:35+00:00",
+   "category": "compliment",
+   "liked": true
+  },
+  "1788142709980306_3140100416331638": {
+   "at": "2026-12-15T11:04:01+00:00",
+   "category": "compliment",
+   "liked": true
+  },
+  "1788142709980306_2470170280180396": {
+   "at": "2026-12-15T11:04:27+00:00",
+   "category": "other"
   }
  },
  "pending": {},
@@ -109,8 +144,8 @@
  "issue": 91,
  "daily": {
   "2026-12-15": {
-   "liked": 1,
-   "replied": 2,
+   "liked": 6,
+   "replied": 5,
    "hidden": 0
   }
  }
