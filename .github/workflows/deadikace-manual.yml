@@ -70,3 +70,17 @@ jobs:
           POST_KIND: "news"
           SCHEDULE_SLOT: ${{ github.event.inputs.slot || '' }}
           MANUAL_ARTICLE_URL:      ${{ github.event.inputs.article_url || '' }}
+
+      # Likes / replies / hides on the Deadikace page's comments (fb_engage.py).
+      # Runs after every news slot; low caps and spacing keep it human-paced.
+      - name: Comment engagement (Deadikace)
+        if: always() && github.event.inputs.article_url == ''
+        run: python -u fb_engage.py
+        env:
+          GEMINI_API_KEY:          ${{ secrets.GEMINI_API_KEY }}
+          FB_PAGE_ID:              ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN:           ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID_DEADIKACE:    ${{ vars.FB_PAGE_ID_DEADIKACE || secrets.FB_PAGE_ID_DEADIKACE }}
+          FB_PAGE_TOKEN_DEADIKACE: ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
+          TARGET_PAGE: "DEADIKACE"
+          FB_ENGAGE_MODE: "run"

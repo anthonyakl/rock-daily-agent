@@ -36,14 +36,14 @@ GRAPH = "https://graph.facebook.com/v19.0"
 REVIEW_UNTIL = "2026-12-10"          # trial ended early: the owner approved the first drafts on 2026-12-11
 LOOKBACK_HOURS = 48
 # Kept deliberately low so the page's activity looks like a person's, never
-# a bot's (the owner asked not to risk a Meta block). A run happens about an
-# hour after each of the 11 daily slots.
+# a bot's (the owner asked not to risk a Meta block). A run happens right
+# after each of the 6 daily Deadikace news slots (deadikace-manual.yml).
 MAX_REPLIES_PER_POST = 3
 MAX_REPLIES_PER_RUN = 4
 MAX_LIKES_PER_RUN = 10
 MAX_HIDES_PER_RUN = 3
 DAILY_CAPS = {"replied": 20, "liked": 60, "hidden": 8}
-PAUSE_RANGE = (20, 60)               # seconds between write actions
+PAUSE_RANGE = (8, 25)                # seconds between write actions (keeps runs short)
 ISSUE_TITLE = "Comment replies to approve"
 ISSUE_LABEL = "comment-replies"
 

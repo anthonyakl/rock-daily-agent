@@ -244,8 +244,8 @@ caption presents it as a story worth revisiting, never as news.
 
 ## Comment engagement (Deadikace page)
 
-`fb_engage.py` runs after every "Post Link Comments" run (about an hour after
-each slot) on the posts of the last 48 hours:
+`fb_engage.py` runs at the end of every Deadikace news run (6 slots a day) on
+the posts of the last 48 hours:
 
 - **Likes** positive comments (automatic).
 - **Replies** in the page owner's voice (short, warm, chill, rarely 🤘🎸🔥,
@@ -261,5 +261,5 @@ Replies, likes and hides are automatic (the owner ended the trial on
 owner are left alone (no reply, no like). Fans pointing out a mistake get a
 draft that waits in `engage_state_DEADIKACE.json` until the owner checks it in
 chat; approved drafts are posted with the workflow's `apply_items` mode.
-Limits, to stay well clear of Meta's spam detection: 20–60 s between actions;
+Limits, to stay well clear of Meta's spam detection: 8–25 s between actions;
 per run at most 4 replies, 10 likes, 3 hides; per day at most 20 replies, 60 likes, 8 hides. State: `engage_state_DEADIKACE.json`.

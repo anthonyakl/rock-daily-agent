@@ -36,7 +36,7 @@ jobs:
        contains(join(github.event.issue.labels.*.name, ','), 'comment-replies') &&
        github.event.comment.user.login == github.repository_owner)
     concurrency:
-      group: rock-daily-agent-comments
+      group: rock-daily-agent-DEADIKACE
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
