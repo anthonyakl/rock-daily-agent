@@ -43,6 +43,7 @@ MAX_REPLIES_PER_RUN = 4
 MAX_LIKES_PER_RUN = 10
 MAX_HIDES_PER_RUN = 3
 DAILY_CAPS = {"replied": 20, "liked": 60, "hidden": 8}
+CHUNK = 15                           # comments judged per Gemini call
 PAUSE_RANGE = (8, 25)                # seconds between write actions (keeps runs short)
 ISSUE_TITLE = "Comment replies to approve"
 ISSUE_LABEL = "comment-replies"
@@ -403,10 +404,18 @@ def run(page="DEADIKACE"):
         if not new:
             continue
         context = post_context(post, comments, page_id)
-        try:
-            verdicts = classify_and_draft(context, new)
-        except Exception as e:
-            print(f"[engage] Could not judge comments on {post['id']}: {e}")
+        # Newest first, in small batches: a busy post (50+ comments) in one
+        # prompt kept failing on Gemini's rate limits.
+        new = new[:60]
+        verdicts = {}
+        for start in range(0, len(new), CHUNK):
+            try:
+                part = classify_and_draft(context, new[start:start + CHUNK])
+            except Exception as e:
+                print(f"[engage] Could not judge comments {start}-{start + CHUNK} on {post['id']}: {e}")
+                continue
+            verdicts.update({start + i: v for i, v in part.items()})
+        if not verdicts:
             continue
         title = (context["caption"].split("\n")[0] or post["id"])
         replies_here = 0
