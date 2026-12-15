@@ -154,6 +154,20 @@
    "at": "2026-12-15T18:58:48+00:00",
    "category": "compliment",
    "liked": true
+  },
+  "1788142709980306_1815427169515247": {
+   "at": "2026-12-15T21:58:38+00:00",
+   "category": "memory",
+   "liked": true,
+   "action": "replied",
+   "reply": "That is awesome. Hard to beat having a legend as a neighbor."
+  },
+  "1788142709980306_2215937322610337": {
+   "at": "2026-12-15T21:59:28+00:00",
+   "category": "compliment",
+   "liked": true,
+   "action": "replied",
+   "reply": "Absolute rock solid 🎸"
   }
  },
  "pending": {
@@ -171,8 +185,8 @@
  "issue": 91,
  "daily": {
   "2026-12-15": {
-   "liked": 8,
-   "replied": 6,
+   "liked": 10,
+   "replied": 8,
    "hidden": 0
   }
  }
