@@ -1,50 +1,32 @@
 {
- "https://deadikace.com/rush-drummer-anika-nilles-wins-two-modern-drummer-awards/": {
-  "score": 4,
-  "artist": "Anika Nilles",
-  "reason": "Niche drummer win; Rush legend only mentioned in passing.",
-  "at": "2026-12-14T02:58:15"
- },
  "https://deadikace.com/zz-top-announce-first-uk-tour-dates-since-frank-beards-passing/": {
   "score": 8,
   "artist": "ZZ Top",
   "reason": "Legendary band touring following the death of a founding member.",
   "at": "2026-12-15T02:58:22"
  },
- "https://deadikace.com/dweezil-zappa-announces-20th-anniversary-uk-tour-dates/": {
-  "score": 3,
-  "artist": "Dweezil Zappa",
-  "reason": "Niche artist and UK-specific tour dates have low US audience appeal.",
-  "at": "2026-12-14T13:58:58"
- },
  "https://deadikace.com/metallica-inducted-into-california-hall-of-fame/": {
   "score": 1,
   "artist": "Metallica",
-  "reason": "The ceremony occurred last Thursday; news is now stale for this audience.",
-  "at": "2026-12-14T13:58:58"
+  "reason": "The induction ceremony happened six days ago; news is now stale.",
+  "at": "2026-12-16T13:58:46"
  },
- "https://deadikace.com/peter-frampton-recalls-lifelong-bond-with-david-bowie/": {
-  "score": 7,
-  "artist": "Peter Frampton",
-  "reason": "Two legends linked by a personal bond; high nostalgia and emotional value.",
-  "at": "2026-12-14T13:58:58"
+ "https://deadikace.com/david-bowie-to-receive-uns-first-global-limelight-award/": {
+  "score": 8,
+  "artist": "David Bowie",
+  "reason": "Legendary artist receiving a major posthumous honor on his 80th birthday.",
+  "at": "2026-12-16T13:58:46"
  },
- "https://deadikace.com/mick-jagger-and-bruce-springsteen-cover-stones-in-nyc/": {
-  "score": 10,
-  "artist": "Mick Jagger & Bruce Springsteen",
-  "reason": "Two massive legends performing together in a rare, high-stakes surprise event.",
-  "at": "2026-12-14T13:58:58"
+ "https://deadikace.com/steve-howe-settles-dare-to-know-copyright-lawsuit/": {
+  "score": 4,
+  "artist": "Yes",
+  "reason": "Niche prog-rock legal news about a recent song, not a classic.",
+  "at": "2026-12-16T13:58:46"
  },
- "https://deadikace.com/nicko-mcbrain-details-retirement-ufos-and-new-memoir/": {
+ "https://deadikace.com/axl-rose-involved-in-lobby-confrontation-with-fan-in-sydney/": {
   "score": 9,
-  "artist": "Nicko McBrain",
-  "reason": "Legendary drummer discusses retirement, health struggles, and a new memoir.",
-  "at": "2026-12-14T13:58:58"
- },
- "https://deadikace.com/pink-floyd-streams-lost-1977-portland-concert-from-vaults/": {
-  "score": 9,
-  "artist": "Pink Floyd",
-  "reason": "Historic, previously lost 1970s live footage from a legendary band's peak.",
-  "at": "2026-12-14T13:58:58"
+  "artist": "Axl Rose",
+  "reason": "High-stakes drama and confrontation involving a household-name rock legend.",
+  "at": "2026-12-16T13:58:46"
  }
 }
