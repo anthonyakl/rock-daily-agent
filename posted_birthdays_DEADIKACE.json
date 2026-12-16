@@ -1,29 +1,5 @@
 {
   "days": {
-    "2026-11-25": {
-      "decisions": {
-        "bob-lind": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Folk rock hitmaker; fame level 3 is sufficient for RMN but not Deadikace.",
-          "rmn": true
-        },
-        "percy-sledge": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Household name legend of roots soul and R&B; fits both pages perfectly.",
-          "rmn": true
-        }
-      },
-      "failed": [],
-      "plan": [
-        "percy-sledge"
-      ],
-      "planned_at": "2026-11-25T11:58:49.567648",
-      "posted": [
-        "percy-sledge"
-      ]
-    },
     "2026-11-26": {
       "decisions": {
         "jean-terrell": {
@@ -1048,6 +1024,36 @@
       "posted": [
         "dave-clark"
       ]
+    },
+    "2026-12-16": {
+      "decisions": {
+        "benny-andersson": {
+          "deadikace": false,
+          "fame": 5,
+          "reason": "ABBA is legendary pop/disco, but does not fit rock-related genre requirements.",
+          "rmn": false
+        },
+        "billy-gibbons": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Household name, ZZ Top legend, central to classic and southern rock genres.",
+          "rmn": true
+        },
+        "tony-hicks": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Longtime guitarist for The Hollies; famous for British Invasion hits.",
+          "rmn": true
+        }
+      },
+      "failed": [
+        "billy-gibbons"
+      ],
+      "plan": [
+        "billy-gibbons"
+      ],
+      "planned_at": "2026-12-16T11:58:48.826642",
+      "posted": []
     }
   },
   "last_opener": "legendary_turns",
