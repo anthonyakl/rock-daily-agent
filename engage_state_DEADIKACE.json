@@ -201,6 +201,13 @@
    "liked": true,
    "action": "replied",
    "reply": "Pure energy on that one, impossible to sit still."
+  },
+  "1789389123188998_2467904817313595": {
+   "at": "2026-12-16T18:59:11+00:00",
+   "category": "memory",
+   "liked": true,
+   "reply": "Hard to beat that one. Holding onto original vinyl is pretty cool 🎸",
+   "action": "replied"
   }
  },
  "pending": {},
@@ -208,8 +215,8 @@
  "issue": 91,
  "daily": {
   "2026-12-16": {
-   "liked": 5,
-   "replied": 4,
+   "liked": 6,
+   "replied": 5,
    "hidden": 0
   }
  }
