@@ -1,32 +1,5 @@
 {
   "days": {
-    "2026-11-25": {
-      "decisions": {
-        "bob-lind": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Folk rock singer-songwriter known for hit 'Elusive Butterfly'; fame level fits RMN but not Deadikace.",
-          "rmn": true
-        },
-        "percy-sledge": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Soul legend with massive crossover classic rock appeal; household name for 'When a Man Loves a Woman'.",
-          "rmn": true
-        }
-      },
-      "failed": [
-        "bob-lind"
-      ],
-      "plan": [
-        "percy-sledge",
-        "bob-lind"
-      ],
-      "planned_at": "2026-11-25T11:58:50.806913",
-      "posted": [
-        "percy-sledge"
-      ]
-    },
     "2026-11-26": {
       "decisions": {
         "jean-terrell": {
@@ -1154,6 +1127,38 @@
       "posted": [
         "dave-clark"
       ]
+    },
+    "2026-12-16": {
+      "decisions": {
+        "benny-andersson": {
+          "deadikace": false,
+          "fame": 5,
+          "reason": "ABBA is pure pop/disco, not rock-related; excluded from both rock pages.",
+          "rmn": false
+        },
+        "billy-gibbons": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "ZZ Top legend, household name, central to classic and southern rock genres.",
+          "rmn": true
+        },
+        "tony-hicks": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Longtime Hollies guitarist; famous for British Invasion hits but not a solo legend.",
+          "rmn": true
+        }
+      },
+      "failed": [
+        "billy-gibbons",
+        "tony-hicks"
+      ],
+      "plan": [
+        "billy-gibbons",
+        "tony-hicks"
+      ],
+      "planned_at": "2026-12-16T11:58:50.922941",
+      "posted": []
     }
   },
   "last_opener": "turns_today",
