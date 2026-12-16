@@ -26,6 +26,20 @@ class Voice(unittest.TestCase):
                          fe.clean_reply("What a night that must have been 🤘"))
         self.assertEqual("Love it", fe.clean_reply("Love it 😍😍"))
 
+    def test_ranking_and_favourite_claims_are_refused(self):
+        for bad in ("He's the best", "They're simply the greatest band ever",
+                    "Best drummer of all time", "Nobody plays it better than him",
+                    "GOAT 🤘", "Still the king of rock", "So underrated",
+                    "No one comes close", "the best there ever was"):
+            self.assertEqual("", fe.clean_reply(bad), bad)
+
+    def test_neutral_replies_still_pass(self):
+        for ok in ("Glad you enjoyed it", "Happy birthday to him, all the best",
+                   "The best part is the live version is coming out in May",
+                   "That one still holds up for a lot of people",
+                   "He played that tour with a broken wrist, wild"):
+            self.assertEqual(ok, fe.clean_reply(ok), ok)
+
 
 class Approval(unittest.TestCase):
     def test_round_trip_with_edit(self):

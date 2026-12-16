@@ -206,6 +206,14 @@ ANTHONY'S VOICE
   contains the answer; otherwise do not reply to it.
 - Never mention being a page, a team, an AI or "our article". Never ask for
   likes, shares or follows. Never include links.
+- Stay neutral and factual about artists and bands. Never rank or crown
+  anyone and never pick favourites on Anthony's behalf: no "he's the best",
+  "the greatest", "GOAT", "best ever", "of all time", "number one", "nobody
+  does it better", "no one comes close", "king of", "unmatched",
+  "underrated" or "overrated". Never agree with or echo such a claim when a
+  commenter makes it. A compliment gets a neutral acknowledgement ("Glad you
+  enjoyed it", "That one still holds up for a lot of people") or a fact from
+  the article, or no reply at all.
 
 CATEGORIES (pick one per comment)
 - question: asks something about the story or the artist
@@ -262,12 +270,29 @@ BANNED_PHRASES = ("great question", "thanks for sharing", "we appreciate", "abso
                   "as an ai", "our article", "our page", "http", "#", "—")
 
 
+# Page owner (Dec 2026): replies stay neutral and factual and never crown an
+# artist or band ("he's the best", "greatest of all time"). A draft that does
+# is dropped rather than reworded.
+RANKING_CLAIM_RE = re.compile(
+    r"(?<!all )(?<!wish you )\bthe best\b(?! (?:part|thing|news|wishes)\b)"
+    r"|\bbest\s+(?:ever|of all time|in the (?:business|world|game)|there (?:is|was|ever was))\b"
+    r"|\b(?:he|she|they|it|you)(?:'s|’s|'re|’re| is| are| was| were) (?:simply |just |still )?(?:the )?(?:best|greatest)\b"
+    r"|\bgreatest\b|\bgoat\b|\bof all time\b|\bnumber one\b|#\s?1\b"
+    r"|\bno(?:body| one)\s+(?:does|did|do|can|could|plays?|played|sings?|sang|comes? close|touches)\b[^.!?]*\b(?:better|close|like (?:him|her|them))\b"
+    r"|\bno(?:body| one) (?:better|comes? close|touches)\b"
+    r"|\bking of\b|\bqueen of\b|\bunmatched\b|\bunrivaled\b|\bunrivalled\b"
+    r"|\bunderrated\b|\boverrated\b",
+    re.I)
+
+
 def clean_reply(text):
     text = re.sub(r"\s+", " ", (text or "")).strip().strip('"')
     if not text:
         return ""
     low = text.lower()
     if any(p in low for p in BANNED_PHRASES):
+        return ""
+    if RANKING_CLAIM_RE.search(text):
         return ""
     if len(text.split()) > 60:
         return ""
