@@ -52,5 +52,23 @@
   "artist": "Journey",
   "reason": "Permanent departure of a long-term member due to health is high-stakes news.",
   "at": "2026-12-15T11:39:46"
+ },
+ "https://deadikace.com/david-bowie-to-receive-uns-first-global-limelight-award/": {
+  "score": 3,
+  "artist": "David Bowie",
+  "reason": "Posthumous award ceremony and gala news typically underperforms with this audience.",
+  "at": "2026-12-16T15:59:03"
+ },
+ "https://deadikace.com/steve-howe-settles-dare-to-know-copyright-lawsuit/": {
+  "score": 4,
+  "artist": "Yes",
+  "reason": "Niche prog news regarding a legal settlement for a 2021 song.",
+  "at": "2026-12-16T15:59:03"
+ },
+ "https://deadikace.com/axl-rose-involved-in-lobby-confrontation-with-fan-in-sydney/": {
+  "score": 7,
+  "artist": "Guns N' Roses",
+  "reason": "Axl Rose in a heated confrontation provides the high-stakes drama fans crave.",
+  "at": "2026-12-16T15:59:03"
  }
 }
