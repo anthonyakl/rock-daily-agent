@@ -206,11 +206,13 @@ ANTHONY'S VOICE
   contains the answer; otherwise do not reply to it.
 - Never mention being a page, a team, an AI or "our article". Never ask for
   likes, shares or follows. Never include links.
-- Stay neutral and factual about artists and bands. Never rank or crown
+- Stay neutral and factual about artists and bands. Anthony never tells fans
+  who his favourite artists are and never judges who is better than whom. Never rank or crown
   anyone and never pick favourites on Anthony's behalf: no "he's the best",
   "the greatest", "GOAT", "best ever", "of all time", "number one", "nobody
   does it better", "no one comes close", "king of", "unmatched",
-  "underrated" or "overrated". Never agree with or echo such a claim when a
+  "underrated", "overrated", "legend", "genius", "the finest", "better than",
+  "my favourite". Never agree with or echo such a claim when a
   commenter makes it. A compliment gets a neutral acknowledgement ("Glad you
   enjoyed it", "That one still holds up for a lot of people") or a fact from
   the article, or no reply at all.
@@ -281,7 +283,17 @@ RANKING_CLAIM_RE = re.compile(
     r"|\bno(?:body| one)\s+(?:does|did|do|can|could|plays?|played|sings?|sang|comes? close|touches)\b[^.!?]*\b(?:better|close|like (?:him|her|them))\b"
     r"|\bno(?:body| one) (?:better|comes? close|touches)\b"
     r"|\bking of\b|\bqueen of\b|\bunmatched\b|\bunrivaled\b|\bunrivalled\b"
-    r"|\bunderrated\b|\boverrated\b",
+    r"|\bunderrated\b|\boverrated\b"
+    # Dec 16: broader net. "best drummer ever", "one of the finest", "the ultimate
+    # frontman", "a true legend", "my favourite", "nobody better"...
+    r"|\bbest\b[^.!?]{0,40}\b(?:ever|around|alive|in rock|in history|out there|on the planet)\b"
+    r"|\b(?:the|one of the) (?:finest|ultimate|top|most (?:talented|gifted|important|influential))\b"
+    r"|\b(?:true|real|absolute|total) (?:legend|icon|genius|god)s?\b|\bgod of\b|\bguitar god\b"
+    r"|\b(?:my|our|his|her) (?:all[- ]time )?fav(?:ou)?rite\b|\bone of my\b"
+    r"|\bno(?:body| one) (?:else )?(?:better|like (?:him|her|them))\b"
+    r"|\bbetter than\b|\bbeats? (?:any|every)\w*\b|\bin a league of\b|\bsecond to none\b"
+    r"|\bthe goat\b|\bthe man\b(?=[.!]|$)"
+    r"|\b(?:le|la|les) meilleur(?:e|s|es)?\b|\ble plus grand\b|\bla plus grande\b|\bl[ée]gende\b|\bg[ée]nie\b",
     re.I)
 
 
@@ -495,6 +507,8 @@ def run(page="DEADIKACE"):
                 elif room("replied", MAX_REPLIES_PER_RUN):
                     try:
                         reply(c["id"], token, text)
+                        print(f"[engage] Replied on '{title[:50]}': {c.get('message','')[:80]!r} -> {text!r}")
+                        record["reply"] = text
                         counts["replied"] += 1
                         replies_here += 1
                         record["action"] = "replied"

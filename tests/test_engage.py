@@ -128,3 +128,24 @@ class DailyCaps(Policy):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_ranking_claims_blocked():
+    import fb_engage as fe
+    bad = ["He's the best.", "Best drummer ever.", "One of the finest voices in rock.",
+           "A true legend.", "Guitar god for sure.", "My favourite band.", "Nobody better.",
+           "Better than Page if you ask me.", "Second to none.", "The greatest of them all.",
+           "Still the GOAT 🤘", "Unmatched tone.", "One of my all time picks.",
+           "Il est le meilleur."]
+    for t in bad:
+        assert fe.clean_reply(t) == "", t
+
+
+def test_neutral_replies_pass():
+    import fb_engage as fe
+    good = ["Double Live Gonzo proved he could play pretty well live back then.",
+            "Journey to the Center of the Mind is still a great psych rock tune.",
+            "Glad you enjoyed it.", "That one still holds up for a lot of people 🎸",
+            "Which album did you hear first?", "Seeing them in 78 must have been loud."]
+    for t in good:
+        assert fe.clean_reply(t) == t, t
