@@ -187,6 +187,20 @@
    "at": "2026-12-16T03:01:24+00:00",
    "category": "other",
    "liked": true
+  },
+  "1789389123188998_1769919158194787": {
+   "at": "2026-12-16T07:32:53+00:00",
+   "category": "opinion",
+   "liked": true,
+   "action": "replied",
+   "reply": "That drum beat still hits just as hard today."
+  },
+  "1789389123188998_1201361932856988": {
+   "at": "2026-12-16T07:33:43+00:00",
+   "category": "opinion",
+   "liked": true,
+   "action": "replied",
+   "reply": "Pure energy on that one, impossible to sit still."
   }
  },
  "pending": {
@@ -204,8 +218,8 @@
  "issue": 91,
  "daily": {
   "2026-12-16": {
-   "liked": 3,
-   "replied": 2,
+   "liked": 5,
+   "replied": 4,
    "hidden": 0
   }
  }
