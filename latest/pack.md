@@ -1,53 +1,37 @@
-# YouTube posts — 15 Dec 2026
+# YouTube posts — 16 Dec 2026
 
-## 1. 2026-12-15 16:00 (Paris) — birthday: Dave Clark
+## 1. 2026-12-16 15:00 (Paris) — news: Fleetwood Mac Reunite in Teaser for New Apple TV Doc The Chain
 
-Image: `01-1600-birthday.jpg`
-
-```
-The Dave Clark Five's legendary drummer turns 84 today!
-
-Dave Clark unseated the Beatles with the massive hit Glad All Over and led the first group to follow them to America. He famously steered his band to the Rock and Roll Hall of Fame.
-
-What's your favorite Dave Clark Five song?
-
-#DaveClark #rocknroll
-
-More details here: https://deadikace.com/artists/dave-clark/
-```
-
-## 2. 2026-12-15 17:00 (Paris) — news: Mick Jagger and Bruce Springsteen Cover Stones in NYC
-
-Image: `02-1700-news.jpg`
+Image: `01-1500-news.jpg`
 
 ```
-Mick Jagger and Bruce Springsteen stunned a small New York City crowd on Saturday when they shared the stage for an unannounced performance of Rolling Stones classics.
+Stevie Nicks, Lindsey Buckingham, and Mick Fleetwood have reunited in the studio for a new Apple TV documentary titled Fleetwood Mac: The Chain. 🤘
 
-The legendary duo appeared at Irving Plaza as part of an incredibly star-studded set hosted by a band featuring Chad Smith and Andrew Watt. Before the headliners took over, the night saw heavy hitters like Michael Stipe and Patti Smith deliver rare covers of iconic tracks by U2 and Elvis Presley. The marathon evening also featured members of Phish and Tedeschi Trucks Band joining forces for several high-energy rock staples.
-
-More details here: https://deadikace.com/mick-jagger-and-bruce-springsteen-cover-stones-in-nyc/
-```
-
-## 3. 2026-12-15 20:00 (Paris) — news: Fleetwood Mac Reunite in Teaser for New Apple TV Doc The Chain
-
-Image: `03-2000-news.jpg`
-
-```
-Stevie Nicks, Lindsey Buckingham, and Mick Fleetwood have reunited inside Los Angeles' Village Studios in the first teaser trailer for the upcoming Apple TV documentary Fleetwood Mac: The Chain. 🤘
-
-Directed by Frank Marshall, the definitive film features full cooperation from all remaining band members to trace their five-decade history. The project arrives to coincide with the 50th anniversary of their massive 1977 record, bringing together fresh interviews alongside rare archival footage.
+In the opening teaser clip released for the project, the trio returns to Village Studios in Los Angeles to reflect on their decades-long history and the recording space they built together. Directed by Frank Marshall, the definitive film features full cooperation from all remaining members and arrives to coincide with the 50th anniversary of their best-selling 1977 album Rumours.
 
 More details here: https://deadikace.com/fleetwood-mac-reunite-in-teaser-for-new-apple-tv-doc-the-chain/
 ```
 
-## 4. 2026-12-15 23:00 (Paris) — news: Journey Drummer Deen Castronovo Officially Leaves Band
+## 2. 2026-12-16 17:00 (Paris) — news: Mick Jagger and Bruce Springsteen Cover Stones in NYC
 
-Image: `04-2300-news.jpg`
+Image: `02-1700-news.jpg`
 
 ```
-Journey drummer Deen Castronovo has permanently exited the rock group following multiple health scares that disrupted their recent tour.
+Mick Jagger and Bruce Springsteen teamed up for a surprise performance of Rolling Stones classics during a star-studded New York City concert.
 
-The musician shared a public statement explaining that he needs to prioritize his well-being and loved ones moving forward. His departure follows a pair of mid-concert medical incidents in Tulsa and Boston that forced last-minute lineup changes and shortened setlists. The veteran percussionist first joined the stadium-fillers in 1998 and returned for a second stint six years ago.
+The packed crowd at Irving Plaza also witnessed unexpected appearances from Michael Stipe and Patti Smith during the night. The concert, led by Red Hot Chili Peppers drummer Chad Smith and guitarist Andrew Watt, featured explosive covers of rock staples alongside the headline-making collaborations.
+
+More details here: https://deadikace.com/mick-jagger-and-bruce-springsteen-cover-stones-in-nyc/
+```
+
+## 3. 2026-12-16 20:00 (Paris) — news: Journey Drummer Deen Castronovo Officially Leaves Band
+
+Image: `03-2000-news.jpg`
+
+```
+Longtime Journey drummer Deen Castronovo has permanently exited the group following a series of alarming medical scares that derailed their recent tour.
+
+The veteran percussionist issued a social media statement explaining that he needs to prioritize his personal life and relatives moving forward. His recent troubles included an unexpected onstage medical emergency in Tulsa and a subsequent health incident in Boston that forced the band to shorten their setlist. Castronovo first joined the classic rock outfit back in 1998 before returning for a second tenure in 2021.
 
 More details here: https://deadikace.com/journey-drummer-deen-castronovo-officially-leaves-band/
 ```
