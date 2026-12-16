@@ -1,25 +1,25 @@
 # Deadikace Reels
 
-## News: Nicko Mc Brain Details Retirement, UFOs and New Memoir
+## News: Journey Drummer Deen Castronovo Dead at 62
 
 Caption:
 
 ```
-Nicko McBrain looks back on his incredible journey with Iron Maiden and beyond. Did you read his new autobiography yet?
+The music world is mourning the loss of powerhouse drummer and vocalist Deen Castronovo. What is your favorite song featuring his vocals?
 
-#NickoMcBrain #IronMaiden #classicrock #metal
+#DeenCastronovo #Journey #BadEnglish #classicrock
 ```
 
-Link for the first comment: https://deadikace.com/nicko-mcbrain-details-retirement-ufos-and-new-memoir/
+Link for the first comment: https://deadikace.com/journey-drummer-deen-castronovo-dead-at-62/
 
-## Flashback: Tom Petty Intervened When Daughter Listened to Aerosmith
+## Flashback: Bruce Springsteen Jokes Spielberg's Jaws Ruined Jersey Shore Tradition
 
 Caption:
 
 ```
-Tom Petty had strong opinions about what his daughter listened to in her teens. What is the first album you ever bought?
+Steven Spielberg's classic film put a sudden stop to a favorite coastal tradition. Did you see Jaws in theaters back in 1975?
 
-#TomPetty #Aerosmith #classicrock #JimiHendrix
+#BruceSpringsteen #StevenSpielberg #classicrock #Jaws
 ```
 
-Link for the first comment: https://deadikace.com/when-tom-petty-stopped-his-daughter-from-playing-aerosmith/
+Link for the first comment: https://deadikace.com/bruce-springsteen-blames-jaws-for-ruining-naked-swimming/
