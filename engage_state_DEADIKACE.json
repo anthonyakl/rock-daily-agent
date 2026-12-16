@@ -168,6 +168,25 @@
    "liked": true,
    "action": "replied",
    "reply": "Absolute rock solid 🎸"
+  },
+  "1789389123188998_2384072125761759": {
+   "at": "2026-12-16T03:00:12+00:00",
+   "category": "memory",
+   "liked": true,
+   "action": "replied",
+   "reply": "Nothing beats seeing them live back then"
+  },
+  "1789389123188998_1171379618976582": {
+   "at": "2026-12-16T03:00:54+00:00",
+   "category": "opinion",
+   "liked": true,
+   "action": "replied",
+   "reply": "Great tune 🎸"
+  },
+  "1789389123188998_1688091222717630": {
+   "at": "2026-12-16T03:01:24+00:00",
+   "category": "other",
+   "liked": true
   }
  },
  "pending": {
@@ -185,8 +204,8 @@
  "issue": 91,
  "daily": {
   "2026-12-16": {
-   "liked": 0,
-   "replied": 0,
+   "liked": 3,
+   "replied": 2,
    "hidden": 0
   }
  }
