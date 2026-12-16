@@ -208,6 +208,11 @@
    "liked": true,
    "reply": "Hard to beat that one. Holding onto original vinyl is pretty cool 🎸",
    "action": "replied"
+  },
+  "1790868126374431_2123527218297687": {
+   "at": "2026-12-16T21:57:31+00:00",
+   "category": "compliment",
+   "liked": true
   }
  },
  "pending": {},
@@ -215,7 +220,7 @@
  "issue": 91,
  "daily": {
   "2026-12-16": {
-   "liked": 6,
+   "liked": 7,
    "replied": 5,
    "hidden": 0
   }
