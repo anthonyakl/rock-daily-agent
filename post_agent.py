@@ -3558,11 +3558,24 @@ PREVIEW_DIR = "post_preview"
 
 
 def pick_images(images, pick):
-    """1-based picks from collect_article_images order; unknown numbers ignored."""
+    """
+    1-based picks from collect_article_images order, or direct image URLs
+    from deadikace.com uploads (when the scraped page misses a photo).
+    Unknown numbers and other hosts are ignored.
+    """
     out = []
     for part in re.split(r"[,+ ]+", pick or ""):
         if part.isdigit() and 1 <= int(part) <= len(images):
             out.append(images[int(part) - 1])
+        elif part.startswith("https://deadikace.com/wp-content/uploads/"):
+            data = download_image(part)
+            if not data:
+                print(f"[image] Could not download {part[:100]}")
+                continue
+            with Image.open(BytesIO(data)) as im:
+                w, h = im.size
+            out.append({"bytes": data, "url": part, "width": w, "height": h,
+                        "orientation": classify_orientation(w, h)})
     return out
 
 
@@ -4088,7 +4101,7 @@ def choose_manual_deadikace_article(url, posted):
         "https", "deadikace.com", parsed.path or "/", "", parsed.query, ""
     ))
 
-    if normalized_url in posted or url in posted:
+    if (normalized_url in posted or url in posted) and not PREVIEW_ONLY:
         raise RuntimeError(
             "This exact Deadikace article URL is already in the Deadikace posting history. "
             "Nothing was posted to avoid an accidental duplicate."
@@ -4294,7 +4307,10 @@ def write_preview(article, caption):
             print(f"[preview] option {opt!r} failed: {e}")
             continue
         if img:
-            name = "visual_" + (opt.strip().replace(",", "+") or "default") + ".jpg"
+            label = "+".join(
+                (p.rsplit("/", 1)[-1].rsplit(".", 1)[0][-12:] if p.startswith("http") else p)
+                for p in re.split(r"[,+ ]+", opt.strip()) if p)
+            name = "visual_" + (label or "default") + ".jpg"
             with open(os.path.join(PREVIEW_DIR, name), "wb") as f:
                 f.write(img)
             print(f"[preview] wrote {name}")
