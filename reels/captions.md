@@ -1,25 +1,25 @@
 # Deadikace Reels
 
-## News: Journey Drummer Deen Castronovo Dead at 62
+## News: Axl Rose Involved in Lobby Confrontation with Fan in Sydney
 
 Caption:
 
 ```
-The music world is mourning the loss of powerhouse drummer and vocalist Deen Castronovo. What is your favorite song featuring his vocals?
+Axl Rose had a rare public altercation with a fan in a Sydney hotel lobby. What do you think set him off?
 
-#DeenCastronovo #Journey #BadEnglish #classicrock
+#AxlRose #GunsNRoses #classicrock
 ```
 
-Link for the first comment: https://deadikace.com/journey-drummer-deen-castronovo-dead-at-62/
+Link for the first comment: https://deadikace.com/axl-rose-involved-in-lobby-confrontation-with-fan-in-sydney/
 
-## Flashback: Bruce Springsteen Jokes Spielberg's Jaws Ruined Jersey Shore Tradition
+## Flashback: Pete Townshend Wants Lunch With Jimmy Page After Re-Listening to Led Zeppelin
 
 Caption:
 
 ```
-Steven Spielberg's classic film put a sudden stop to a favorite coastal tradition. Did you see Jaws in theaters back in 1975?
+Pete Townshend admits his past reluctance toward Led Zeppelin came from direct competition. Did you listen to both bands back in the day?
 
-#BruceSpringsteen #StevenSpielberg #classicrock #Jaws
+#PeteTownshend #JimmyPage #LedZeppelin #TheWho #classicrock
 ```
 
-Link for the first comment: https://deadikace.com/bruce-springsteen-blames-jaws-for-ruining-naked-swimming/
+Link for the first comment: https://deadikace.com/pete-townshend-admits-hes-trying-to-set-up-lunch-with-jimmy-page/
