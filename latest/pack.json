@@ -1,27 +1,38 @@
 {
-  "made_at": "2026-12-17T12:39+01:00",
+  "made_at": "2026-12-17T17:39+01:00",
   "posts": [
+    {
+      "key": "bday:paul-rodgers:2026",
+      "kind": "birthday",
+      "title": "Paul Rodgers",
+      "url": "https://deadikace.com/artists/paul-rodgers/",
+      "n": 1,
+      "when": "2026-12-17 18:30",
+      "timezone": "Europe/Paris",
+      "image": "01-1830-birthday.jpg",
+      "text": "Paul Rodgers turns 77 today!\n\nCo-writing the massive international radio smash All Right Now cemented Paul Rodgers as one of rock's most powerful and enduring vocal forces across decades of legendary performances.\n\nWhat's your favorite Free song?\n\n#PaulRodgers #rocknroll\n\nMore details here: https://deadikace.com/artists/paul-rodgers/"
+    },
     {
       "key": "https://deadikace.com/journey-drummer-deen-castronovo-dead-at-62/",
       "kind": "news",
       "title": "Journey Drummer Deen Castronovo Dead at 62",
       "url": "https://deadikace.com/journey-drummer-deen-castronovo-dead-at-62/",
-      "n": 1,
-      "when": "2026-12-17 15:00",
+      "n": 2,
+      "when": "2026-12-17 20:00",
       "timezone": "Europe/Paris",
-      "image": "01-1500-news.jpg",
-      "text": "Journey drummer and vocalist Deen Castronovo has died at the age of 62 following a medical emergency at a stadium in Arizona. 🕯️\n\nThe musician was reportedly performing at a private event when emergency crews were called to the venue clubhouse, though authorities have found no evidence of foul play. This tragedy comes just days after Castronovo announced his permanent departure from the band to prioritize his health and family. Founding guitarist Neal Schon paid tribute to his longtime collaborator, recalling the exact moment he first heard the drummer playing through a studio wall decades ago.\n\nMore details here: https://deadikace.com/journey-drummer-deen-castronovo-dead-at-62/"
+      "image": "02-2000-news.jpg",
+      "text": "Journey drummer and powerhouse vocalist Deen Castronovo has died at the age of 62 following a medical emergency at a private event in Arizona. 🕯️\n\nThe tragic news arrives just days after the musician officially announced his permanent departure from the band to focus on his health and family, following an earlier exit from their Final Frontier tour in November. Guitarist Neal Schon shared a heartfelt social media tribute to his longtime bandmate and brother, recalling the moment they first met in a California recording studio over thirty years ago. Authorities stated there was no indication of foul play, while an official cause of death remains pending.\n\nMore details here: https://deadikace.com/journey-drummer-deen-castronovo-dead-at-62/"
     },
     {
       "key": "https://deadikace.com/axl-rose-involved-in-lobby-confrontation-with-fan-in-sydney/",
       "kind": "news",
       "title": "Axl Rose Involved in Lobby Confrontation with Fan in Sydney",
       "url": "https://deadikace.com/axl-rose-involved-in-lobby-confrontation-with-fan-in-sydney/",
-      "n": 2,
-      "when": "2026-12-17 17:00",
+      "n": 3,
+      "when": "2026-12-17 23:00",
       "timezone": "Europe/Paris",
-      "image": "02-1700-news.jpg",
-      "text": "Axl Rose was filmed in a heated confrontation with a fan in a Sydney hotel lobby following the latest leg of the Guns N’ Roses 2026 World Tour.\n\nWhile initially posing for a photograph, the singer abruptly pulled away and shouted a stern warning at the individual before heading toward a waiting vehicle. The footage captures the specific exchange between the two, though it remains unclear exactly what the fan did to trigger the singer's sudden anger. This rare public outburst comes as the band prepares for their final stadium performance in New Zealand.\n\nMore details here: https://deadikace.com/axl-rose-involved-in-lobby-confrontation-with-fan-in-sydney/"
+      "image": "03-2300-news.jpg",
+      "text": "Guns N’ Roses frontman Axl Rose was caught on camera snapping at a fan during a heated hotel lobby confrontation in Sydney.\n\nThe incident occurred following the band's massive run of stadium shows on their current global trek. Newly surfaced video footage shows the singer abruptly pulling away from a photograph before shouting a warning at the individual involved. Representatives for the group have not yet issued a statement regarding the altercation, leaving the exact catalyst for the outburst undisclosed.\n\nMore details here: https://deadikace.com/axl-rose-involved-in-lobby-confrontation-with-fan-in-sydney/"
     }
   ]
 }
