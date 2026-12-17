@@ -219,6 +219,13 @@
    "category": "opinion",
    "reply": "That's a pretty rough take on a guy who sold millions of records.",
    "action": "replied"
+  },
+  "1791787499615827_1801548997585688": {
+   "at": "2026-12-17T13:59:58+00:00",
+   "category": "compliment",
+   "liked": true,
+   "reply": "Tragic loss for sure.",
+   "action": "replied"
   }
  },
  "pending": {},
@@ -226,8 +233,8 @@
  "issue": 91,
  "daily": {
   "2026-12-17": {
-   "liked": 0,
-   "replied": 1,
+   "liked": 1,
+   "replied": 2,
    "hidden": 0
   }
  }
