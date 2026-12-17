@@ -1,49 +1,5 @@
 {
   "days": {
-    "2026-11-26": {
-      "decisions": {
-        "jean-terrell": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "R&B/Soul singer for The Supremes; genre and fame don't meet rock page criteria.",
-          "rmn": false
-        },
-        "jim-sundquist": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Member of The Fendermen; fame level too low for these specific audiences.",
-          "rmn": false
-        },
-        "john-mcvie": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Living legend, namesake of Fleetwood Mac and Bluesbreakers member. Perfect for both pages.",
-          "rmn": true
-        },
-        "phil-humphrey": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Member of The Fendermen; fame level too low for these specific audiences.",
-          "rmn": false
-        },
-        "tina-turner": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "The Queen of Rock 'n' Roll. A household name icon who fits tribute criteria.",
-          "rmn": true
-        }
-      },
-      "failed": [],
-      "plan": [
-        "john-mcvie",
-        "tina-turner"
-      ],
-      "planned_at": "2026-11-26T11:59:03.053673",
-      "posted": [
-        "john-mcvie",
-        "tina-turner"
-      ]
-    },
     "2026-11-27": {
       "decisions": {
         "al-jackson": {
@@ -1159,15 +1115,91 @@
       ],
       "planned_at": "2026-12-16T11:58:50.922941",
       "posted": []
+    },
+    "2026-12-17": {
+      "decisions": {
+        "art-neville": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "New Orleans funk/rock legend; recognized for Neville Brothers and The Meters.",
+          "rmn": true
+        },
+        "carlton-barrett": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Influential reggae drummer but genre and fame level do not meet requirements.",
+          "rmn": false
+        },
+        "dave-dee": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Frontman of 60s British pop-rock hitmakers; fits RMN's looser criteria.",
+          "rmn": true
+        },
+        "eddie-kendricks": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous Temptations lead; fits RMN pop-rock/soul scope but not Deadikace rock focus.",
+          "rmn": true
+        },
+        "jim-bonfanti": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Drummer for power-pop pioneers The Raspberries; fame level 3 for RMN.",
+          "rmn": true
+        },
+        "paul-butterfield": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Highly influential blues-rock pioneer, but deceased and not a fame-5 icon.",
+          "rmn": true
+        },
+        "paul-rodgers": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Legendary voice of Free and Bad Company; central classic rock figure.",
+          "rmn": true
+        },
+        "wanda-hutchison": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Member of The Emotions; pure R&B/soul genre is excluded.",
+          "rmn": false
+        }
+      },
+      "failed": [
+        "paul-rodgers",
+        "paul-butterfield",
+        "eddie-kendricks"
+      ],
+      "plan": [
+        "paul-rodgers",
+        "paul-butterfield",
+        "eddie-kendricks",
+        "art-neville",
+        "jim-bonfanti"
+      ],
+      "planned_at": "2026-12-17T17:28:43.781889",
+      "posted": [
+        "art-neville"
+      ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "remembering",
   "log": {
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
       "opener": "turns_today",
       "post_id": "126970343838153_122284169522060884",
       "posted_at": "2026-11-05T05:44:48.207623"
+    },
+    "art-neville:2026": {
+      "artist": "Art Neville",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/7/70/Art_Neville_-_The_funky_Meters.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "opener": "remembering",
+      "post_id": "126970343838153_122290642484060884",
+      "posted_at": "2026-12-17T17:35:21.178504",
+      "slot": "2026-12-17 18:30"
     },
     "barry-goudreau:2026": {
       "artist": "Barry Goudreau",
