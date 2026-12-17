@@ -3300,6 +3300,11 @@ def _fit_photo_keep_people(image, width, height, zoom=1.0):
 
     window_w = image.height * box_ratio  # source pixels visible in a cover crop
     faces = _detect_faces(image)
+    if len(faces) >= 2:
+        # Face detection misses people (glasses, beards, profiles): with a
+        # group, never gamble on a crop.
+        print(f"[image] {len(faces)} faces — showing the whole photo")
+        return _contain_on_blur(image, width, height)
     if faces:
         left = min(x - 0.25 * w for x, y, w, h in faces)
         right = max(x + 1.25 * w for x, y, w, h in faces)
