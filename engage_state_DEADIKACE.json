@@ -226,6 +226,13 @@
    "liked": true,
    "reply": "Tragic loss for sure.",
    "action": "replied"
+  },
+  "1791787499615827_1162640566254845": {
+   "at": "2026-12-17T18:42:51+00:00",
+   "category": "compliment",
+   "liked": true,
+   "reply": "He left quite a mark on those albums.",
+   "action": "replied"
   }
  },
  "pending": {},
@@ -233,8 +240,8 @@
  "issue": 91,
  "daily": {
   "2026-12-17": {
-   "liked": 1,
-   "replied": 2,
+   "liked": 2,
+   "replied": 3,
    "hidden": 0
   }
  }
