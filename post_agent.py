@@ -3048,6 +3048,7 @@ def collect_article_images(article_url, max_candidates=6):
             continue
         results.append({
             "bytes": img_bytes,
+            "url": src,
             "width": w,
             "height": h,
             "orientation": classify_orientation(w, h),
@@ -3248,15 +3249,83 @@ def _save_jpeg(image, quality=92):
     return buf.getvalue()
 
 
+def _detect_faces(image):
+    """Face boxes (x, y, w, h) in image pixels; [] when OpenCV is unavailable."""
+    try:
+        import cv2
+        import numpy as np
+    except ImportError:
+        return []
+    try:
+        small = image.copy()
+        scale = 1.0
+        if small.width > 1200:
+            scale = 1200 / small.width
+            small = small.resize((1200, round(small.height * scale)))
+        gray = cv2.cvtColor(np.array(small), cv2.COLOR_RGB2GRAY)
+        cascade = cv2.CascadeClassifier(
+            cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+        min_side = max(24, small.height // 12)
+        found = cascade.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=6,
+                                         minSize=(min_side, min_side))
+        return [tuple(int(v / scale) for v in f) for f in found]
+    except Exception as e:
+        print(f"[image] Face detection skipped: {e}")
+        return []
+
+
+def _contain_on_blur(image, width, height):
+    """Whole photo, fitted inside the box, over a blurred darkened copy of itself."""
+    bg = _crop_to_box(image, max(1, width // 4), max(1, height // 4))
+    bg = bg.filter(ImageFilter.GaussianBlur(8)).resize((width, height), Image.LANCZOS)
+    bg = Image.blend(bg, Image.new("RGB", bg.size, (0, 0, 0)), 0.45)
+    scale = min(width / image.width, height / image.height)
+    fg = image.resize((max(1, round(image.width * scale)), max(1, round(image.height * scale))),
+                      Image.LANCZOS)
+    bg.paste(fg, ((width - fg.width) // 2, (height - fg.height) // 2))
+    return bg
+
+
+def _fit_photo_keep_people(image, width, height, zoom=1.0):
+    """
+    Like _crop_to_box, but never cuts people out of a wide photo.
+    Dec 2026: the Jagger/Springsteen post lost two of the three artists to a
+    centre crop. A wide photo is now cropped around the detected faces when
+    they all fit, otherwise shown whole over a blurred background.
+    """
+    box_ratio = width / height
+    ratio = image.width / image.height
+    if ratio <= box_ratio * 1.12:
+        return _crop_to_box(image, width, height, zoom)
+
+    window_w = image.height * box_ratio  # source pixels visible in a cover crop
+    faces = _detect_faces(image)
+    if faces:
+        left = min(x - 0.25 * w for x, y, w, h in faces)
+        right = max(x + 1.25 * w for x, y, w, h in faces)
+        if right - left <= window_w * 0.92:
+            centre = (left + right) / 2
+            x0 = min(max(0, centre - window_w / 2), image.width - window_w)
+            crop = image.crop((round(x0), 0, round(x0 + window_w), image.height))
+            print(f"[image] Cropped around {len(faces)} face(s)")
+            return crop.resize((width, height), Image.LANCZOS)
+        print(f"[image] {len(faces)} faces spread too wide to crop — showing the whole photo")
+        return _contain_on_blur(image, width, height)
+    if ratio > box_ratio * 1.45:
+        print("[image] Very wide photo, no faces found — showing the whole photo")
+        return _contain_on_blur(image, width, height)
+    return _crop_to_box(image, width, height, zoom)
+
+
 def make_deadikace_template_a(image_bytes):
     """
     Deadikace-only single-horizontal layout. The supplied A frame's photo
-    band is filled exactly; a small zoom crops the sides like the existing
-    Rock Music News horizontal treatment.
+    band is filled; wide group photos keep every person (see
+    _fit_photo_keep_people).
     """
     image = Image.open(BytesIO(image_bytes)).convert("RGB")
     left, top, right, bottom = DEADIKACE_TEMPLATE_A_BOX
-    photo = _crop_to_box(image, right - left, bottom - top, zoom=1.06)
+    photo = _fit_photo_keep_people(image, right - left, bottom - top, zoom=1.06)
     return _save_jpeg(
         _render_deadikace_template(photo, DEADIKACE_TEMPLATE_A_PATH, DEADIKACE_TEMPLATE_A_BOX)
     )
@@ -3306,7 +3375,7 @@ def make_deadikace_template_b(image_bytes):
     """Deadikace-only single-square layout inside frame B."""
     image = Image.open(BytesIO(image_bytes)).convert("RGB")
     left, top, right, bottom = DEADIKACE_TEMPLATE_B_BOX
-    photo = _crop_to_box(image, right - left, bottom - top)
+    photo = _fit_photo_keep_people(image, right - left, bottom - top)
     return _save_jpeg(
         _render_deadikace_template(photo, DEADIKACE_TEMPLATE_B_PATH, DEADIKACE_TEMPLATE_B_BOX)
     )
@@ -3482,21 +3551,50 @@ def choose_image_layout(images, target_page=None):
     return None, []
 
 
-def select_post_image(article_url):
+IMAGE_PICK = os.environ.get("IMAGE_PICK", "").strip()          # e.g. "2" or "2,1"
+PREVIEW_ONLY = os.environ.get("PREVIEW_ONLY", "").strip().lower() in ("1", "true", "yes")
+CAPTION_OVERRIDE = os.environ.get("CAPTION_OVERRIDE", "").strip()
+PREVIEW_DIR = "post_preview"
+
+
+def pick_images(images, pick):
+    """1-based picks from collect_article_images order; unknown numbers ignored."""
+    out = []
+    for part in re.split(r"[,+ ]+", pick or ""):
+        if part.isdigit() and 1 <= int(part) <= len(images):
+            out.append(images[int(part) - 1])
+    return out
+
+
+def select_post_image(article_url, pick="", images=None):
     """
     Builds the Facebook post image according to the layout rules in
     choose_image_layout(). Images from related-post / latest-post /
     sidebar widgets are already excluded by collect_article_images().
+    `pick` ("2", "2,1") forces which article photos are used.
     """
     if not article_url:
         return None
-    print(f"[image] Scanning article for images: {article_url[:80]}")
-    images = collect_article_images(article_url)
+    if images is None:
+        print(f"[image] Scanning article for images: {article_url[:80]}")
+        images = collect_article_images(article_url)
     if not images:
         print("[image] No usable images found")
         return None
+    if pick:
+        picked = pick_images(images, pick)
+        if picked:
+            print(f"[image] Using article photo(s) {pick} as requested")
+            images = picked
 
     layout, chosen = choose_image_layout(images)
+    if pick and len(images) == 2 and len(chosen) == 1:
+        # Two photos explicitly requested: always make the collage.
+        chosen = images[:2]
+        layout = "deadikace_template_c" if is_deadikace_target() else "horizontal_collage"
+        if images[0]["orientation"] != "horizontal" and images[1]["orientation"] != "horizontal":
+            layout = "deadikace_template_c" if is_deadikace_target() else "vertical_fill"
+            chosen = images[:1]
 
     if layout == "vertical_fill":
         im = chosen[0]
@@ -4091,7 +4189,11 @@ def main():
     article_url = article["url"]
     source_name = article["source"]
 
-    caption = generate_caption(article)
+    if CAPTION_OVERRIDE:
+        caption = CAPTION_OVERRIDE.replace("\\n", "\n")
+        print("[manual] Using the approved caption as given")
+    else:
+        caption = generate_caption(article)
     if not caption:
         raise RuntimeError(
             "Caption generation failed on every attempt — aborting. Nothing was "
@@ -4099,7 +4201,12 @@ def main():
             "previous one published the raw scraped headline."
         )
 
-    caption = finalise_caption(caption, source_name, article)
+    if not CAPTION_OVERRIDE:
+        caption = finalise_caption(caption, source_name, article)
+
+    if PREVIEW_ONLY:
+        write_preview(article, caption)
+        return
 
     print("\n── CAPTION ────────────────────────────────────────")
     print(caption)
@@ -4107,7 +4214,7 @@ def main():
     print(f"Source: {source_name}")
     print("──────────────────────────────────────────────────\n")
 
-    image = select_post_image(article_url)
+    image = select_post_image(article_url, IMAGE_PICK)
     if not image:
         print("[agent] No article image found — using branded placeholder")
         if is_deadikace_target():
@@ -4148,6 +4255,50 @@ def main():
         commit_posted_history(TARGET_PAGE)  # raises loudly on failure
 
     print("[agent] Done ✓")
+
+
+def write_preview(article, caption):
+    """
+    PREVIEW_ONLY: render the caption and image options without posting.
+    Writes post_preview/: caption.txt, photos.jpg (numbered article photos),
+    and one visual per option: default, each single photo, and 1+2 collage
+    (or exactly IMAGE_PICK options separated by ';').
+    """
+    os.makedirs(PREVIEW_DIR, exist_ok=True)
+    url = article["url"]
+    with open(os.path.join(PREVIEW_DIR, "caption.txt"), "w", encoding="utf-8") as f:
+        f.write(caption + "\n\nArticle: " + url + "\n")
+    images = collect_article_images(url)
+    print(f"[preview] {len(images)} usable article photo(s)")
+    for i, im in enumerate(images, 1):
+        print(f"[preview] photo {i}: {im.get('url', '')[:120]} ({im['width']}x{im['height']}, {im['orientation']})")
+    if images:
+        thumbs = []
+        for i, im in enumerate(images, 1):
+            t = Image.open(BytesIO(im["bytes"])).convert("RGB")
+            t.thumbnail((360, 360))
+            cell = Image.new("RGB", (380, 420), (20, 20, 20))
+            cell.paste(t, ((380 - t.width) // 2, 50))
+            ImageDraw.Draw(cell).text((12, 10), f"PHOTO {i}", fill=(255, 255, 255))
+            thumbs.append(cell)
+        sheet = Image.new("RGB", (380 * len(thumbs), 420))
+        for i, c in enumerate(thumbs):
+            sheet.paste(c, (380 * i, 0))
+        sheet.save(os.path.join(PREVIEW_DIR, "photos.jpg"), quality=88)
+    options = [o for o in IMAGE_PICK.split(";") if o.strip()] if IMAGE_PICK else (
+        [""] + [str(i) for i in range(1, min(len(images), 3) + 1)] + (["2,1"] if len(images) >= 2 else []))
+    for opt in options:
+        try:
+            img = select_post_image(url, opt.strip(), images=images)
+        except Exception as e:
+            print(f"[preview] option {opt!r} failed: {e}")
+            continue
+        if img:
+            name = "visual_" + (opt.strip().replace(",", "+") or "default") + ".jpg"
+            with open(os.path.join(PREVIEW_DIR, name), "wb") as f:
+                f.write(img)
+            print(f"[preview] wrote {name}")
+    print("\n── PREVIEW CAPTION ──\n" + caption)
 
 
 if __name__ == "__main__":

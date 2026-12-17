@@ -29,6 +29,18 @@ on:
         description: "Set automatically by the slot trigger (HH:MM French time). Leave empty."
         required: false
         type: string
+      image_pick:
+        description: "Optional article photo number(s): 2 = photo 2 only, 2,1 = collage. In preview, options split by ;"
+        required: false
+        type: string
+      preview:
+        description: "true = render caption + visuals to the post-previews branch, do NOT post"
+        required: false
+        type: string
+      caption:
+        description: "Optional approved caption to post exactly as written"
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -52,7 +64,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - run: pip install requests Pillow beautifulsoup4
+      - run: pip install requests Pillow beautifulsoup4 numpy "opencv-python-headless<5"
 
       - name: Post one Deadikace article
         run: python -u post_agent.py
@@ -70,11 +82,27 @@ jobs:
           POST_KIND: "news"
           SCHEDULE_SLOT: ${{ github.event.inputs.slot || '' }}
           MANUAL_ARTICLE_URL:      ${{ github.event.inputs.article_url || '' }}
+          IMAGE_PICK:              ${{ github.event.inputs.image_pick || '' }}
+          PREVIEW_ONLY:            ${{ github.event.inputs.preview || '' }}
+          CAPTION_OVERRIDE:        ${{ github.event.inputs.caption || '' }}
+
+      - name: Save preview
+        if: github.event.inputs.preview == 'true'
+        run: |
+          slug=$(basename "${{ github.event.inputs.article_url }}")
+          mkdir -p /tmp/pv && cp -r post_preview/. /tmp/pv/
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git fetch origin post-previews || true
+          git checkout -B post-previews origin/post-previews 2>/dev/null || git checkout --orphan post-previews
+          git rm -rq --cached . >/dev/null 2>&1 || true
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name previews -exec rm -rf {} +
+          rm -rf "previews/$slug" && mkdir -p "previews/$slug" && cp -r /tmp/pv/. "previews/$slug/"
+          git add previews && git commit -qm "preview $slug" && git push -q origin post-previews
 
       # Likes / replies / hides on the Deadikace page's comments (fb_engage.py).
       # Runs after every news slot; low caps and spacing keep it human-paced.
       - name: Comment engagement (Deadikace)
-        if: always() && github.event.inputs.article_url == ''
+        if: always() && github.event.inputs.article_url == '' && github.event.inputs.preview != 'true'
         run: python -u fb_engage.py
         env:
           GEMINI_API_KEY:          ${{ secrets.GEMINI_API_KEY }}
