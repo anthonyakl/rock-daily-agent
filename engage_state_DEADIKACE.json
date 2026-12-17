@@ -213,6 +213,12 @@
    "at": "2026-12-16T21:57:31+00:00",
    "category": "compliment",
    "liked": true
+  },
+  "1789389123188998_3795667597266512": {
+   "at": "2026-12-17T06:47:02+00:00",
+   "category": "opinion",
+   "reply": "That's a pretty rough take on a guy who sold millions of records.",
+   "action": "replied"
   }
  },
  "pending": {},
@@ -221,7 +227,7 @@
  "daily": {
   "2026-12-17": {
    "liked": 0,
-   "replied": 0,
+   "replied": 1,
    "hidden": 0
   }
  }
