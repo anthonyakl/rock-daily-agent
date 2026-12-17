@@ -1,10 +1,4 @@
 {
- "https://deadikace.com/zz-top-announce-first-uk-tour-dates-since-frank-beards-passing/": {
-  "score": 8,
-  "artist": "ZZ Top",
-  "reason": "Legendary band touring following the death of a founding member.",
-  "at": "2026-12-15T02:58:22"
- },
  "https://deadikace.com/metallica-inducted-into-california-hall-of-fame/": {
   "score": 1,
   "artist": "Metallica",
@@ -28,5 +22,11 @@
   "artist": "Axl Rose",
   "reason": "High-stakes drama and confrontation involving a household-name rock legend.",
   "at": "2026-12-16T13:58:46"
+ },
+ "https://deadikace.com/journey-drummer-deen-castronovo-dead-at-62/": {
+  "score": 10,
+  "artist": "Journey",
+  "reason": "Sudden death of a major classic rock band member.",
+  "at": "2026-12-17T22:00:42"
  }
 }
