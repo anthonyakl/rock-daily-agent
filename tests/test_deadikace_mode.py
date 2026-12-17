@@ -750,3 +750,22 @@ class Evergreen(unittest.TestCase):
 
     def test_caption_prompt_marks_archive_story(self):
         self.assertIn("ARCHIVE STORY", agent.EVERGREEN_CAPTION_NOTE)
+
+
+def test_death_is_never_same_story_as_older_news():
+    import post_agent as pa
+    assert not pa.same_story("Journey Drummer Deen Castronovo Dead at 62",
+                             "Journey Drummer Deen Castronovo Officially Leaves Band")
+    assert not pa.same_story("Ozzy Osbourne Hospitalized After Fall",
+                             "Ozzy Osbourne Announces Final Show Details")
+    assert pa.same_story("Journey Drummer Deen Castronovo Dead at 62",
+                         "Journey Drummer Deen Castronovo Dies at 62")
+    assert pa.same_story("Journey Drummer Deen Castronovo Officially Leaves Band",
+                         "Deen Castronovo Officially Leaves Journey")
+
+
+def test_fresh_article_age_not_negative():
+    from datetime import datetime, timedelta, timezone
+    import post_agent as pa
+    soon = datetime.now(timezone.utc) + timedelta(hours=1)
+    assert pa._article_age_days(soon) == 0.0

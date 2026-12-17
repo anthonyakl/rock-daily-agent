@@ -1119,6 +1119,23 @@ def headline_subject_entities(title):
     }
 
 
+# A death, arrest, hospitalisation, etc. is always a NEW story, even when the
+# headline shares most words with an older one about the same person
+# ("Journey Drummer Deen Castronovo Dead at 62" vs "... Officially Leaves Band").
+EVENT_CLASSES = {
+    "death": re.compile(r"\b(?:dead|dies|died|death|passed away|passes away|killed|r\.?i\.?p|funeral|tribute to the late|obituary)\b", re.I),
+    "health": re.compile(r"\b(?:hospitali[sz]ed|stroke|heart attack|cancer|surgery|diagnos\w*|medical emergency|collapses?)\b", re.I),
+    "legal": re.compile(r"\b(?:arrested|charged|sued|lawsuit|court|jail|prison|sentenced)\b", re.I),
+    "lineup": re.compile(r"\b(?:leaves|quits|fired|departs?|joins|replace[sd]?|rejoins|exit)\b", re.I),
+    "reunion": re.compile(r"\b(?:reunite[sd]?|reunion)\b", re.I),
+}
+
+
+def story_event_classes(title):
+    t = _ascii_fold(title or "")
+    return {name for name, rx in EVENT_CLASSES.items() if rx.search(t)}
+
+
 def same_story(title_a, title_b):
     """
     True when two headlines describe the SAME underlying news event, even
@@ -1144,7 +1161,15 @@ def same_story(title_a, title_b):
         return False
 
     containment = len(shared) / min(len(tokens_a), len(tokens_b))
-    return containment >= STORY_SIMILARITY_THRESHOLD
+    if containment < STORY_SIMILARITY_THRESHOLD:
+        return False
+
+    ev_a, ev_b = story_event_classes(title_a), story_event_classes(title_b)
+    if ("death" in ev_a) != ("death" in ev_b):
+        return False
+    if ev_a and ev_b and not (ev_a & ev_b):
+        return False
+    return True
 
 
 def is_duplicate_story(title, posted, within_days=STORY_DEDUP_DAYS):
@@ -1216,7 +1241,7 @@ def _fetch_deadikace_posts(public=False):
         params = {
             "per_page": 30,
             "categories": category_id,
-            "_fields": "link,title,date,excerpt,content,slug",
+            "_fields": "link,title,date,date_gmt,excerpt,content,slug",
         }
         r = requests.get(
             endpoint,
@@ -1461,12 +1486,19 @@ def fetch_article_details(url, max_chars=1500):
                 "html.parser",
             ).get_text(" ", strip=True)
         )
+        # WordPress "date" is Paris local time with no offset; on the UTC runner
+        # that made a fresh article look up to 2 hours in the FUTURE (negative
+        # age), so it was dropped as "outside 5 days" in its first slot.
+        # date_gmt is UTC: use it with an explicit timezone.
+        raw_gmt = cached_post.get("date_gmt")
         raw_date = cached_post.get("date")
-        if raw_date:
-            try:
+        try:
+            if raw_gmt:
+                pub_date = datetime.fromisoformat(raw_gmt.replace("Z", "")[:19]).replace(tzinfo=timezone.utc)
+            elif raw_date:
                 pub_date = datetime.fromisoformat(raw_date.replace("Z", "+00:00"))
-            except ValueError:
-                pass
+        except ValueError:
+            pass
         rendered = (
             (cached_post.get("content") or {}).get("rendered")
             or (cached_post.get("excerpt") or {}).get("rendered", "")
@@ -1546,7 +1578,11 @@ def _article_age_days(pub_date):
     if not pub_date:
         return None
     now = datetime.now(pub_date.tzinfo) if pub_date.tzinfo else datetime.now()
-    return (now - pub_date).total_seconds() / 86400
+    age = (now - pub_date).total_seconds() / 86400
+    # A few hours "in the future" is a timezone mismatch, not a bad date.
+    if -0.25 < age < 0:
+        age = 0.0
+    return age
 
 
 # ── Story scoring ──────────────────────────────────────────────────────────
@@ -2080,7 +2116,7 @@ def evergreen_candidates(limit=60):
         "per_page": limit, "orderby": "date",
         "before": (now - timedelta(days=EVERGREEN_MIN_AGE_DAYS)).strftime("%Y-%m-%dT%H:%M:%S"),
         "after": (now - timedelta(days=EVERGREEN_MAX_AGE_DAYS)).strftime("%Y-%m-%dT%H:%M:%S"),
-        "_fields": "link,title,date,excerpt",
+        "_fields": "link,title,date,date_gmt,excerpt",
     }
     try:
         r = requests.get(f"{DEADIKACE_PUBLIC_API_BASE_URL}/wp-json/wp/v2/posts", params=params,
