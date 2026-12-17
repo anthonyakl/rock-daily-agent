@@ -1,49 +1,5 @@
 {
   "days": {
-    "2026-11-26": {
-      "decisions": {
-        "jean-terrell": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Soul/R&B singer for The Supremes; genres do not fit the rock-focused criteria.",
-          "rmn": false
-        },
-        "jim-sundquist": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Member of The Fendermen; fame level too low for these specific pages.",
-          "rmn": false
-        },
-        "john-mcvie": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Legendary Fleetwood Mac bassist and co-founder; central to classic rock and blues rock.",
-          "rmn": true
-        },
-        "phil-humphrey": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Member of The Fendermen; fame level too low for these specific pages.",
-          "rmn": false
-        },
-        "tina-turner": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "The Queen of Rock 'n' Roll; a household name icon and legendary performer.",
-          "rmn": true
-        }
-      },
-      "failed": [],
-      "plan": [
-        "john-mcvie",
-        "tina-turner"
-      ],
-      "planned_at": "2026-11-26T11:59:03.016744",
-      "posted": [
-        "john-mcvie",
-        "tina-turner"
-      ]
-    },
     "2026-11-27": {
       "decisions": {
         "al-jackson": {
@@ -1053,6 +1009,66 @@
         "billy-gibbons"
       ],
       "planned_at": "2026-12-16T11:58:48.826642",
+      "posted": []
+    },
+    "2026-12-17": {
+      "decisions": {
+        "art-neville": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "New Orleans funk royalty; Neville Brothers have moderate recognition among rock fans.",
+          "rmn": true
+        },
+        "carlton-barrett": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Influential reggae drummer for Bob Marley, but genre and fame below thresholds.",
+          "rmn": false
+        },
+        "dave-dee": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "British Invasion star; famous for 60s pop-rock hits.",
+          "rmn": true
+        },
+        "eddie-kendricks": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous Temptations lead; fits RMN pop-rock/soul scope but not Deadikace rock focus.",
+          "rmn": true
+        },
+        "jim-bonfanti": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Drummer for Raspberries; known for power-pop hits like Go All the Way.",
+          "rmn": true
+        },
+        "paul-butterfield": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Highly influential blues-rock pioneer, but deceased and not a top-tier icon.",
+          "rmn": true
+        },
+        "paul-rodgers": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Legendary voice of Free and Bad Company; household name in classic rock.",
+          "rmn": true
+        },
+        "wanda-hutchison": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Member of The Emotions; pure R&B/soul genre outside rock focus.",
+          "rmn": false
+        }
+      },
+      "failed": [
+        "paul-rodgers"
+      ],
+      "plan": [
+        "paul-rodgers"
+      ],
+      "planned_at": "2026-12-17T11:59:00.300372",
       "posted": []
     }
   },
