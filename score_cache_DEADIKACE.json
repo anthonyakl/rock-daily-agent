@@ -1,16 +1,4 @@
 {
- "https://deadikace.com/adam-lambert-says-hed-love-to-play-more-shows-with-queen/": {
-  "score": 3,
-  "artist": "Adam Lambert",
-  "reason": "Queen underperforms, side artist expressing desire to tour is weak news.",
-  "at": "2026-12-16T04:46:48"
- },
- "https://deadikace.com/zz-top-announce-first-uk-tour-dates-since-frank-beards-passing/": {
-  "score": 3,
-  "artist": "ZZ Top",
-  "reason": "Tour dates are strictly in the UK, bypassing US audience.",
-  "at": "2026-12-16T04:46:48"
- },
  "https://deadikace.com/metallica-inducted-into-california-hall-of-fame/": {
   "score": 1,
   "artist": "Metallica",
@@ -38,25 +26,25 @@
  "https://deadikace.com/david-bowie-to-receive-uns-first-global-limelight-award/": {
   "score": 3,
   "artist": "David Bowie",
-  "reason": "Posthumous award ceremony and gala news typically underperforms with this audience.",
-  "at": "2026-12-16T15:59:03"
+  "reason": "Posthumous award ceremony and UN gala news typically underperforms with this audience.",
+  "at": "2026-12-18T11:39:53"
  },
  "https://deadikace.com/steve-howe-settles-dare-to-know-copyright-lawsuit/": {
   "score": 4,
   "artist": "Yes",
-  "reason": "Niche prog news regarding a legal settlement for a 2021 song.",
-  "at": "2026-12-16T15:59:03"
+  "reason": "Legal settlement regarding a 2021 song; Yes is a lower-performing artist here.",
+  "at": "2026-12-18T11:39:53"
  },
  "https://deadikace.com/axl-rose-involved-in-lobby-confrontation-with-fan-in-sydney/": {
-  "score": 7,
-  "artist": "Guns N' Roses",
-  "reason": "Axl Rose in a heated confrontation provides the high-stakes drama fans crave.",
-  "at": "2026-12-16T15:59:03"
+  "score": 6,
+  "artist": "Guns N\u2019 Roses",
+  "reason": "Axl Rose in a heated confrontation; celebrity drama usually gets clicks.",
+  "at": "2026-12-18T11:39:53"
  },
  "https://deadikace.com/journey-drummer-deen-castronovo-dead-at-62/": {
-  "score": 9,
-  "artist": "Deen Castronovo",
-  "reason": "Sudden death of a major classic rock band member.",
-  "at": "2026-12-16T19:56:58"
+  "score": 10,
+  "artist": "Journey",
+  "reason": "Death of a well-known member of a legendary band is high-stakes news.",
+  "at": "2026-12-18T11:39:53"
  }
 }
