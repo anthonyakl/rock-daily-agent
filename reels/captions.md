@@ -1,25 +1,13 @@
 # Deadikace Reels
 
-## News: Axl Rose Involved in Lobby Confrontation with Fan in Sydney
+## Flashback: Inside the Grateful Dead's Disastrous Woodstock 1969 Set
 
 Caption:
 
 ```
-Axl Rose had a rare public altercation with a fan in a Sydney hotel lobby. What do you think set him off?
+The Grateful Dead faced a nightmare scenario of technical issues and potential stage collapse at the 1969 festival. Do you have a favorite live recording of the band?
 
-#AxlRose #GunsNRoses #classicrock
+#GratefulDead #Woodstock #JerryGarcia #classicrock
 ```
 
-Link for the first comment: https://deadikace.com/axl-rose-involved-in-lobby-confrontation-with-fan-in-sydney/
-
-## Flashback: Pete Townshend Wants Lunch With Jimmy Page After Re-Listening to Led Zeppelin
-
-Caption:
-
-```
-Pete Townshend admits his past reluctance toward Led Zeppelin came from direct competition. Did you listen to both bands back in the day?
-
-#PeteTownshend #JimmyPage #LedZeppelin #TheWho #classicrock
-```
-
-Link for the first comment: https://deadikace.com/pete-townshend-admits-hes-trying-to-set-up-lunch-with-jimmy-page/
+Link for the first comment: https://deadikace.com/inside-the-grateful-deads-disastrous-woodstock-1969-set/
