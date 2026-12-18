@@ -1,53 +1,5 @@
 {
   "days": {
-    "2026-11-27": {
-      "decisions": {
-        "al-jackson": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Stax session legend and Booker T. & the M.G.'s drummer.",
-          "rmn": true
-        },
-        "dave-winthrop": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Early Supertramp member, but not part of the famous classic lineup.",
-          "rmn": false
-        },
-        "eddie-rabbitt": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Famous country-pop crossover star; wrote Kentucky Rain for Elvis.",
-          "rmn": true
-        },
-        "jimi-hendrix": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Legendary icon and arguably the greatest rock guitarist of all time.",
-          "rmn": true
-        },
-        "randy-brecker": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Jazz-fusion pioneer and early member of Blood, Sweat & Tears.",
-          "rmn": true
-        },
-        "trevor-davies-dozy": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Member of 60s pop group; genre and fame below requirements.",
-          "rmn": false
-        }
-      },
-      "failed": [
-        "jimi-hendrix"
-      ],
-      "plan": [
-        "jimi-hendrix"
-      ],
-      "planned_at": "2026-11-27T11:58:48.361046",
-      "posted": []
-    },
     "2026-11-28": {
       "decisions": {
         "beeb-birtles": {
@@ -1069,6 +1021,42 @@
         "paul-rodgers"
       ],
       "planned_at": "2026-12-17T11:59:00.300372",
+      "posted": []
+    },
+    "2026-12-18": {
+      "decisions": {
+        "chas-chandler": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Animals bassist and Hendrix manager; deceased but significant in rock history.",
+          "rmn": true
+        },
+        "elliot-easton": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Famous lead guitarist of The Cars; recognized for many classic rock hits.",
+          "rmn": true
+        },
+        "keith-richards": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Living legend and household name; founding member of The Rolling Stones.",
+          "rmn": true
+        },
+        "sam-andrew": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Founding member of Big Brother and the Holding Company with Janis Joplin.",
+          "rmn": true
+        }
+      },
+      "failed": [
+        "keith-richards"
+      ],
+      "plan": [
+        "keith-richards"
+      ],
+      "planned_at": "2026-12-18T11:59:15.103780",
       "posted": []
     }
   },
