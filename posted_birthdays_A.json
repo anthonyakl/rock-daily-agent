@@ -1,58 +1,5 @@
 {
   "days": {
-    "2026-11-27": {
-      "decisions": {
-        "al-jackson": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Stax session legend and Booker T. & the M.G.'s drummer; R&B/Soul focus.",
-          "rmn": true
-        },
-        "dave-winthrop": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Early Supertramp member; fame level too low for general rock audience.",
-          "rmn": false
-        },
-        "eddie-rabbitt": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Country and crossover pop artist; genre not suitable for rock pages.",
-          "rmn": false
-        },
-        "jimi-hendrix": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Legendary icon and arguably the greatest rock guitarist of all time.",
-          "rmn": true
-        },
-        "randy-brecker": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Famous jazz-fusion trumpeter and early member of Blood, Sweat & Tears.",
-          "rmn": true
-        },
-        "trevor-davies-dozy": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Member of 60s pop group; fame level too low for these pages.",
-          "rmn": false
-        }
-      },
-      "failed": [
-        "jimi-hendrix",
-        "al-jackson"
-      ],
-      "plan": [
-        "jimi-hendrix",
-        "al-jackson",
-        "randy-brecker"
-      ],
-      "planned_at": "2026-11-27T11:58:47.346363",
-      "posted": [
-        "randy-brecker"
-      ]
-    },
     "2026-11-28": {
       "decisions": {
         "beeb-birtles": {
@@ -1184,6 +1131,46 @@
       "posted": [
         "art-neville"
       ]
+    },
+    "2026-12-18": {
+      "decisions": {
+        "chas-chandler": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Bassist for The Animals and Hendrix's manager, but deceased and lacks fame 5.",
+          "rmn": true
+        },
+        "elliot-easton": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Lead guitarist of The Cars; notable classic rock figure, perfect for RMN.",
+          "rmn": true
+        },
+        "keith-richards": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Absolute rock legend and co-founder of The Rolling Stones. Top priority.",
+          "rmn": true
+        },
+        "sam-andrew": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Guitarist for Big Brother & Holding Company, mainly known to dedicated fans.",
+          "rmn": false
+        }
+      },
+      "failed": [
+        "keith-richards",
+        "elliot-easton",
+        "chas-chandler"
+      ],
+      "plan": [
+        "keith-richards",
+        "elliot-easton",
+        "chas-chandler"
+      ],
+      "planned_at": "2026-12-18T11:58:58.114990",
+      "posted": []
     }
   },
   "last_opener": "remembering",
