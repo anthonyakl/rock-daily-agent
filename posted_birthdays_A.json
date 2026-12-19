@@ -1156,7 +1156,9 @@
           "rmn": true
         }
       },
-      "failed": [],
+      "failed": [
+        "zal-yanovsky"
+      ],
       "plan": [
         "alvin-lee",
         "maurice-white",
@@ -1167,11 +1169,12 @@
       "planned_at": "2026-12-19T11:59:15.824998",
       "posted": [
         "alvin-lee",
-        "maurice-white"
+        "maurice-white",
+        "john-mceuen"
       ]
     }
   },
-  "last_opener": "would_have_been",
+  "last_opener": "turns_today",
   "log": {
     "alvin-lee:2026": {
       "artist": "Alvin Lee",
@@ -1472,6 +1475,14 @@
       "post_id": "126970343838153_122288985188060884",
       "posted_at": "2026-11-29T12:00:04.523357",
       "slot": "2026-11-29 13:00"
+    },
+    "john-mceuen:2026": {
+      "artist": "John McEuen",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/10-JOHN-solo-John-McEuen-Deering-Hi-Res-31-conv-copy-2-Deering-blue-coat-copy-2.jpg",
+      "opener": "turns_today",
+      "post_id": "126970343838153_122290834658060884",
+      "posted_at": "2026-12-19T20:30:04.804246",
+      "slot": "2026-12-19 21:30"
     },
     "john-mcvie:2026": {
       "artist": "John McVie",
