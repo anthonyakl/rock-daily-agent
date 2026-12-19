@@ -1053,11 +1053,21 @@
       "failed": [],
       "plan": [],
       "planned_at": "2026-12-19T11:58:59.661060",
-      "posted": []
+      "posted": [
+        "alvin-lee"
+      ]
     }
   },
-  "last_opener": "legendary_turns",
+  "last_opener": "born_this_day",
   "log": {
+    "alvin-lee:2026": {
+      "artist": "Alvin Lee",
+      "image_url": null,
+      "opener": "born_this_day",
+      "post_id": "105408620838450_1794347172693193",
+      "posted_at": "2026-12-19T15:00:23.620230",
+      "slot": null
+    },
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
       "opener": "legendary_turns",
