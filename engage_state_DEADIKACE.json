@@ -208,6 +208,11 @@
    "liked": true,
    "reply": "Sad day for the Journey family. 🤘",
    "action": "replied"
+  },
+  "1794347172693193_1535303435145598": {
+   "at": "2026-12-19T17:57:03+00:00",
+   "category": "opinion",
+   "liked": true
   }
  },
  "pending": {},
@@ -215,7 +220,7 @@
  "issue": 91,
  "daily": {
   "2026-12-19": {
-   "liked": 0,
+   "liked": 1,
    "replied": 0,
    "hidden": 0
   }
