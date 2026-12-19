@@ -1,71 +1,5 @@
 {
   "days": {
-    "2026-11-28": {
-      "decisions": {
-        "beeb-birtles": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Little River Band founder; soft rock hits recognized by RMN audience.",
-          "rmn": true
-        },
-        "berry-gordy-jr": {
-          "deadikace": false,
-          "fame": 5,
-          "reason": "Motown founder; record executive/producer role and genre excluded from both pages.",
-          "rmn": false
-        },
-        "bruce-channel": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Known for 'Hey! Baby'; fits RMN as early rock and roll/rockabilly.",
-          "rmn": true
-        },
-        "clem-curtus": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "The Foundations singer; fame too low and genre is soul/pop.",
-          "rmn": false
-        },
-        "gary-troxel": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Doo-wop and 50s pop are excluded from both pages.",
-          "rmn": false
-        },
-        "paul-shaffer": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Famous bandleader and rock personality; not a core classic rock artist for Deadikace.",
-          "rmn": true
-        },
-        "r-b-greaves": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "One-hit wonder for 'Take a Letter Maria'; genre is pop/soul/R&B.",
-          "rmn": false
-        },
-        "randy-newman": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Household name legend, Americana and rock-adjacent icon, fits both pages perfectly.",
-          "rmn": true
-        },
-        "ray-perkins": {
-          "deadikace": false,
-          "fame": 1,
-          "reason": "Obscure 1950s vocal group member; does not meet criteria.",
-          "rmn": false
-        }
-      },
-      "failed": [],
-      "plan": [
-        "randy-newman"
-      ],
-      "planned_at": "2026-11-28T11:59:02.647295",
-      "posted": [
-        "randy-newman"
-      ]
-    },
     "2026-11-29": {
       "decisions": {
         "barry-goudreau": {
@@ -1057,6 +991,68 @@
         "keith-richards"
       ],
       "planned_at": "2026-12-18T11:59:15.103780",
+      "posted": []
+    },
+    "2026-12-19": {
+      "decisions": {
+        "alvin-lee": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous Ten Years After guitarist; blues rock legend but not a fame 5 icon.",
+          "rmn": true
+        },
+        "jeff-davis": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Sideman for Amazing Rhythm Aces; fame level too low for either page.",
+          "rmn": false
+        },
+        "john-mceuen": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Nitty Gritty Dirt Band founder; respected folk-rock musician but fame level is 3.",
+          "rmn": true
+        },
+        "little-jimmy-dickens": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Country legend; genre is pure country/novelty, not rock-related.",
+          "rmn": false
+        },
+        "maurice-white": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Earth, Wind & Fire founder; high fame but genre is R&B/Funk, not classic rock.",
+          "rmn": true
+        },
+        "phil-ochs": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Significant folk/protest singer; known to fans but lacks fame 5 status.",
+          "rmn": true
+        },
+        "professor-longhair": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Influential blues pianist; genre is New Orleans R&B/Blues, not rock-related enough.",
+          "rmn": false
+        },
+        "walter-murphy": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Disco/Classical crossover artist; genres excluded from both pages.",
+          "rmn": false
+        },
+        "zal-yanovsky": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Lovin' Spoonful guitarist; known for hits but not a household name icon.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [],
+      "planned_at": "2026-12-19T11:58:59.661060",
       "posted": []
     }
   },
