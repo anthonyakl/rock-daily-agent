@@ -1165,11 +1165,21 @@
         "phil-ochs"
       ],
       "planned_at": "2026-12-19T11:59:15.824998",
-      "posted": []
+      "posted": [
+        "alvin-lee"
+      ]
     }
   },
-  "last_opener": "remembering",
+  "last_opener": "born_this_day",
   "log": {
+    "alvin-lee:2026": {
+      "artist": "Alvin Lee",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Alvin-Lee.jpg",
+      "opener": "born_this_day",
+      "post_id": "126970343838153_122290815596060884",
+      "posted_at": "2026-12-19T15:00:04.122859",
+      "slot": "2026-12-19 16:00"
+    },
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
       "opener": "turns_today",
