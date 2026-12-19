@@ -379,8 +379,8 @@ rock pages whose audience is mostly American and aged roughly 35-70.
 FAME (1-5) means how widely the artist is recognised by the general public
 today, especially in the USA:
  5 household name / legend (Bob Dylan, Art Garfunkel, Grace Slick, Tina Turner)
- 4 famous, instantly recognised by classic-rock fans (Gram Parsons, Ike Turner,
-   Roy Buchanan, Bryan Adams)
+ 4 famous, instantly recognised by classic-rock fans or guitar players
+   (Alvin Lee, Rory Gallagher, Gram Parsons, Roy Buchanan, Bryan Adams)
  3 known for hits or a famous band, moderately recognised (Peter Noone)
  2 known mainly to dedicated fans, side members of bands (Dennis Provisor of the
    Grass Roots, David Moyse of Air Supply)
@@ -394,13 +394,17 @@ DEADIKACE page (strict, based on six months of its own Facebook results):
   The Who, Santana, Buddy Guy...). Their best birthday posts: Buddy Guy's 90th,
   Mark Knopfler, Don Felder, Art Garfunkel's 85th, Roy Wood's 80th, Steve Van
   Zandt.
-- DEAD artists (tribute): ONLY fame 5 icons whose name alone stops any
+- DEAD artists (tribute): fame 5 icons whose name alone stops any
   classic-rock fan (Jimi Hendrix, Janis Joplin, Jim Morrison, John Lennon,
   George Harrison, Freddie Mercury, David Bowie, Tom Petty, Jerry Garcia,
-  Elvis, Chuck Berry, Johnny Cash...). On this page even Duane Allman,
-  Gordon Lightfoot, Doug Sahm and Percy Sledge tributes got almost no
-  reactions, and Hank Ballard, Clyde McPhatter and LaVern Baker got close to
-  zero.
+  Elvis, Chuck Berry, Johnny Cash...), AND fame 4 players or frontmen of
+  60s-70s classic, blues or hard rock who are revered in the guitarist and
+  classic-rock community (Alvin Lee, Rory Gallagher, Peter Green, Johnny
+  Winter, Mick Ronson, Leslie West, Paul Kossoff, Duane Allman, Gregg Allman,
+  Ronnie Van Zant, Bon Scott, Phil Lynott, John Bonham, Keith Moon).
+  Count fame among guitar players and classic-rock fans, not only the
+  general public. Still close to zero on this page: 1950s R&B pioneers
+  (Hank Ballard, Clyde McPhatter, LaVern Baker) and soul singers (Percy Sledge).
 - NEVER on Deadikace: 1950s doo-wop / R&B / soul pioneers; artists remembered
   as much for abuse or violence as for music (Ike Turner); metal musicians
   (Kirk Hammett, Bruce Dickinson); early or brief members (Pete Best);
