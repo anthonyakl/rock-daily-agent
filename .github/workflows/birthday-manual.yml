@@ -23,6 +23,10 @@ on:
         description: "Optional image URL to use (otherwise the agent picks a verified photo)"
         required: false
         type: string
+      crop_x:
+        description: "Optional: make a horizontal photo vertical (4:5), centred at this fraction of the width (0-1)"
+        required: false
+        type: string
       preview_only:
         description: "Preview only — do NOT post to Facebook"
         required: true
@@ -70,6 +74,7 @@ jobs:
           POST_KIND: "birthday"
           BIRTHDAY_ARTIST_URL: ${{ inputs.artist_url }}
           BIRTHDAY_IMAGE_URL:  ${{ inputs.image_url }}
+          BIRTHDAY_CROP_X:     ${{ inputs.crop_x }}
           PREVIEW_ONLY:        ${{ inputs.preview_only }}
           GITHUB_TOKEN:        ${{ secrets.GITHUB_TOKEN }}
           SMTP_USERNAME:       ${{ secrets.SMTP_USERNAME }}

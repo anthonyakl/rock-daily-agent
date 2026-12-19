@@ -1460,6 +1460,16 @@ def make_post(page, profile, day, history, manual_image_url=None):
     # The page owner's own image keeps its original format (no 4:5 crop);
     # photos the agent picks itself are cropped to the 4:5 portrait canvas.
     keep_format = info.get("source") in ("override", "manual")
+    crop_x = os.environ.get("BIRTHDAY_CROP_X", "").strip()
+    if keep_format and crop_x and img.width / img.height > 0.8:
+        # Owner asked for a vertical 4:5 cut of a horizontal photo, centred at
+        # crop_x (fraction of the width, 0 = left edge, 1 = right edge).
+        cx = min(max(float(crop_x), 0.0), 1.0) * img.width
+        w = round(img.height * 4 / 5)
+        x0 = int(min(max(0, cx - w / 2), img.width - w))
+        img = img.crop((x0, 0, x0 + w, img.height))
+        verdict = {}
+        print(f"[image] Vertical 4:5 crop at x={crop_x} -> {img.width}x{img.height}")
     if keep_format:
         print(f"[image] Keeping the supplied image's original format ({img.width}x{img.height})")
     image_bytes = render_birthday_visual(img, profile, verdict, keep_format=keep_format)
