@@ -1,28 +1,4 @@
 {
- "https://deadikace.com/metallica-inducted-into-california-hall-of-fame/": {
-  "score": 1,
-  "artist": "Metallica",
-  "reason": "Ceremony occurred last week; Hall of Fame and political figures.",
-  "at": "2026-12-17T16:39:11"
- },
- "https://deadikace.com/peter-frampton-recalls-lifelong-bond-with-david-bowie/": {
-  "score": 4,
-  "artist": "Peter Frampton",
-  "reason": "Decades-old trivia interview about David Bowie.",
-  "at": "2026-12-17T16:39:11"
- },
- "https://deadikace.com/nicko-mcbrain-details-retirement-ufos-and-new-memoir/": {
-  "score": 4,
-  "artist": "Nicko McBrain",
-  "reason": "Iron Maiden underperforms and memoir/retirement reflections are low-impact.",
-  "at": "2026-12-17T16:39:11"
- },
- "https://deadikace.com/pink-floyd-streams-lost-1977-portland-concert-from-vaults/": {
-  "score": 1,
-  "artist": "Pink Floyd",
-  "reason": "Archival release and streaming of old recordings are prohibited.",
-  "at": "2026-12-17T16:39:11"
- },
  "https://deadikace.com/david-bowie-to-receive-uns-first-global-limelight-award/": {
   "score": 3,
   "artist": "David Bowie",
@@ -46,5 +22,53 @@
   "artist": "Journey",
   "reason": "Death of a well-known member of a legendary band is high-stakes news.",
   "at": "2026-12-18T11:39:53"
+ },
+ "https://deadikace.com/david-gilmour-doc-whatever-it-takes-set-for-bbc-premiere/": {
+  "score": 3,
+  "artist": "David Gilmour",
+  "reason": "BBC documentary re-edit; archival footage and UK-centric broadcast.",
+  "at": "2026-12-19T11:40:11"
+ },
+ "https://deadikace.com/elton-john-returns-to-london-for-surprise-intimate-show/": {
+  "score": 1,
+  "artist": "Elton John",
+  "reason": "Event occurred two days ago; stale news for this audience.",
+  "at": "2026-12-19T11:40:11"
+ },
+ "https://deadikace.com/keith-richards-2003-iraq-war-letter-to-tony-blair-released/": {
+  "score": 4,
+  "artist": "Keith Richards",
+  "reason": "Old letter about 2003 Iraq war; partisan politics and archival trivia.",
+  "at": "2026-12-19T11:40:11"
+ },
+ "https://deadikace.com/steven-wilson-compares-legacy-of-pink-floyd-vs-yes/": {
+  "score": 5,
+  "artist": "Pink Floyd",
+  "reason": "Opinion piece comparing legends; good for comments but no hard news.",
+  "at": "2026-12-19T11:40:11"
+ },
+ "https://deadikace.com/jon-bon-jovi-names-dream-collaborator-who-intimidates-him/": {
+  "score": 6,
+  "artist": "Jon Bon Jovi",
+  "reason": "Legendary name with a surprising admission about Tom Waits.",
+  "at": "2026-12-19T11:40:11"
+ },
+ "https://deadikace.com/zz-top-expands-2027-the-hot-one-tour-with-new-dates/": {
+  "score": 8,
+  "artist": "ZZ Top",
+  "reason": "Top-performing band; major US tour expansion for 2027.",
+  "at": "2026-12-19T11:40:11"
+ },
+ "https://deadikace.com/rush-wraps-2026-tour-with-champagne-spill-and-set-list/": {
+  "score": 7,
+  "artist": "Rush",
+  "reason": "High-performing band; tour finale recap with setlist details.",
+  "at": "2026-12-19T11:40:11"
+ },
+ "https://deadikace.com/harvey-goldsmith-live-aid-promoter-and-rock-giant-dead-at-80/": {
+  "score": 9,
+  "artist": "Harvey Goldsmith",
+  "reason": "Death of the legendary Live Aid promoter; high-stakes industry loss.",
+  "at": "2026-12-19T11:40:11"
  }
 }
