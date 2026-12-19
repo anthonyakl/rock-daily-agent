@@ -1170,11 +1170,12 @@
       "posted": [
         "alvin-lee",
         "maurice-white",
-        "john-mceuen"
+        "john-mceuen",
+        "phil-ochs"
       ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "born_this_day",
   "log": {
     "alvin-lee:2026": {
       "artist": "Alvin Lee",
@@ -1658,6 +1659,14 @@
       "opener": "turns_today",
       "post_id": "126970343838153_122284260632060884",
       "posted_at": "2026-11-06T01:02:25.196262"
+    },
+    "phil-ochs:2026": {
+      "artist": "Phil Ochs",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Phil%20ochs%201968.jpg?width=1600",
+      "opener": "born_this_day",
+      "post_id": "126970343838153_122290845314060884",
+      "posted_at": "2026-12-19T23:30:03.944092",
+      "slot": "2026-12-20 00:30"
     },
     "randy-brecker:2026": {
       "artist": "Randy Brecker",
