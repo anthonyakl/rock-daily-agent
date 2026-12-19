@@ -213,6 +213,20 @@
    "at": "2026-12-19T17:57:03+00:00",
    "category": "opinion",
    "liked": true
+  },
+  "1794347172693193_1872758607259458": {
+   "at": "2026-12-19T19:22:46+00:00",
+   "category": "opinion",
+   "liked": true,
+   "reply": "That Woodstock set still something else.",
+   "action": "replied"
+  },
+  "1794347172693193_1696183365215031": {
+   "at": "2026-12-19T19:23:19+00:00",
+   "category": "compliment",
+   "liked": true,
+   "reply": "Glad you enjoyed it",
+   "action": "replied"
   }
  },
  "pending": {},
@@ -220,8 +234,8 @@
  "issue": 91,
  "daily": {
   "2026-12-19": {
-   "liked": 1,
-   "replied": 0,
+   "liked": 3,
+   "replied": 2,
    "hidden": 0
   }
  }
