@@ -1166,11 +1166,12 @@
       ],
       "planned_at": "2026-12-19T11:59:15.824998",
       "posted": [
-        "alvin-lee"
+        "alvin-lee",
+        "maurice-white"
       ]
     }
   },
-  "last_opener": "born_this_day",
+  "last_opener": "would_have_been",
   "log": {
     "alvin-lee:2026": {
       "artist": "Alvin Lee",
@@ -1559,6 +1560,14 @@
       "post_id": "126970343838153_122287730948060884",
       "posted_at": "2026-11-17T15:00:04.636778",
       "slot": "2026-11-17 16:00"
+    },
+    "maurice-white:2026": {
+      "artist": "Maurice White",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Maurice%20White%2C%201976.jpg?width=1600",
+      "opener": "would_have_been",
+      "post_id": "126970343838153_122290825682060884",
+      "posted_at": "2026-12-19T17:30:04.333209",
+      "slot": "2026-12-19 18:30"
     },
     "mickey-thomas:2026": {
       "artist": "Mickey Thomas",
