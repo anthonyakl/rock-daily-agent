@@ -1144,7 +1144,10 @@
           "rmn": true
         }
       },
-      "failed": [],
+      "failed": [
+        "bobby-colomby",
+        "stephen-wright"
+      ],
       "plan": [
         "alan-parsons",
         "peter-criss",
