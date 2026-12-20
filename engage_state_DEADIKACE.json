@@ -369,6 +369,49 @@
   "1794347172693193_1146020418438560": {
    "at": "2026-12-20T16:05:14+00:00",
    "category": "other"
+  },
+  "1795297422598168_2482793842126498": {
+   "at": "2026-12-20T17:59:52+00:00",
+   "category": "memory",
+   "liked": true,
+   "reply": "Doing both Dark Side and Abbey Road is a hell of a run. Eye in the Sky is a classic for a reason.",
+   "action": "replied"
+  },
+  "1795297422598168_1489135316763307": {
+   "at": "2026-12-20T18:00:26+00:00",
+   "category": "opinion",
+   "liked": true,
+   "reply": "That one still holds up for a lot of people.",
+   "action": "replied"
+  },
+  "1795297422598168_1151127484590613": {
+   "at": "2026-12-20T18:01:14+00:00",
+   "category": "opinion",
+   "liked": true,
+   "reply": "A lot of fans point to that one as a standout.",
+   "action": "replied"
+  },
+  "1795297422598168_2258232501711228": {
+   "at": "2026-12-20T18:01:53+00:00",
+   "category": "compliment",
+   "liked": true
+  },
+  "1795297422598168_29782240488059079": {
+   "at": "2026-12-20T18:02:09+00:00",
+   "category": "other",
+   "liked": true
+  },
+  "1794347172693193_2833356593852951": {
+   "at": "2026-12-20T18:03:10+00:00",
+   "category": "compliment",
+   "liked": true,
+   "reply": "Hard to beat that live version.",
+   "action": "replied"
+  },
+  "1794347172693193_1490641659860067": {
+   "at": "2026-12-20T18:03:44+00:00",
+   "category": "compliment",
+   "liked": true
   }
  },
  "pending": {},
@@ -376,8 +419,8 @@
  "issue": 91,
  "daily": {
   "2026-12-20": {
-   "liked": 15,
-   "replied": 13,
+   "liked": 22,
+   "replied": 17,
    "hidden": 0
   }
  }
