@@ -289,6 +289,39 @@
    "liked": true,
    "reply": "He certainly could move around the fretboard.",
    "action": "replied"
+  },
+  "1794411986020045_1198693199788617": {
+   "at": "2026-12-20T05:47:49+00:00",
+   "category": "compliment",
+   "liked": true,
+   "reply": "That one still holds up for a lot of people",
+   "action": "replied"
+  },
+  "1794411986020045_1660426319100152": {
+   "at": "2026-12-20T05:48:16+00:00",
+   "category": "compliment",
+   "liked": true,
+   "reply": "Glad you enjoyed it",
+   "action": "replied"
+  },
+  "1794347172693193_1491328329850231": {
+   "at": "2026-12-20T05:48:46+00:00",
+   "category": "memory",
+   "liked": true,
+   "reply": "Must have been something else seeing him live back then.",
+   "action": "replied"
+  },
+  "1794347172693193_1892114735164448": {
+   "at": "2026-12-20T05:49:30+00:00",
+   "category": "opinion",
+   "liked": true,
+   "reply": "That one still holds up for a lot of people.",
+   "action": "replied"
+  },
+  "1794347172693193_1701797288148277": {
+   "at": "2026-12-20T05:50:17+00:00",
+   "category": "compliment",
+   "liked": true
   }
  },
  "pending": {},
@@ -296,8 +329,8 @@
  "issue": 91,
  "daily": {
   "2026-12-20": {
-   "liked": 3,
-   "replied": 5,
+   "liked": 8,
+   "replied": 9,
    "hidden": 0
   }
  }
