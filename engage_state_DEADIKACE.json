@@ -248,15 +248,42 @@
    "liked": true,
    "reply": "Always cool to have that local connection.",
    "action": "replied"
+  },
+  "1794411986020045_1721720316053420": {
+   "at": "2026-12-20T00:18:58+00:00",
+   "category": "compliment",
+   "liked": true,
+   "reply": "That one still holds up for a lot of people",
+   "action": "replied"
+  },
+  "1794411986020045_1126050280493936": {
+   "at": "2026-12-20T00:19:28+00:00",
+   "category": "opinion",
+   "reply": "It's definitely a different dynamic without Dusty and Frank",
+   "action": "replied"
+  },
+  "1794411986020045_1860827721707712": {
+   "at": "2026-12-20T00:19:55+00:00",
+   "category": "opinion",
+   "reply": "Billy's keeping the songs going with Elwood and Mike",
+   "action": "replied"
+  },
+  "1794411986020045_1802159980856348": {
+   "at": "2026-12-20T00:20:21+00:00",
+   "category": "political"
+  },
+  "1794347172693193_1682202616723766": {
+   "at": "2026-12-20T00:20:26+00:00",
+   "category": "other"
   }
  },
  "pending": {},
  "next_id": 6,
  "issue": 91,
  "daily": {
-  "2026-12-19": {
-   "liked": 6,
-   "replied": 5,
+  "2026-12-20": {
+   "liked": 1,
+   "replied": 3,
    "hidden": 0
   }
  }
