@@ -1,13 +1,25 @@
 # Deadikace Reels
 
-## Flashback: Inside the Grateful Dead's Disastrous Woodstock 1969 Set
+## News: Harvey Goldsmith, Live Aid Promoter and Rock Giant, Dead at 80
 
 Caption:
 
 ```
-The Grateful Dead faced a nightmare scenario of technical issues and potential stage collapse at the 1969 festival. Do you have a favorite live recording of the band?
+The live-music world lost a true giant with the passing of Harvey Goldsmith. What is your favorite concert he helped bring to the stage?
 
-#GratefulDead #Woodstock #JerryGarcia #classicrock
+#HarveyGoldsmith #LiveAid #classicrock #concerts
 ```
 
-Link for the first comment: https://deadikace.com/inside-the-grateful-deads-disastrous-woodstock-1969-set/
+Link for the first comment: https://deadikace.com/harvey-goldsmith-live-aid-promoter-and-rock-giant-dead-at-80/
+
+## Flashback: Rock History: December 19
+
+Caption:
+
+```
+December brought many major milestones to rock and roll history. Which of these moments do you remember best?
+
+#Carl #Perkins #Elvis #Presley #The #Beatles
+```
+
+Link for the first comment: https://deadikace.com/rock-history/12-19/
