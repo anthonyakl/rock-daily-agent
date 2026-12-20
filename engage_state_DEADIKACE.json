@@ -358,6 +358,17 @@
    "at": "2026-12-20T14:05:39+00:00",
    "category": "compliment",
    "liked": true
+  },
+  "1794347172693193_1745602037245163": {
+   "at": "2026-12-20T16:04:38+00:00",
+   "category": "opinion",
+   "liked": true,
+   "reply": "That whole album is a classic.",
+   "action": "replied"
+  },
+  "1794347172693193_1146020418438560": {
+   "at": "2026-12-20T16:05:14+00:00",
+   "category": "other"
   }
  },
  "pending": {},
@@ -365,8 +376,8 @@
  "issue": 91,
  "daily": {
   "2026-12-20": {
-   "liked": 14,
-   "replied": 12,
+   "liked": 15,
+   "replied": 13,
    "hidden": 0
   }
  }
