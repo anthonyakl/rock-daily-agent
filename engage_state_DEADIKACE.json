@@ -275,6 +275,20 @@
   "1794347172693193_1682202616723766": {
    "at": "2026-12-20T00:20:26+00:00",
    "category": "other"
+  },
+  "1794347172693193_2508202972921551": {
+   "at": "2026-12-20T02:59:02+00:00",
+   "category": "memory",
+   "liked": true,
+   "reply": "That must have been something else to witness in person.",
+   "action": "replied"
+  },
+  "1794347172693193_3232362366957559": {
+   "at": "2026-12-20T02:59:51+00:00",
+   "category": "compliment",
+   "liked": true,
+   "reply": "He certainly could move around the fretboard.",
+   "action": "replied"
   }
  },
  "pending": {},
@@ -282,8 +296,8 @@
  "issue": 91,
  "daily": {
   "2026-12-20": {
-   "liked": 1,
-   "replied": 3,
+   "liked": 3,
+   "replied": 5,
    "hidden": 0
   }
  }
