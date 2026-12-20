@@ -1,17 +1,17 @@
-# YouTube posts — 19 Dec 2026
+# YouTube posts — 20 Dec 2026
 
-## 1. 2026-12-19 18:30 (Paris) — birthday: Alvin Lee
+## 1. 2026-12-20 16:00 (Paris) — birthday: Alan Parsons
 
-Image: `01-1830-birthday.jpg`
+Image: `01-1600-birthday.jpg`
 
 ```
-Remembering Alvin Lee on what would have been his 82nd birthday.
+Alan Parsons turns 78 today!
 
-Recognized as the fastest guitarist in the West, Alvin Lee defined Ten Years After with lightning-fast playing and unforgettable blues rock.
+Alan Parsons engineered the legendary sound of the Beatles' Abbey Road and Pink Floyd's The Dark Side of the Moon. He later earned a Grammy Award for his own masterpiece, Eye in the Sky.
 
-What's your favorite Ten Years After song?
+What's your favorite Alan Parsons song?
 
-#AlvinLee #rocknroll
+#AlanParsons #rocknroll
 
-More details here: https://deadikace.com/artists/alvin-lee/
+More details here: https://deadikace.com/artists/alan-parsons/
 ```
