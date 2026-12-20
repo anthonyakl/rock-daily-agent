@@ -1,68 +1,5 @@
 {
   "days": {
-    "2026-11-29": {
-      "decisions": {
-        "barry-goudreau": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Original Boston guitarist; fame 3 is sufficient for RMN but not Deadikace.",
-          "rmn": true
-        },
-        "chuck-mangione": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Jazz and smooth jazz artist; genres do not fit rock page requirements.",
-          "rmn": false
-        },
-        "denny-doherty": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Mamas & Papas singer; fame 4 but deadikace requires fame 5 for tributes.",
-          "rmn": true
-        },
-        "felix-cavaliere": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Living legend of 60s blue-eyed soul/rock; fits both pages perfectly.",
-          "rmn": true
-        },
-        "john-mayall": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Legendary Godfather of British Blues; fame 4 but deadikace requires fame 5 for tributes.",
-          "rmn": true
-        },
-        "meco-domenico-monardo": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Known for disco Star Wars theme; not a rock artist.",
-          "rmn": false
-        },
-        "ronnie-montrose": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Hard rock pioneer; fame 3 is sufficient for RMN but not Deadikace.",
-          "rmn": true
-        }
-      },
-      "failed": [
-        "felix-cavaliere",
-        "denny-doherty"
-      ],
-      "plan": [
-        "john-mayall",
-        "felix-cavaliere",
-        "denny-doherty",
-        "ronnie-montrose",
-        "barry-goudreau"
-      ],
-      "planned_at": "2026-11-29T11:58:51.699106",
-      "posted": [
-        "john-mayall",
-        "ronnie-montrose",
-        "barry-goudreau"
-      ]
-    },
     "2026-11-30": {
       "decisions": {
         "allan-sherman": {
@@ -1173,10 +1110,63 @@
         "john-mceuen",
         "phil-ochs"
       ]
+    },
+    "2026-12-20": {
+      "decisions": {
+        "alan-parsons": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Legendary engineer for Pink Floyd/Beatles and leader of successful progressive rock project.",
+          "rmn": true
+        },
+        "anita-ward": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Disco and R&B artist; genres do not fit rock-focused page requirements.",
+          "rmn": false
+        },
+        "bobby-colomby": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Founding member of Blood, Sweat & Tears; moderately recognized jazz-rock pioneer.",
+          "rmn": true
+        },
+        "peter-criss": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Original Kiss drummer; famous but Kiss often falls into metal/theatrical rock exclusion for Deadikace.",
+          "rmn": true
+        },
+        "stephen-wright": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Frontman of The Easybeats; known for 'Friday on My Mind' but lacks icon status.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "alan-parsons",
+        "peter-criss",
+        "bobby-colomby",
+        "stephen-wright"
+      ],
+      "planned_at": "2026-12-20T11:58:47.956888",
+      "posted": [
+        "alan-parsons"
+      ]
     }
   },
-  "last_opener": "born_this_day",
+  "last_opener": "happy_birthday",
   "log": {
+    "alan-parsons:2026": {
+      "artist": "Alan Parsons",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Alan-Parsons-2017-05-19-ap0033cwo-683x1024.jpg",
+      "opener": "happy_birthday",
+      "post_id": "126970343838153_122290887344060884",
+      "posted_at": "2026-12-20T12:00:04.474458",
+      "slot": "2026-12-20 13:00"
+    },
     "alvin-lee:2026": {
       "artist": "Alvin Lee",
       "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Alvin-Lee.jpg",
