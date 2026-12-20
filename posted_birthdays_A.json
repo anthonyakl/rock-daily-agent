@@ -1153,11 +1153,12 @@
       ],
       "planned_at": "2026-12-20T11:58:47.956888",
       "posted": [
-        "alan-parsons"
+        "alan-parsons",
+        "peter-criss"
       ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "turns_today",
   "log": {
     "alan-parsons:2026": {
       "artist": "Alan Parsons",
@@ -1642,6 +1643,14 @@
       "post_id": "126970343838153_122289634052060884",
       "posted_at": "2026-12-06T12:00:04.086962",
       "slot": "2026-12-06 13:00"
+    },
+    "peter-criss:2026": {
+      "artist": "Peter Criss",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Peter%20Criss%20-%20Alive%20II.jpg?width=1600",
+      "opener": "turns_today",
+      "post_id": "126970343838153_122290900202060884",
+      "posted_at": "2026-12-20T15:00:04.655229",
+      "slot": "2026-12-20 16:00"
     },
     "peter-noone:2026": {
       "artist": "Peter Noone",
