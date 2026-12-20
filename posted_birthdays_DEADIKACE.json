@@ -1,59 +1,5 @@
 {
   "days": {
-    "2026-11-29": {
-      "decisions": {
-        "barry-goudreau": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Original Boston guitarist; famous band but he is a side member.",
-          "rmn": true
-        },
-        "chuck-mangione": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Jazz and smooth jazz artist; genre not suitable for rock pages.",
-          "rmn": false
-        },
-        "denny-doherty": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Mamas & Papas singer; famous but deceased and genre leans toward pop-folk.",
-          "rmn": true
-        },
-        "felix-cavaliere": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Living legend of The Rascals; central 60s blue-eyed soul and rock figure.",
-          "rmn": true
-        },
-        "john-mayall": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Godfather of British Blues; fame 4 but deceased and not a top-tier icon.",
-          "rmn": true
-        },
-        "meco-domenico-monardo": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Mainly known for disco Star Wars theme; not a rock artist.",
-          "rmn": false
-        },
-        "ronnie-montrose": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Hard rock pioneer; well-known to fans but lacks household name status.",
-          "rmn": true
-        }
-      },
-      "failed": [
-        "felix-cavaliere"
-      ],
-      "plan": [
-        "felix-cavaliere"
-      ],
-      "planned_at": "2026-11-29T11:58:57.304982",
-      "posted": []
-    },
     "2026-11-30": {
       "decisions": {
         "allan-sherman": {
@@ -1056,10 +1002,60 @@
       "posted": [
         "alvin-lee"
       ]
+    },
+    "2026-12-20": {
+      "decisions": {
+        "alan-parsons": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Legendary engineer for Pink Floyd/Beatles and leader of successful progressive rock project.",
+          "rmn": true
+        },
+        "anita-ward": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Disco and R&B singer; genres do not fit the rock-focused criteria for either page.",
+          "rmn": false
+        },
+        "bobby-colomby": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Founding member of Blood, Sweat & Tears; moderately recognized jazz-rock fusion drummer.",
+          "rmn": true
+        },
+        "peter-criss": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Original Kiss drummer; famous but Kiss often falls into metal/theatrical category for Deadikace.",
+          "rmn": true
+        },
+        "stephen-wright": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Frontman of The Easybeats; known for 'Friday on My Mind' but deceased fame lower.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "alan-parsons"
+      ],
+      "planned_at": "2026-12-20T11:58:50.359214",
+      "posted": [
+        "alan-parsons"
+      ]
     }
   },
-  "last_opener": "born_this_day",
+  "last_opener": "turns_today",
   "log": {
+    "alan-parsons:2026": {
+      "artist": "Alan Parsons",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Alan-Parsons-2017-05-19-ap0033cwo-683x1024.jpg",
+      "opener": "turns_today",
+      "post_id": "105408620838450_1795297422598168",
+      "posted_at": "2026-12-20T12:00:04.396035",
+      "slot": "2026-12-20 13:00"
+    },
     "alvin-lee:2026": {
       "artist": "Alvin Lee",
       "image_url": null,
