@@ -14,49 +14,37 @@
  "https://deadikace.com/david-gilmour-doc-whatever-it-takes-set-for-bbc-premiere/": {
   "score": 3,
   "artist": "David Gilmour",
-  "reason": "BBC documentary re-edit; archival footage and UK-centric broadcast.",
-  "at": "2026-12-19T11:40:11"
+  "reason": "Archival TV documentary premiere in the UK.",
+  "at": "2026-12-21T00:58:24"
  },
  "https://deadikace.com/elton-john-returns-to-london-for-surprise-intimate-show/": {
-  "score": 1,
+  "score": 3,
   "artist": "Elton John",
-  "reason": "Event occurred two days ago; stale news for this audience.",
-  "at": "2026-12-19T11:40:11"
+  "reason": "UK-only secret club show already happened.",
+  "at": "2026-12-21T00:58:24"
  },
  "https://deadikace.com/keith-richards-2003-iraq-war-letter-to-tony-blair-released/": {
-  "score": 4,
+  "score": 3,
   "artist": "Keith Richards",
-  "reason": "Old letter about 2003 Iraq war; partisan politics and archival trivia.",
-  "at": "2026-12-19T11:40:11"
+  "reason": "Decades-old political letter released by UK government.",
+  "at": "2026-12-21T00:58:24"
  },
  "https://deadikace.com/steven-wilson-compares-legacy-of-pink-floyd-vs-yes/": {
-  "score": 5,
-  "artist": "Pink Floyd",
-  "reason": "Opinion piece comparing legends; good for comments but no hard news.",
-  "at": "2026-12-19T11:40:11"
+  "score": 4,
+  "artist": "Steven Wilson",
+  "reason": "Opinion piece by a younger prog artist.",
+  "at": "2026-12-21T00:58:24"
  },
  "https://deadikace.com/jon-bon-jovi-names-dream-collaborator-who-intimidates-him/": {
-  "score": 6,
+  "score": 4,
   "artist": "Jon Bon Jovi",
-  "reason": "Legendary name with a surprising admission about Tom Waits.",
-  "at": "2026-12-19T11:40:11"
- },
- "https://deadikace.com/zz-top-expands-2027-the-hot-one-tour-with-new-dates/": {
-  "score": 8,
-  "artist": "ZZ Top",
-  "reason": "Top-performing band; major US tour expansion for 2027.",
-  "at": "2026-12-19T11:40:11"
+  "reason": "Standard podcast interview about dream collaborations.",
+  "at": "2026-12-21T00:58:24"
  },
  "https://deadikace.com/rush-wraps-2026-tour-with-champagne-spill-and-set-list/": {
   "score": 7,
   "artist": "Rush",
-  "reason": "High-performing band; tour finale recap with setlist details.",
-  "at": "2026-12-19T11:40:11"
- },
- "https://deadikace.com/harvey-goldsmith-live-aid-promoter-and-rock-giant-dead-at-80/": {
-  "score": 9,
-  "artist": "Harvey Goldsmith",
-  "reason": "Death of the legendary Live Aid promoter; high-stakes industry loss.",
-  "at": "2026-12-19T11:40:11"
+  "reason": "Major classic rock tour finale wrap-up.",
+  "at": "2026-12-21T00:58:24"
  }
 }
