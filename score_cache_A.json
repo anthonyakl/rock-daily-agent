@@ -40,5 +40,35 @@
   "artist": "The Wildhearts",
   "reason": "Niche cult rock band announcing a new album and single.",
   "at": "2026-12-21T02:58:36"
+ },
+ "https://deadikace.com/kings-of-chaos-unites-rock-legends-on-stage/": {
+  "score": 1,
+  "artist": "Kings of Chaos",
+  "reason": "Event happened in June 2013, making this stale historical content.",
+  "at": "2026-12-21T18:59:21"
+ },
+ "https://deadikace.com/jason-momoa-calls-black-sabbath-intro-a-life-highlight/": {
+  "score": 1,
+  "artist": "Black Sabbath",
+  "reason": "Event took place in July 2025, making this outdated news.",
+  "at": "2026-12-21T18:59:21"
+ },
+ "https://deadikace.com/rush-call-2026-reunion-tour-a-miracle-after-doubt/": {
+  "score": 9,
+  "artist": "Rush",
+  "reason": "Major household-name legend reunion tour wrap and emotional comeback.",
+  "at": "2026-12-21T18:59:21"
+ },
+ "https://deadikace.com/alice-cooper-and-sammy-hagar-announce-maui-benefit/": {
+  "score": 8,
+  "artist": "Alice Cooper",
+  "reason": "Multiple classic rock legends team up for a major upcoming benefit.",
+  "at": "2026-12-21T18:59:21"
+ },
+ "https://deadikace.com/liam-gallagher-teases-new-oasis-music/": {
+  "score": 8,
+  "artist": "Liam Gallagher",
+  "reason": "Huge interest in Oasis reunion and fresh music speculation.",
+  "at": "2026-12-21T18:59:21"
  }
 }
