@@ -440,6 +440,16 @@
    "liked": true,
    "reply": "That is a seriously solid list of players.",
    "action": "replied"
+  },
+  "1795297422598168_2413637059398803": {
+   "at": "2026-12-21T06:39:12+00:00",
+   "category": "compliment",
+   "liked": true
+  },
+  "1795297422598168_1045996928555605": {
+   "at": "2026-12-21T06:39:26+00:00",
+   "category": "compliment",
+   "liked": true
   }
  },
  "pending": {},
@@ -447,7 +457,7 @@
  "issue": 91,
  "daily": {
   "2026-12-21": {
-   "liked": 2,
+   "liked": 4,
    "replied": 2,
    "hidden": 0
   }
