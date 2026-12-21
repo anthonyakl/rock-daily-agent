@@ -1140,7 +1140,9 @@
           "rmn": false
         }
       },
-      "failed": [],
+      "failed": [
+        "carl-wilson"
+      ],
       "plan": [
         "frank-zappa",
         "carl-wilson",
@@ -1148,11 +1150,12 @@
       ],
       "planned_at": "2026-12-21T11:59:29.704658",
       "posted": [
-        "frank-zappa"
+        "frank-zappa",
+        "nick-gilder"
       ]
     }
   },
-  "last_opener": "would_have_been",
+  "last_opener": "legendary_turns",
   "log": {
     "alan-parsons:2026": {
       "artist": "Alan Parsons",
@@ -1589,6 +1592,14 @@
       "post_id": "126970343838153_122285555480060884",
       "posted_at": "2026-11-12T12:01:53.537677",
       "slot": "2026-11-12 13:00"
+    },
+    "nick-gilder:2026": {
+      "artist": "Nick Gilder",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/1000x1000-000000-80-0-0-85.jpg",
+      "opener": "legendary_turns",
+      "post_id": "126970343838153_122290994354060884",
+      "posted_at": "2026-12-21T15:05:32.324997",
+      "slot": "2026-12-21 16:00"
     },
     "nikki-sixx:2026": {
       "artist": "Nikki Sixx",
