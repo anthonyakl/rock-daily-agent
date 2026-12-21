@@ -1,16 +1,16 @@
 {
-  "made_at": "2026-12-20T16:44+01:00",
+  "made_at": "2026-12-21T12:40+01:00",
   "posts": [
     {
-      "key": "bday:alan-parsons:2026",
+      "key": "bday:frank-zappa:2026",
       "kind": "birthday",
-      "title": "Alan Parsons",
-      "url": "https://deadikace.com/artists/alan-parsons/",
+      "title": "Frank Zappa",
+      "url": "https://deadikace.com/artists/frank-zappa/",
       "n": 1,
-      "when": "2026-12-20 18:30",
+      "when": "2026-12-21 16:00",
       "timezone": "Europe/Paris",
-      "image": "01-1830-birthday.jpg",
-      "text": "The Alan Parsons Project's legendary founder turns 78 today!\n\nFrom engineering Pink Floyd's The Dark Side of the Moon to shaping The Alan Parsons Project, Alan Parsons defined the sound of progressive rock.\n\nWhat's your favorite Alan Parsons Project song?\n\n#AlanParsons #rocknroll\n\nMore details here: https://deadikace.com/artists/alan-parsons/"
+      "image": "01-1600-birthday.jpg",
+      "text": "Frank Zappa was born on this day in 1940.\n\nFrank Zappa led the Mothers of Invention through decades of sonic experimentation and satire. A Rock and Roll Hall of Fame inductee, he composed over sixty albums and redefined the Synclavier.\n\nWhat's your favorite Mothers Of Invention song?\n\n#FrankZappa #rocknroll\n\nMore details here: https://deadikace.com/artists/frank-zappa/"
     }
   ]
 }

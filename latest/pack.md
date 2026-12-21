@@ -1,17 +1,17 @@
-# YouTube posts — 20 Dec 2026
+# YouTube posts — 21 Dec 2026
 
-## 1. 2026-12-20 18:30 (Paris) — birthday: Alan Parsons
+## 1. 2026-12-21 16:00 (Paris) — birthday: Frank Zappa
 
-Image: `01-1830-birthday.jpg`
+Image: `01-1600-birthday.jpg`
 
 ```
-The Alan Parsons Project's legendary founder turns 78 today!
+Frank Zappa was born on this day in 1940.
 
-From engineering Pink Floyd's The Dark Side of the Moon to shaping The Alan Parsons Project, Alan Parsons defined the sound of progressive rock.
+Frank Zappa led the Mothers of Invention through decades of sonic experimentation and satire. A Rock and Roll Hall of Fame inductee, he composed over sixty albums and redefined the Synclavier.
 
-What's your favorite Alan Parsons Project song?
+What's your favorite Mothers Of Invention song?
 
-#AlanParsons #rocknroll
+#FrankZappa #rocknroll
 
-More details here: https://deadikace.com/artists/alan-parsons/
+More details here: https://deadikace.com/artists/frank-zappa/
 ```
