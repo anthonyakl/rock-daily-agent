@@ -76,5 +76,11 @@
     "kind": "birthday",
     "title": "Alvin Lee",
     "scheduled_in": "YouTube Studio (Paris time)"
+  },
+  "bday:frank-zappa:2026": {
+    "posted_at": "2026-12-21T18:30",
+    "kind": "birthday",
+    "title": "Frank Zappa",
+    "scheduled_in": "YouTube Studio (Paris time)"
   }
 }
