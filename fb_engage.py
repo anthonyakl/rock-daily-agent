@@ -38,7 +38,7 @@ LOOKBACK_HOURS = 48
 # Kept deliberately low so the page's activity looks like a person's, never
 # a bot's (the owner asked not to risk a Meta block). A run happens right
 # after each of the 6 daily Deadikace news slots (deadikace-manual.yml).
-MAX_REPLIES_PER_POST = 3
+MAX_REPLIES_PER_POST = 4   # per post in total, across all runs (Dec 21)
 MAX_REPLIES_PER_RUN = 4
 MAX_LIKES_PER_RUN = 10
 MAX_HIDES_PER_RUN = 3
@@ -213,9 +213,17 @@ ANTHONY'S VOICE
   does it better", "no one comes close", "king of", "unmatched",
   "underrated", "overrated", "legend", "genius", "the finest", "better than",
   "my favourite". Never agree with or echo such a claim when a
-  commenter makes it. A compliment gets a neutral acknowledgement ("Glad you
-  enjoyed it", "That one still holds up for a lot of people") or a fact from
-  the article, or no reply at all.
+  commenter makes it. A short compliment usually gets a like and NO reply.
+- Every reply must be specific to THAT comment: pick up the song, album,
+  show, city, year or detail the person mentioned, or a fact from the article
+  that answers them. A line that would fit under any other comment is
+  forbidden ("Glad you enjoyed it", "That one still holds up", "Must have
+  been something else", "Hard to beat that one", "Great memory"). If you
+  cannot say something specific, set "reply" to null.
+- Never reuse the wording, opening or structure of any line in RECENT
+  REPLIES, and never give two comments in this batch similar replies. When
+  several people say the same thing (e.g. the same song title), reply to at
+  most one of them.
 
 CATEGORIES (pick one per comment)
 - question: asks something about the story or the artist
@@ -254,7 +262,10 @@ def classify_and_draft(context, comments):
     prompt = (
         f"POST CAPTION:\n{context['caption'][:1200]}\n\n"
         f"ARTICLE:\n{(context['article'] or '(not available)')[:2500]}\n\n"
-        "COMMENTS:\n" + "\n".join(lines) +
+        + ("RECENT REPLIES (already used, do not repeat or paraphrase):\n- "
+           + "\n- ".join(context.get("recent_replies", [])[-40:]) + "\n\n"
+           if context.get("recent_replies") else "")
+        + "COMMENTS:\n" + "\n".join(lines) +
         '\n\nReturn JSON: [{"i": <int>, "category": "...", "positive": true|false, '
         '"hide": true|false, "reply_priority": 1-5, "reply": "..."}] with one entry per comment.'
     )
@@ -269,7 +280,36 @@ def classify_and_draft(context, comments):
 
 
 BANNED_PHRASES = ("great question", "thanks for sharing", "we appreciate", "absolutely!",
-                  "as an ai", "our article", "our page", "http", "#", "—")
+                  "as an ai", "our article", "our page", "http", "#", "—",
+                  # Dec 21: stock lines that got reused under many comments.
+                  "glad you enjoyed", "holds up for a lot of people", "still holds up",
+                  "must have been something else", "something else to witness",
+                  "must have been quite", "hard to beat", "great memory",
+                  "classic for a reason", "a lot of fans point to")
+
+
+def _reply_tokens(text):
+    return set(re.findall(r"[a-zà-ÿ']{3,}", (text or "").lower()))
+
+
+def too_similar(text, previous):
+    """True when `text` repeats an earlier reply: same 3-word opening or
+    mostly the same words."""
+    words = re.findall(r"[a-zà-ÿ']+", text.lower())
+    head = " ".join(words[:3])
+    tokens = _reply_tokens(text)
+    for old in previous:
+        old_words = re.findall(r"[a-zà-ÿ']+", old.lower())
+        if len(words) >= 3 and head == " ".join(old_words[:3]):
+            return True
+        other = _reply_tokens(old)
+        if tokens and other and len(tokens & other) / min(len(tokens), len(other)) >= 0.6:
+            return True
+    return False
+
+
+def _norm_comment(text):
+    return " ".join(re.findall(r"[a-z0-9à-ÿ]+", (text or "").lower()))
 
 
 # Page owner (Dec 2026): replies stay neutral and factual and never crown an
@@ -441,6 +481,8 @@ def run(page="DEADIKACE"):
         if not new:
             continue
         context = post_context(post, comments, page_id)
+        recent = state.setdefault("recent_replies", [])
+        context["recent_replies"] = recent
         # Newest first, in small batches: a busy post (50+ comments) in one
         # prompt kept failing on Gemini's rate limits.
         new = new[:60]
@@ -455,14 +497,16 @@ def run(page="DEADIKACE"):
         if not verdicts:
             continue
         title = (context["caption"].split("\n")[0] or post["id"])
-        replies_here = 0
+        replies_here = sum(1 for r in state["seen"].values()
+                           if r.get("post") == post["id"] and r.get("action") == "replied")
+        answered_texts = set()
         ranked = sorted(range(len(new)), key=lambda i: -int((verdicts.get(i) or {}).get("reply_priority") or 0))
         for i in ranked:
             c, v = new[i], verdicts.get(i)
             if not v:
                 continue
             cat = str(v.get("category") or "other").lower()
-            record = {"at": now_iso(), "category": cat}
+            record = {"at": now_iso(), "category": cat, "post": post["id"]}
 
             if cat in HIDE_CATEGORIES and v.get("hide") and c.get("can_hide"):
                 if not review_all and room("hidden", MAX_HIDES_PER_RUN):
@@ -495,6 +539,12 @@ def run(page="DEADIKACE"):
                 continue
 
             text = clean_reply(v.get("reply"))
+            if text and too_similar(text, recent):
+                print(f"[engage] Skipped a repeated reply: {text!r}")
+                text = ""
+            norm = _norm_comment(c.get("message"))
+            if text and norm and norm in answered_texts:
+                text = ""  # same comment as one already answered here: like only
             wants_reply = (text and cat not in NEVER_REPLY and not page_already_replied(c, page_id)
                            and replies_here < MAX_REPLIES_PER_POST)
             if wants_reply:
@@ -513,6 +563,9 @@ def run(page="DEADIKACE"):
                         replies_here += 1
                         record["action"] = "replied"
                         record["reply"] = text
+                        recent.append(text)
+                        del recent[:-150]
+                        answered_texts.add(norm)
                         pause()
                     except Exception as e:
                         print(f"[engage] Reply failed: {e}")

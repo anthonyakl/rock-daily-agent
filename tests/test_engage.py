@@ -34,9 +34,8 @@ class Voice(unittest.TestCase):
             self.assertEqual("", fe.clean_reply(bad), bad)
 
     def test_neutral_replies_still_pass(self):
-        for ok in ("Glad you enjoyed it", "Happy birthday to him, all the best",
+        for ok in ("Happy birthday to him, all the best",
                    "The best part is the live version is coming out in May",
-                   "That one still holds up for a lot of people",
                    "He played that tour with a broken wrist, wild"):
             self.assertEqual(ok, fe.clean_reply(ok), ok)
 
@@ -145,7 +144,22 @@ def test_neutral_replies_pass():
     import fb_engage as fe
     good = ["Double Live Gonzo proved he could play pretty well live back then.",
             "Journey to the Center of the Mind is still a great psych rock tune.",
-            "Glad you enjoyed it.", "That one still holds up for a lot of people 🎸",
             "Which album did you hear first?", "Seeing them in 78 must have been loud."]
     for t in good:
         assert fe.clean_reply(t) == t, t
+
+
+def test_stock_lines_blocked():
+    import fb_engage as fe
+    for t in ("Glad you enjoyed it", "That one still holds up for a lot of people",
+              "Must have been something else seeing him live", "Hard to beat that one."):
+        assert fe.clean_reply(t) == "", t
+
+
+def test_repeat_detection():
+    import fb_engage as fe
+    prev = ["Going Home at Woodstock put them on the map in America.",
+            "Seeing them in Liverpool in 1970 must have been loud."]
+    assert fe.too_similar("Going Home at Woodstock is the one most people know.", prev)
+    assert fe.too_similar("Seeing them in Liverpool back in 1970 must have been loud", prev)
+    assert not fe.too_similar("A Space in Time came out in 1971 and had their only US top 40 single.", prev)
