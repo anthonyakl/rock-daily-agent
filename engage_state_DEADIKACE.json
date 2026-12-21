@@ -450,6 +450,13 @@
    "at": "2026-12-21T06:39:26+00:00",
    "category": "compliment",
    "liked": true
+  },
+  "1794347172693193_1973322910704519": {
+   "at": "2026-12-21T09:47:35+00:00",
+   "category": "opinion",
+   "liked": true,
+   "reply": "That one still holds up for a lot of people.",
+   "action": "replied"
   }
  },
  "pending": {},
@@ -457,8 +464,8 @@
  "issue": 91,
  "daily": {
   "2026-12-21": {
-   "liked": 4,
-   "replied": 2,
+   "liked": 5,
+   "replied": 3,
    "hidden": 0
   }
  }
