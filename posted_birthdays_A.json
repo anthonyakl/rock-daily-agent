@@ -1,70 +1,5 @@
 {
   "days": {
-    "2026-11-30": {
-      "decisions": {
-        "allan-sherman": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Famous song parodist but genre is comedy/novelty, not rock-related.",
-          "rmn": false
-        },
-        "dick-clark": {
-          "deadikace": false,
-          "fame": 1,
-          "reason": "This profile refers to a politician, not the famous American Bandstand host.",
-          "rmn": false
-        },
-        "frank-ifield": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Country/Easy Listening singer; fame too low and genre doesn't fit.",
-          "rmn": false
-        },
-        "june-pointer": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Famous pop/R&B singer; genre does not fit rock-focused pages.",
-          "rmn": false
-        },
-        "leo-lyons": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Bassist for Ten Years After; famous for Woodstock performance and blues rock hits.",
-          "rmn": true
-        },
-        "luther-ingram": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "R&B/Soul singer; genre excluded from both pages.",
-          "rmn": false
-        },
-        "rob-grill": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Lead singer of The Grass Roots; many 60s/70s radio hits but not icon status.",
-          "rmn": true
-        },
-        "ruby-starr": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Southern rock singer known for work with Black Oak Arkansas; fits RMN demographic.",
-          "rmn": true
-        }
-      },
-      "failed": [
-        "rob-grill",
-        "ruby-starr"
-      ],
-      "plan": [
-        "leo-lyons",
-        "rob-grill",
-        "ruby-starr"
-      ],
-      "planned_at": "2026-11-30T11:58:50.852093",
-      "posted": [
-        "leo-lyons"
-      ]
-    },
     "2026-12-01": {
       "decisions": {
         "bette-midler": {
@@ -1159,9 +1094,65 @@
         "alan-parsons",
         "peter-criss"
       ]
+    },
+    "2026-12-21": {
+      "decisions": {
+        "betty-wright": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "R&B and soul singer, outside rock focus.",
+          "rmn": false
+        },
+        "carl-wilson": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Beach Boys co-founder and classic rock legend.",
+          "rmn": true
+        },
+        "carla-thomas": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Soul artist, outside rock format.",
+          "rmn": false
+        },
+        "frank-zappa": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Legendary rock composer and icon.",
+          "rmn": true
+        },
+        "gwen-mccrae": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Disco and soul artist, not rock.",
+          "rmn": false
+        },
+        "nick-gilder": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Glam rock singer known for hit singles.",
+          "rmn": true
+        },
+        "ray-hildebrand": {
+          "deadikace": false,
+          "fame": 1,
+          "reason": "Obscure pop artist, no rock profile.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [
+        "frank-zappa",
+        "carl-wilson",
+        "nick-gilder"
+      ],
+      "planned_at": "2026-12-21T11:59:29.704658",
+      "posted": [
+        "frank-zappa"
+      ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "would_have_been",
   "log": {
     "alan-parsons:2026": {
       "artist": "Alan Parsons",
@@ -1383,6 +1374,14 @@
       "post_id": "126970343838153_122289374342060884",
       "posted_at": "2026-12-03T20:30:06.413679",
       "slot": "2026-12-03 21:30"
+    },
+    "frank-zappa:2026": {
+      "artist": "Frank Zappa",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Frank%20Zappa%201973%202.JPG?width=1600",
+      "opener": "would_have_been",
+      "post_id": "126970343838153_122290979648060884",
+      "posted_at": "2026-12-21T12:05:36.744038",
+      "slot": "2026-12-21 13:00"
     },
     "gilbert-o-sullivan:2026": {
       "artist": "Gilbert O\u2019Sullivan",
