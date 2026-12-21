@@ -464,6 +464,14 @@
    "liked": true,
    "reply": "Hard to pick just one release from that catalog 🎸",
    "action": "replied"
+  },
+  "1796427885818455_1482751657372112": {
+   "at": "2026-12-21T18:59:06+00:00",
+   "category": "memory",
+   "post": "105408620838450_1796427885818455",
+   "liked": true,
+   "reply": "You'll have to share how you crossed paths with him.",
+   "action": "replied"
   }
  },
  "pending": {},
@@ -471,8 +479,8 @@
  "issue": 91,
  "daily": {
   "2026-12-21": {
-   "liked": 6,
-   "replied": 4,
+   "liked": 7,
+   "replied": 5,
    "hidden": 0
   }
  },
@@ -523,6 +531,7 @@
   "That performance really put them on the map 🎸",
   "That is a seriously solid list of players.",
   "That one still holds up for a lot of people.",
-  "Hard to pick just one release from that catalog 🎸"
+  "Hard to pick just one release from that catalog 🎸",
+  "You'll have to share how you crossed paths with him."
  ]
 }
