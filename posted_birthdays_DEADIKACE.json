@@ -1,61 +1,5 @@
 {
   "days": {
-    "2026-11-30": {
-      "decisions": {
-        "allan-sherman": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Comedy/parody artist; not a rock musician.",
-          "rmn": false
-        },
-        "dick-clark": {
-          "deadikace": false,
-          "fame": 1,
-          "reason": "This profile is for a politician, not the famous TV host.",
-          "rmn": false
-        },
-        "frank-ifield": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Country/easy listening singer; not rock-related.",
-          "rmn": false
-        },
-        "june-pointer": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Famous pop/R&B star; genre not suitable for these rock-focused pages.",
-          "rmn": false
-        },
-        "leo-lyons": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Bassist for Ten Years After; famous for Woodstock performance and blues rock hits.",
-          "rmn": true
-        },
-        "luther-ingram": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Soul/R&B singer; genre excluded from both rock pages.",
-          "rmn": false
-        },
-        "rob-grill": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Lead singer of The Grass Roots; many 60s/70s radio hits but deceased.",
-          "rmn": true
-        },
-        "ruby-starr": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Southern rock singer known for her work with Black Oak Arkansas.",
-          "rmn": true
-        }
-      },
-      "failed": [],
-      "plan": [],
-      "planned_at": "2026-11-30T12:02:29.589958",
-      "posted": []
-    },
     "2026-12-01": {
       "decisions": {
         "bette-midler": {
@@ -1044,9 +988,64 @@
       "posted": [
         "alan-parsons"
       ]
+    },
+    "2026-12-21": {
+      "decisions": {
+        "betty-wright": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "R&B and soul singer behind 'Clean Up Woman'; genre not rock-related.",
+          "rmn": false
+        },
+        "carl-wilson": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Beloved Beach Boys lead guitarist and vocalist; key figure in classic rock history.",
+          "rmn": true
+        },
+        "carla-thomas": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Queen of Memphis Soul; pure soul/R&B not suited for rock pages.",
+          "rmn": false
+        },
+        "frank-zappa": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Iconic rock legend and guitar innovator with massive appeal to classic-rock audience.",
+          "rmn": true
+        },
+        "gwen-mccrae": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Disco, funk, and soul singer; not rock.",
+          "rmn": false
+        },
+        "nick-gilder": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Known for glam-rock hit 'Hot Child in the City'; fits RMN.",
+          "rmn": true
+        },
+        "ray-hildebrand": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Half of Paul & Paula ('Hey Paula'); 60s pop, insufficient fame.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [
+        "frank-zappa",
+        "carl-wilson"
+      ],
+      "planned_at": "2026-12-21T11:59:52.873316",
+      "posted": [
+        "frank-zappa"
+      ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "remembering",
   "log": {
     "alan-parsons:2026": {
       "artist": "Alan Parsons",
@@ -1173,6 +1172,14 @@
       "post_id": "105408620838450_1771986468262597",
       "posted_at": "2026-12-01T12:14:19.432635",
       "slot": "2026-12-01 13:00"
+    },
+    "frank-zappa:2026": {
+      "artist": "Frank Zappa",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Frank%20Zappa%201973%202.JPG?width=1600",
+      "opener": "remembering",
+      "post_id": "105408620838450_1796427885818455",
+      "posted_at": "2026-12-21T12:02:29.343213",
+      "slot": "2026-12-21 13:00"
     },
     "gordon-lightfoot:2026": {
       "artist": "Gordon Lightfoot",
