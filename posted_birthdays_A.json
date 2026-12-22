@@ -1138,11 +1138,12 @@
       ],
       "planned_at": "2026-12-22T11:58:58.039442",
       "posted": [
-        "robin-gibb"
+        "robin-gibb",
+        "rick-nielson"
       ]
     }
   },
-  "last_opener": "remembering",
+  "last_opener": "happy_birthday",
   "log": {
     "alan-parsons:2026": {
       "artist": "Alan Parsons",
@@ -1690,6 +1691,14 @@
       "post_id": "126970343838153_122289648686060884",
       "posted_at": "2026-12-06T15:00:11.701065",
       "slot": "2026-12-06 16:00"
+    },
+    "rick-nielson:2026": {
+      "artist": "Rick Nielson",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/960px-Rick_Nielsen_of_Cheap_Trick_in_2025.jpg",
+      "opener": "happy_birthday",
+      "post_id": "126970343838153_122291113088060884",
+      "posted_at": "2026-12-22T15:00:03.382898",
+      "slot": "2026-12-22 16:00"
     },
     "rick-savage:2026": {
       "artist": "Rick Savage",
