@@ -492,15 +492,31 @@
    "category": "other",
    "post": "105408620838450_1796427885818455",
    "liked": true
+  },
+  "1796427885818455_4841128989451921": {
+   "at": "2026-12-22T01:00:00+00:00",
+   "category": "memory",
+   "post": "105408620838450_1796427885818455",
+   "liked": true,
+   "reply": "Terry Talbot captured some amazing shots at the Dane County Coliseum back then.",
+   "action": "replied"
+  },
+  "1796427885818455_1144678414864674": {
+   "at": "2026-12-22T01:00:45+00:00",
+   "category": "opinion",
+   "post": "105408620838450_1796427885818455",
+   "liked": true,
+   "reply": "Don't go where the huskies go.",
+   "action": "replied"
   }
  },
  "pending": {},
  "next_id": 6,
  "issue": 91,
  "daily": {
-  "2026-12-21": {
-   "liked": 10,
-   "replied": 6,
+  "2026-12-22": {
+   "liked": 2,
+   "replied": 2,
    "hidden": 0
   }
  },
@@ -553,6 +569,8 @@
   "That one still holds up for a lot of people.",
   "Hard to pick just one release from that catalog 🎸",
   "You'll have to share how you crossed paths with him.",
-  "With over sixty albums, there is always something new to catch on those records."
+  "With over sixty albums, there is always something new to catch on those records.",
+  "Terry Talbot captured some amazing shots at the Dane County Coliseum back then.",
+  "Don't go where the huskies go."
  ]
 }
