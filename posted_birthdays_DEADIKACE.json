@@ -1,67 +1,5 @@
 {
   "days": {
-    "2026-12-01": {
-      "decisions": {
-        "bette-midler": {
-          "deadikace": false,
-          "fame": 5,
-          "reason": "Household name but genres are pop, vocal, and musical comedy, not rock.",
-          "rmn": false
-        },
-        "billy-paul": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Soul/Disco singer; genres are not rock-related for either page.",
-          "rmn": false
-        },
-        "diane-lennon": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Member of vocal pop group The Lennon Sisters; not rock-related.",
-          "rmn": false
-        },
-        "eric-bloom": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Frontman of Blue Oyster Cult; fits classic rock and hard rock criteria.",
-          "rmn": true
-        },
-        "gilbert-o-sullivan": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Known for 70s soft rock hits; meets RMN fame and genre threshold.",
-          "rmn": true
-        },
-        "john-densmore": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Legendary drummer of The Doors; household name and central to classic rock.",
-          "rmn": true
-        },
-        "lou-rawls": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Famous baritone; R&B/Blues focus fits RMN but not Deadikace rock criteria.",
-          "rmn": true
-        },
-        "sandy-nelson": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Early instrumental rock drummer; fame level too low for these specific pages.",
-          "rmn": false
-        }
-      },
-      "failed": [],
-      "plan": [
-        "john-densmore",
-        "eric-bloom"
-      ],
-      "planned_at": "2026-12-01T11:58:08.356988",
-      "posted": [
-        "john-densmore",
-        "eric-bloom"
-      ]
-    },
     "2026-12-02": {
       "decisions": {
         "rick-savage": {
@@ -1045,6 +983,50 @@
       "posted": [
         "frank-zappa"
       ]
+    },
+    "2026-12-22": {
+      "decisions": {
+        "alan-williams": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "The Rubettes are a 70s pop act with low recognition in the USA.",
+          "rmn": false
+        },
+        "barry-jenkins": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Drummer for The Animals; moderately recognized but not a top-tier icon for Deadikace.",
+          "rmn": true
+        },
+        "james-gurley": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Influential psychedelic guitarist for Janis Joplin; fame level 3 fits RMN only.",
+          "rmn": true
+        },
+        "maurice-gibb": {
+          "deadikace": false,
+          "fame": 5,
+          "reason": "Household name with Bee Gees; excluded from Deadikace due to disco/pop focus.",
+          "rmn": true
+        },
+        "rick-nielson": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous Cheap Trick leader; Power Pop/Arena Rock genre fits RMN but not Deadikace.",
+          "rmn": true
+        },
+        "robin-gibb": {
+          "deadikace": false,
+          "fame": 5,
+          "reason": "Household name with Bee Gees; excluded from Deadikace due to disco/pop focus.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [],
+      "planned_at": "2026-12-22T11:58:54.615794",
+      "posted": []
     }
   },
   "last_opener": "remembering",
