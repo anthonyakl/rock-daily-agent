@@ -1127,7 +1127,9 @@
         }
       },
       "failed": [
-        "maurice-gibb"
+        "maurice-gibb",
+        "james-gurley",
+        "barry-jenkins"
       ],
       "plan": [
         "maurice-gibb",
