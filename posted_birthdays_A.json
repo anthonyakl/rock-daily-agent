@@ -1,72 +1,5 @@
 {
   "days": {
-    "2026-12-01": {
-      "decisions": {
-        "bette-midler": {
-          "deadikace": false,
-          "fame": 5,
-          "reason": "Household name but genres are pop, vocal, and musical comedy; not rock.",
-          "rmn": false
-        },
-        "billy-paul": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Soul singer known for 'Me and Mrs. Jones'; fits RMN pop-rock scope.",
-          "rmn": true
-        },
-        "diane-lennon": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Member of traditional pop vocal group; not rock-related and low fame.",
-          "rmn": false
-        },
-        "eric-bloom": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Famous frontman of Blue \u00d6yster Cult; BOC members are excluded from Deadikace.",
-          "rmn": true
-        },
-        "gilbert-o-sullivan": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Known for 70s soft rock hits; fits RMN but too pop for Deadikace.",
-          "rmn": true
-        },
-        "john-densmore": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Legendary drummer of The Doors; household name and central to classic rock.",
-          "rmn": true
-        },
-        "lou-rawls": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Famous baritone with blues/R&B hits; genre not central enough for Deadikace.",
-          "rmn": true
-        },
-        "sandy-nelson": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Influential instrumental rock drummer; fits RMN but too early/niche for Deadikace.",
-          "rmn": true
-        }
-      },
-      "failed": [],
-      "plan": [
-        "john-densmore",
-        "eric-bloom",
-        "lou-rawls",
-        "gilbert-o-sullivan",
-        "billy-paul"
-      ],
-      "planned_at": "2026-12-01T11:58:09.700099",
-      "posted": [
-        "john-densmore",
-        "eric-bloom",
-        "lou-rawls",
-        "gilbert-o-sullivan"
-      ]
-    },
     "2026-12-02": {
       "decisions": {
         "rick-savage": {
@@ -1153,9 +1086,63 @@
         "frank-zappa",
         "nick-gilder"
       ]
+    },
+    "2026-12-22": {
+      "decisions": {
+        "alan-williams": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "The Rubettes singer; fame level too low for both pages.",
+          "rmn": false
+        },
+        "barry-jenkins": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Drummer for The Animals; moderately recognized for 60s British Invasion hits.",
+          "rmn": true
+        },
+        "james-gurley": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Guitarist for Janis Joplin's band; fame level 3 fits RMN's rock criteria.",
+          "rmn": true
+        },
+        "maurice-gibb": {
+          "deadikace": false,
+          "fame": 5,
+          "reason": "Household name with Bee Gees; excluded from Deadikace due to disco/pop focus.",
+          "rmn": true
+        },
+        "rick-nielson": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous Cheap Trick guitarist; power pop/arena rock style fits RMN but not Deadikace.",
+          "rmn": true
+        },
+        "robin-gibb": {
+          "deadikace": false,
+          "fame": 5,
+          "reason": "Household name with Bee Gees; excluded from Deadikace due to disco/pop focus.",
+          "rmn": true
+        }
+      },
+      "failed": [
+        "maurice-gibb"
+      ],
+      "plan": [
+        "maurice-gibb",
+        "robin-gibb",
+        "rick-nielson",
+        "james-gurley",
+        "barry-jenkins"
+      ],
+      "planned_at": "2026-12-22T11:58:58.039442",
+      "posted": [
+        "robin-gibb"
+      ]
     }
   },
-  "last_opener": "legendary_turns",
+  "last_opener": "remembering",
   "log": {
     "alan-parsons:2026": {
       "artist": "Alan Parsons",
@@ -1719,6 +1706,14 @@
       "post_id": "126970343838153_122284842818060884",
       "posted_at": "2026-11-08T23:31:11.790601",
       "slot": "2026-11-09 00:30"
+    },
+    "robin-gibb:2026": {
+      "artist": "Robin Gibb",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Robin_Gibb_%283683016262%29_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "opener": "remembering",
+      "post_id": "126970343838153_122291102390060884",
+      "posted_at": "2026-12-22T12:00:03.736597",
+      "slot": "2026-12-22 13:00"
     },
     "ronnie-montrose:2026": {
       "artist": "Ronnie Montrose",
