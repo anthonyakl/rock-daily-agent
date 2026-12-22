@@ -163,3 +163,12 @@ def test_repeat_detection():
     assert fe.too_similar("Going Home at Woodstock is the one most people know.", prev)
     assert fe.too_similar("Seeing them in Liverpool back in 1970 must have been loud", prev)
     assert not fe.too_similar("A Space in Time came out in 1971 and had their only US top 40 single.", prev)
+
+
+def test_greetings_never_get_replies():
+    import fb_engage as fe
+    for t in ("Happy Birthday Frank ❤️ !", "RIP", "Rest in peace Deen", "HBD Alvin 🎸",
+              "Joyeux anniversaire !", "Gone too soon"):
+        assert fe.is_greeting(t), t
+    assert not fe.is_greeting("I saw him in 1978 at the Palladium, he played Peaches en Regalia for twenty minutes and it was his birthday that night")
+    assert fe.clean_reply("You'll have to share how you crossed paths with him.") == ""

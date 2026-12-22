@@ -53,7 +53,7 @@ REVIEW_ALWAYS_CATEGORIES = {"mistake_report"}          # checked by the owner in
 SILENT_CATEGORIES = {"criticism", "negative_about_page"}  # left alone: no reply, no like
 USE_ISSUE = False                                       # owner approves in chat, not on GitHub
 HIDE_CATEGORIES = {"spam", "hateful"}
-NEVER_REPLY = {"political", "troll", "spam", "hateful", "other"}
+NEVER_REPLY = {"political", "troll", "spam", "hateful", "other", "greeting", "lyric"}
 
 
 # ── Graph API ────────────────────────────────────────────────────────────────
@@ -214,6 +214,11 @@ ANTHONY'S VOICE
   "underrated", "overrated", "legend", "genius", "the finest", "better than",
   "my favourite". Never agree with or echo such a claim when a
   commenter makes it. A short compliment usually gets a like and NO reply.
+- Reply to what the COMMENT says, never to the question at the end of the
+  post. A comment that does not answer that question is not an answer to it.
+- Never quote, continue or play with song lyrics.
+- Prefer a plain statement or a light question; no pushy phrasing like
+  "you'll have to tell us" or "you have to share".
 - Every reply must be specific to THAT comment: pick up the song, album,
   show, city, year or detail the person mentioned, or a fact from the article
   that answers them. A line that would fit under any other comment is
@@ -229,6 +234,10 @@ CATEGORIES (pick one per comment)
 - question: asks something about the story or the artist
 - memory: a personal memory (a show they saw, when they first heard a song)
 - opinion: a strong opinion or debate point about the music or the artist
+- greeting: birthday wishes, RIP, condolences, "miss you", hearts ("Happy
+  birthday Frank ❤️", "RIP legend", "Rest in peace") — like it, never reply
+- lyric: a line or title from a song quoted as a joke or tribute ("Don't you
+  eat that yellow snow!") — like it, never reply, and never answer with lyrics
 - compliment: short praise of the artist or band ("Legend!", "Love them")
 - mistake_report: says the post or article has a factual mistake
 - criticism: criticises the post itself (clickbait, old news, wrong photo)
@@ -285,7 +294,8 @@ BANNED_PHRASES = ("great question", "thanks for sharing", "we appreciate", "abso
                   "glad you enjoyed", "holds up for a lot of people", "still holds up",
                   "must have been something else", "something else to witness",
                   "must have been quite", "hard to beat", "great memory",
-                  "classic for a reason", "a lot of fans point to")
+                  "classic for a reason", "a lot of fans point to",
+                  "you'll have to", "you have to share", "hard to pick")
 
 
 def _reply_tokens(text):
@@ -306,6 +316,17 @@ def too_similar(text, previous):
         if tokens and other and len(tokens & other) / min(len(tokens), len(other)) >= 0.6:
             return True
     return False
+
+
+GREETING_RE = re.compile(
+    r"\b(?:happy (?:b(?:irth)?day|bday)|hbd|feliz cumplea|joyeux anniversaire|bon anniversaire"
+    r"|r\.?i\.?p\b|rest in peace|repose en paix|condolences|gone too soon|miss (?:you|him|her))", re.I)
+
+
+def is_greeting(text):
+    """Short birthday wishes / RIPs: like only, whatever the model says."""
+    t = (text or "").strip()
+    return bool(GREETING_RE.search(t)) and len(re.findall(r"\w+", t)) <= 14
 
 
 def _norm_comment(text):
@@ -541,6 +562,8 @@ def run(page="DEADIKACE"):
             text = clean_reply(v.get("reply"))
             if text and too_similar(text, recent):
                 print(f"[engage] Skipped a repeated reply: {text!r}")
+                text = ""
+            if text and is_greeting(c.get("message")):
                 text = ""
             norm = _norm_comment(c.get("message"))
             if text and norm and norm in answered_texts:
