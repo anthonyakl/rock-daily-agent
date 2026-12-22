@@ -1,25 +1,25 @@
 # Deadikace Reels
 
-## News: Harvey Goldsmith, Live Aid Promoter and Rock Giant, Dead at 80
+## News: Rush Call 2026 Reunion Tour A Miracle After Doubt
 
 Caption:
 
 ```
-The live-music world lost a true giant with the passing of Harvey Goldsmith. What is your favorite concert he helped bring to the stage?
+After years of doubt, Geddy Lee and Alex Lifeson finally returned to the stage for an unforgettable run of shows. What is your favorite memory of seeing Rush perform live?
 
-#HarveyGoldsmith #LiveAid #classicrock #concerts
+#Rush #GeddyLee #AlexLifeson #classicrock
 ```
 
-Link for the first comment: https://deadikace.com/harvey-goldsmith-live-aid-promoter-and-rock-giant-dead-at-80/
+Link for the first comment: https://deadikace.com/rush-call-2026-reunion-tour-a-miracle-after-doubt/
 
-## Flashback: Rock History: December 19
+## Flashback: Phil Collins Open About 43-Year Friendship With Eric Clapton
 
 Caption:
 
 ```
-December brought many major milestones to rock and roll history. Which of these moments do you remember best?
+Phil Collins recently reflected on his enduring bond with Eric Clapton, calling him the best guitarist he ever played with. Did you ever catch them on tour together?
 
-#Carl #Perkins #Elvis #Presley #The #Beatles
+#PhilCollins #EricClapton #ClassicRock
 ```
 
-Link for the first comment: https://deadikace.com/rock-history/12-19/
+Link for the first comment: https://deadikace.com/phil-collins-names-eric-clapton-best-guitarist/
