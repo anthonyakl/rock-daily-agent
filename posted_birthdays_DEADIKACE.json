@@ -1066,10 +1066,12 @@
         "dave-murray"
       ],
       "planned_at": "2026-12-23T12:02:01.370596",
-      "posted": []
+      "posted": [
+        "jorma-kaukonen"
+      ]
     }
   },
-  "last_opener": "remembering",
+  "last_opener": "happy_birthday",
   "log": {
     "alan-parsons:2026": {
       "artist": "Alan Parsons",
@@ -1275,6 +1277,14 @@
       "post_id": "105408620838450_1742253137902597",
       "posted_at": "2026-11-07T12:01:11.360950",
       "slot": "2026-11-07 13:00"
+    },
+    "jorma-kaukonen:2026": {
+      "artist": "Jorma Kaukonen",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Jorma-Kaukonen.jpg",
+      "opener": "happy_birthday",
+      "post_id": "105408620838450_1799046475556596",
+      "posted_at": "2026-12-23T15:00:03.496925",
+      "slot": "2026-12-23 16:00"
     },
     "kirk-hammett:2026": {
       "artist": "Kirk Hammett",
