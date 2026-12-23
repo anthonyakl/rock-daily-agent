@@ -1,46 +1,5 @@
 {
   "days": {
-    "2026-12-02": {
-      "decisions": {
-        "rick-savage": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Founding member of Def Leppard; arena rock/metal genre excluded from Deadikace.",
-          "rmn": true
-        },
-        "tal-wilkenfeld": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Highly respected bassist but lacks the general fame required for either page.",
-          "rmn": false
-        },
-        "ted-bluechel": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Drummer for The Association; sunshine pop/folk rock fits RMN audience.",
-          "rmn": true
-        },
-        "tom-mcguinness": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Member of Manfred Mann; 60s pop-rock fame fits RMN but not Deadikace.",
-          "rmn": true
-        }
-      },
-      "failed": [
-        "ted-bluechel"
-      ],
-      "plan": [
-        "rick-savage",
-        "tom-mcguinness",
-        "ted-bluechel"
-      ],
-      "planned_at": "2026-12-02T11:59:05.152342",
-      "posted": [
-        "rick-savage",
-        "tom-mcguinness"
-      ]
-    },
     "2026-12-03": {
       "decisions": {
         "andy-williams": {
@@ -1143,9 +1102,85 @@
         "robin-gibb",
         "rick-nielson"
       ]
+    },
+    "2026-12-23": {
+      "decisions": {
+        "dave-murray": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Iron Maiden guitarist; fame 4 but metal musicians are excluded from Deadikace.",
+          "rmn": true
+        },
+        "eddie-vedder": {
+          "deadikace": false,
+          "fame": 5,
+          "reason": "Household name, but grunge/90s focus falls outside Deadikace's 60s-80s core.",
+          "rmn": true
+        },
+        "esther-phillips": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "R&B and jazz singer; genre and fame level do not fit rock pages.",
+          "rmn": false
+        },
+        "eugene-record": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Soul/R&B singer with The Chi-Lites; not a rock artist.",
+          "rmn": false
+        },
+        "harold-dorman": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "One-hit wonder from 1960; fame level too low for both pages.",
+          "rmn": false
+        },
+        "johnny-kidd": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Influential British rock and roller; fame 3 and pre-dates Deadikace core.",
+          "rmn": true
+        },
+        "jorma-kaukonen": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Jefferson Airplane guitarist, Rock Hall inductee, central to 60s psychedelic rock.",
+          "rmn": true
+        },
+        "robbie-dupree": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Soft rock hitmaker known for Steal Away; fits RMN pop-rock criteria.",
+          "rmn": true
+        },
+        "ron-bushy": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Iron Butterfly drummer; famous for In-A-Gadda-Da-Vida but fame level 3.",
+          "rmn": true
+        },
+        "tim-hardin": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Respected folk songwriter; fame level 3 and genre too soft for Deadikace.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "jorma-kaukonen",
+        "eddie-vedder",
+        "ron-bushy",
+        "dave-murray",
+        "robbie-dupree"
+      ],
+      "planned_at": "2026-12-23T11:59:24.142334",
+      "posted": [
+        "jorma-kaukonen"
+      ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "turns_today",
   "log": {
     "alan-parsons:2026": {
       "artist": "Alan Parsons",
@@ -1502,6 +1537,14 @@
       "post_id": "126970343838153_122284485422060884",
       "posted_at": "2026-11-07T12:02:45.826942",
       "slot": "2026-11-07 13:00"
+    },
+    "jorma-kaukonen:2026": {
+      "artist": "Jorma Kaukonen",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Jorma-Kaukonen.jpg",
+      "opener": "turns_today",
+      "post_id": "126970343838153_122291210756060884",
+      "posted_at": "2026-12-23T12:00:08.494017",
+      "slot": "2026-12-23 13:00"
     },
     "kirk-hammett:2026": {
       "artist": "Kirk Hammett",
