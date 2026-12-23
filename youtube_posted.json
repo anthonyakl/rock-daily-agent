@@ -82,5 +82,11 @@
     "kind": "birthday",
     "title": "Frank Zappa",
     "scheduled_in": "YouTube Studio (Paris time)"
+  },
+  "bday:jorma-kaukonen:2026": {
+    "posted_at": "2026-12-23T16:00",
+    "kind": "birthday",
+    "title": "Jorma Kaukonen",
+    "scheduled_in": "YouTube Studio (Paris time)"
   }
 }
