@@ -1176,11 +1176,12 @@
       ],
       "planned_at": "2026-12-23T11:59:24.142334",
       "posted": [
-        "jorma-kaukonen"
+        "jorma-kaukonen",
+        "eddie-vedder"
       ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "happy_birthday",
   "log": {
     "alan-parsons:2026": {
       "artist": "Alan Parsons",
@@ -1386,6 +1387,14 @@
       "post_id": "126970343838153_122288011136060884",
       "posted_at": "2026-11-20T12:00:05.997389",
       "slot": "2026-11-20 13:00"
+    },
+    "eddie-vedder:2026": {
+      "artist": "Eddie Vedder",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Eddie%20Vedder%20and%20Pearl%20Jam%20in%20concert%20in%20Italy%202006.jpg?width=1600",
+      "opener": "happy_birthday",
+      "post_id": "126970343838153_122291223212060884",
+      "posted_at": "2026-12-23T15:04:18.471716",
+      "slot": "2026-12-23 16:00"
     },
     "eric-bloom:2026": {
       "artist": "Eric Bloom",
