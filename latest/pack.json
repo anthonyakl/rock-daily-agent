@@ -1,4 +1,16 @@
 {
-  "made_at": "2026-12-22T18:36+01:00",
-  "posts": []
+  "made_at": "2026-12-23T12:43+01:00",
+  "posts": [
+    {
+      "key": "bday:jorma-kaukonen:2026",
+      "kind": "birthday",
+      "title": "Jorma Kaukonen",
+      "url": "https://deadikace.com/artists/jorma-kaukonen/",
+      "n": 1,
+      "when": "2026-12-23 16:00",
+      "timezone": "Europe/Paris",
+      "image": "01-1600-birthday.jpg",
+      "text": "Jorma Kaukonen turns 86 today!\n\nJorma Kaukonen defined the psychedelic sound of Jefferson Airplane and was ranked No. 54 on Rolling Stone magazine's list of 100 Greatest Guitarists.\n\nWhat's your favorite Jefferson Airplane song?\n\n#JormaKaukonen #rocknroll\n\nMore details here: https://deadikace.com/artists/jorma-kaukonen/"
+    }
+  ]
 }
