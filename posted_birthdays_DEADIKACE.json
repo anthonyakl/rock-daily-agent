@@ -1,37 +1,5 @@
 {
   "days": {
-    "2026-12-02": {
-      "decisions": {
-        "rick-savage": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Founding member of Def Leppard; arena rock/metal genre excluded from Deadikace.",
-          "rmn": true
-        },
-        "tal-wilkenfeld": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Highly respected bassist but lacks the general public fame required for either page.",
-          "rmn": false
-        },
-        "ted-bluechel": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "The Association drummer; 60s pop-rock hits fit RMN but not Deadikace criteria.",
-          "rmn": true
-        },
-        "tom-mcguinness": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Manfred Mann member; fame level 3 is sufficient for RMN but not Deadikace.",
-          "rmn": true
-        }
-      },
-      "failed": [],
-      "plan": [],
-      "planned_at": "2026-12-02T11:58:41.651977",
-      "posted": []
-    },
     "2026-12-03": {
       "decisions": {
         "andy-williams": {
@@ -1026,6 +994,76 @@
       "failed": [],
       "plan": [],
       "planned_at": "2026-12-22T11:58:54.615794",
+      "posted": []
+    },
+    "2026-12-23": {
+      "decisions": {
+        "dave-murray": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Heavy metal guitarist for Iron Maiden, metal is excluded.",
+          "rmn": false
+        },
+        "eddie-vedder": {
+          "deadikace": false,
+          "fame": 5,
+          "reason": "Pearl Jam frontman, massive mainstream rock icon.",
+          "rmn": true
+        },
+        "esther-phillips": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "R&B and soul/blues singer, primary genres not rock.",
+          "rmn": false
+        },
+        "eugene-record": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "R&B and soul artist with the Chi-Lites, outside rock scope.",
+          "rmn": false
+        },
+        "harold-dorman": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "One-hit wonder, not famous enough for either page.",
+          "rmn": false
+        },
+        "johnny-kidd": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "British beat and rock and roll pioneer known for Shakin' All Over.",
+          "rmn": true
+        },
+        "jorma-kaukonen": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Jefferson Airplane guitarist, classic rock legend, alive and active.",
+          "rmn": true
+        },
+        "robbie-dupree": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Soft rock artist with adult contemporary hits in the 80s.",
+          "rmn": true
+        },
+        "ron-bushy": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Iron Butterfly drummer known for In-A-Gadda-Da-Vida solo.",
+          "rmn": true
+        },
+        "tim-hardin": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Respected folk singer-songwriter known for classic tracks.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "jorma-kaukonen"
+      ],
+      "planned_at": "2026-12-23T12:02:01.370596",
       "posted": []
     }
   },
