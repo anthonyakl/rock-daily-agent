@@ -1166,7 +1166,9 @@
           "rmn": true
         }
       },
-      "failed": [],
+      "failed": [
+        "ron-bushy"
+      ],
       "plan": [
         "jorma-kaukonen",
         "eddie-vedder",
@@ -1177,11 +1179,12 @@
       "planned_at": "2026-12-23T11:59:24.142334",
       "posted": [
         "jorma-kaukonen",
-        "eddie-vedder"
+        "eddie-vedder",
+        "dave-murray"
       ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "legendary_turns",
   "log": {
     "alan-parsons:2026": {
       "artist": "Alan Parsons",
@@ -1339,6 +1342,14 @@
       "post_id": "126970343838153_122285113658060884",
       "posted_at": "2026-11-10T12:01:11.611758",
       "slot": "2026-11-10 13:00"
+    },
+    "dave-murray:2026": {
+      "artist": "Dave Murray",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Davemurray.jpg?width=1600",
+      "opener": "legendary_turns",
+      "post_id": "126970343838153_122291231354060884",
+      "posted_at": "2026-12-23T17:34:06.553343",
+      "slot": "2026-12-23 18:30"
     },
     "david-gates:2026": {
       "artist": "David Gates",
