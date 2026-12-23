@@ -1,19 +1,5 @@
 {
  "seen": {
-  "1789389123188998_1769919158194787": {
-   "at": "2026-12-16T07:32:53+00:00",
-   "category": "opinion",
-   "liked": true,
-   "action": "replied",
-   "reply": "That drum beat still hits just as hard today."
-  },
-  "1789389123188998_1201361932856988": {
-   "at": "2026-12-16T07:33:43+00:00",
-   "category": "opinion",
-   "liked": true,
-   "action": "replied",
-   "reply": "Pure energy on that one, impossible to sit still."
-  },
   "1789389123188998_2467904817313595": {
    "at": "2026-12-16T18:59:11+00:00",
    "category": "memory",
@@ -460,6 +446,11 @@
   "1796427885818455_1491125852381020": {
    "at": "2026-12-23T06:46:25+00:00",
    "category": "lyric",
+   "post": "105408620838450_1796427885818455"
+  },
+  "1796427885818455_2344949212956508": {
+   "at": "2026-12-23T09:13:49+00:00",
+   "category": "political",
    "post": "105408620838450_1796427885818455"
   }
  },
