@@ -1068,11 +1068,12 @@
       "planned_at": "2026-12-23T12:02:01.370596",
       "posted": [
         "jorma-kaukonen",
-        "eddie-vedder"
+        "eddie-vedder",
+        "dave-murray"
       ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "happy_birthday",
   "log": {
     "alan-parsons:2026": {
       "artist": "Alan Parsons",
@@ -1151,6 +1152,14 @@
       "post_id": "105408620838450_1789389123188998",
       "posted_at": "2026-12-15T12:00:05.299853",
       "slot": "2026-12-15 13:00"
+    },
+    "dave-murray:2026": {
+      "artist": "Dave Murray",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Davemurray.jpg?width=1600",
+      "opener": "happy_birthday",
+      "post_id": "105408620838450_1799402288854348",
+      "posted_at": "2026-12-23T20:31:44.627597",
+      "slot": "2026-12-23 21:30"
     },
     "dickey-betts:2026": {
       "artist": "Dickey Betts",
