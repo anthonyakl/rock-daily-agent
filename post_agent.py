@@ -2207,6 +2207,43 @@ def choose_priority_queue_article(posted, path=PRIORITY_QUEUE_FILE):
     return None
 
 
+CAPTION_FAIL_FILE = f"caption_failures_{TARGET_PAGE}.json"
+
+
+def _caption_failed_urls(limit=2, hours=24):
+    try:
+        with open(CAPTION_FAIL_FILE) as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return set()
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=hours)
+    out = set()
+    for url, stamps in data.items():
+        recent = [t for t in stamps if datetime.fromisoformat(t) >= cutoff]
+        if len(recent) >= limit:
+            out.add(url)
+    return out
+
+
+def _note_caption_failure(url):
+    try:
+        with open(CAPTION_FAIL_FILE) as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        data = {}
+    cutoff = datetime.now(timezone.utc) - timedelta(days=3)
+    data = {u: [t for t in ts if datetime.fromisoformat(t) >= cutoff] for u, ts in data.items()}
+    data.setdefault(url, []).append(datetime.now(timezone.utc).isoformat(timespec="seconds"))
+    data = {u: ts for u, ts in data.items() if ts}
+    with open(CAPTION_FAIL_FILE, "w") as f:
+        json.dump(data, f, indent=1)
+    if os.environ.get("GITHUB_ACTIONS"):
+        try:
+            commit_files([CAPTION_FAIL_FILE], "chore: note caption failure")
+        except Exception as e:
+            print(f"[agent] Could not save caption failure note: {e}")
+
+
 def choose_deadikace_page_article(articles, page_posted, _rmn_posted=None):
     """
     Selects content for the Deadikace Facebook page without touching Page A's
@@ -2579,9 +2616,14 @@ def _validate_caption(caption, article):
     # more useful subject signal than every capitalized headline word. For
     # example, "Brutal", "Early", "Collapse", and "Drug" are not separate
     # subjects in an Aerosmith headline.
+    # Dec 23: Deadikace used every capitalised headline word, so a Title Case
+    # headline ("Rush Call 2026 Reunion Tour A Miracle After Doubt") demanded
+    # "Call", "Tour", "Miracle"... and every caption failed for three days.
+    # Known artist/band names win on both pages; capitalised words are only
+    # the fallback when no known name is found.
     title_entities = (
         headline_subject_entities(article.get("title", ""))
-        if TARGET_PAGE == PAGE_A else story_entities(article.get("title", ""))
+        or story_entities(article.get("title", ""))
     )
     lead = " ".join(first.split()[:CAPTION_LEAD_WORDS])
     lead_entities = story_entities(lead)
@@ -4182,6 +4224,11 @@ def main():
         articles, source_status = scrape_articles()
         assert_priority_source_usable(source_status)
         articles = rank_articles(articles)
+        blocked = _caption_failed_urls()
+        if blocked:
+            before = len(articles)
+            articles = [a for a in articles if a["url"] not in blocked]
+            print(f"[agent] Skipping {before - len(articles)} article(s) whose captions failed twice in the last 24h")
 
         if is_deadikace_target():
             # Deadikace selection uses its own history only. Page A has an
@@ -4212,6 +4259,25 @@ def main():
         print("[manual] Using the approved caption as given")
     else:
         caption = generate_caption(article)
+        tried = {article_url}
+        # Dec 23: one article whose captions kept failing blocked every slot
+        # for three days. Remember the failure and move on to the next best
+        # article in the same run (automatic runs only).
+        while not caption and not MANUAL_ARTICLE_URL and len(tried) < 3:
+            _note_caption_failure(article_url)
+            remaining = [a for a in articles if a["url"] not in tried]
+            if is_deadikace_target():
+                article, forced_repeat = choose_deadikace_page_article(remaining, posted)
+            else:
+                article, forced_repeat = choose_article(remaining, posted)
+            if not article:
+                break
+            article_url, source_name = article["url"], article["source"]
+            tried.add(article_url)
+            print(f"[agent] Caption failed — trying the next article: {article['title'][:80]}")
+            caption = generate_caption(article)
+        if not caption and not MANUAL_ARTICLE_URL:
+            _note_caption_failure(article_url)
     if not caption:
         raise RuntimeError(
             "Caption generation failed on every attempt — aborting. Nothing was "

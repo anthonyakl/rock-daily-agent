@@ -769,3 +769,12 @@ def test_fresh_article_age_not_negative():
     import post_agent as pa
     soon = datetime.now(timezone.utc) + timedelta(hours=1)
     assert pa._article_age_days(soon) == 0.0
+
+
+def test_title_case_headline_needs_only_the_band_name():
+    import post_agent as pa
+    cap = ("Rush say their 2026 reunion tour felt like a miracle after years of doubt about ever playing again. 🤘\n\n"
+           "Geddy Lee and Alex Lifeson admitted they were unsure the band could return without Neil Peart. "
+           "The run ended up selling out arenas across North America.\n\nRead the full story in the comments below 👇")
+    art = {"title": "Rush Call 2026 Reunion Tour A Miracle After Doubt", "excerpt": ""}
+    assert pa._validate_caption(cap, art) is None
