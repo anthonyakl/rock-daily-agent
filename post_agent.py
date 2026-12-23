@@ -707,13 +707,29 @@ def _discover_gemini_failover_endpoints(primary_model, primary_url):
             state, detail = _gemini_probe(api_version, model)
             if state in ("ok", "quota"):
                 alternatives.append((api_version, model, url))
+                if state == "ok":
+                    _gemini_ok_urls.add(url)
                 print(f"[gemini] Failover candidate: {model} ({api_version}) — {detail}")
-                if len(alternatives) >= 3:
-                    _gemini_failover_endpoint_cache = alternatives
-                    return list(alternatives)
+                if sum(1 for a in alternatives if a[2] in _gemini_ok_urls) >= 2 or len(alternatives) >= 4:
+                    break
+        if sum(1 for a in alternatives if a[2] in _gemini_ok_urls) >= 2 or len(alternatives) >= 4:
+            break
 
+    # Dec 23: models that answered come first; "exists but no quota" ones
+    # last. Before, the list ended on gemini-pro-latest (no free quota) and
+    # every later call failed there.
+    alternatives.sort(key=lambda a: a[2] not in _gemini_ok_urls)
     _gemini_failover_endpoint_cache = alternatives
     return list(alternatives)
+
+
+_gemini_ok_urls = set()
+
+
+def _gemini_refill_failover(current_url):
+    """After the list runs out, cycle back to models that did answer."""
+    return [a for a in (_gemini_failover_endpoint_cache or [])
+            if a[2] in _gemini_ok_urls and a[2] != current_url]
 
 
 # ── Title cleaning ─────────────────────────────────────────────────────────
@@ -2748,6 +2764,8 @@ Return only the caption text.
                     failover_endpoints = _discover_gemini_failover_endpoints(
                         model, gemini_url
                     )
+                if not failover_endpoints:
+                    failover_endpoints = _gemini_refill_failover(gemini_url)
                 if failover_endpoints:
                     api_version, model, gemini_url = failover_endpoints.pop(0)
                     send_thinking_config = True
@@ -2776,6 +2794,8 @@ Return only the caption text.
                         failover_endpoints = _discover_gemini_failover_endpoints(
                             model, gemini_url
                         )
+                    if not failover_endpoints:
+                        failover_endpoints = _gemini_refill_failover(gemini_url)
                     if failover_endpoints:
                         api_version, model, gemini_url = failover_endpoints.pop(0)
                         send_thinking_config = True
@@ -2892,6 +2912,8 @@ def gemini_generate(parts, system=None, temperature=0.4, json_mode=False,
                 time.sleep(TRANSIENT_RETRY_WAITS[min(attempt, len(TRANSIENT_RETRY_WAITS) - 1)])
                 if failover is None:
                     failover = _discover_gemini_failover_endpoints(model, url)
+                if not failover:
+                    failover = _gemini_refill_failover(url)
                 if failover:
                     _, model, url = failover.pop(0)
                     send_thinking_config = True
