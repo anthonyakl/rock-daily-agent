@@ -1,10 +1,5 @@
 {
  "seen": {
-  "1790868126374431_2123527218297687": {
-   "at": "2026-12-16T21:57:31+00:00",
-   "category": "compliment",
-   "liked": true
-  },
   "1789389123188998_3795667597266512": {
    "at": "2026-12-17T06:47:02+00:00",
    "category": "opinion",
@@ -453,10 +448,26 @@
    "liked": true,
    "reply": "At least you caught the start of it.",
    "action": "replied"
+  },
+  "1798976048896972_2675275712945856": {
+   "at": "2026-12-23T21:58:49+00:00",
+   "category": "mistake_report",
+   "post": "105408620838450_1798976048896972",
+   "action": "reply_queued"
   }
  },
- "pending": {},
- "next_id": 6,
+ "pending": {
+  "6": {
+   "comment_id": "1798976048896972_2675275712945856",
+   "comment": "Umm, it’s not concluded. Another 6 months to go",
+   "category": "mistake_report",
+   "action": "reply",
+   "reply": "They wrapped up the 202 days of this year, overseas dates start in January.",
+   "post_title": "Rush concluded their massive 2026 tour with a dramatic finale in Vancouver that featured a clumsy champagne spill right in the middle of the stage. 🎸",
+   "at": "2026-12-23T21:58:49+00:00"
+  }
+ },
+ "next_id": 7,
  "issue": 91,
  "daily": {
   "2026-12-23": {
