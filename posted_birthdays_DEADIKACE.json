@@ -1067,11 +1067,12 @@
       ],
       "planned_at": "2026-12-23T12:02:01.370596",
       "posted": [
-        "jorma-kaukonen"
+        "jorma-kaukonen",
+        "eddie-vedder"
       ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "turns_today",
   "log": {
     "alan-parsons:2026": {
       "artist": "Alan Parsons",
@@ -1190,6 +1191,14 @@
       "post_id": "105408620838450_1758842812910296",
       "posted_at": "2026-11-20T12:00:40.832550",
       "slot": "2026-11-20 13:00"
+    },
+    "eddie-vedder:2026": {
+      "artist": "Eddie Vedder",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Eddie%20Vedder%202018.jpg?width=1600",
+      "opener": "turns_today",
+      "post_id": "105408620838450_1799229935538250",
+      "posted_at": "2026-12-23T17:31:50.178765",
+      "slot": "2026-12-23 18:30"
     },
     "eric-bloom:2026": {
       "artist": "Eric Bloom",
