@@ -1,12 +1,5 @@
 {
  "seen": {
-  "1789389123188998_2467904817313595": {
-   "at": "2026-12-16T18:59:11+00:00",
-   "category": "memory",
-   "liked": true,
-   "reply": "Hard to beat that one. Holding onto original vinyl is pretty cool 🎸",
-   "action": "replied"
-  },
   "1790868126374431_2123527218297687": {
    "at": "2026-12-16T21:57:31+00:00",
    "category": "compliment",
@@ -452,6 +445,14 @@
    "at": "2026-12-23T09:13:49+00:00",
    "category": "political",
    "post": "105408620838450_1796427885818455"
+  },
+  "1798976048896972_3519452698242675": {
+   "at": "2026-12-23T19:43:57+00:00",
+   "category": "question",
+   "post": "105408620838450_1798976048896972",
+   "liked": true,
+   "reply": "At least you caught the start of it.",
+   "action": "replied"
   }
  },
  "pending": {},
@@ -459,8 +460,8 @@
  "issue": 91,
  "daily": {
   "2026-12-23": {
-   "liked": 1,
-   "replied": 0,
+   "liked": 2,
+   "replied": 1,
    "hidden": 0
   }
  },
@@ -515,6 +516,7 @@
   "You'll have to share how you crossed paths with him.",
   "With over sixty albums, there is always something new to catch on those records.",
   "Terry Talbot captured some amazing shots at the Dane County Coliseum back then.",
-  "Don't go where the huskies go."
+  "Don't go where the huskies go.",
+  "At least you caught the start of it."
  ]
 }
