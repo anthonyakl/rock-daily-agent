@@ -394,6 +394,10 @@ DEADIKACE page (strict, based on six months of its own Facebook results):
   The Who, Santana, Buddy Guy...). Their best birthday posts: Buddy Guy's 90th,
   Mark Knopfler, Don Felder, Art Garfunkel's 85th, Roy Wood's 80th, Steve Van
   Zandt.
+  Also allowed (owner, Dec 23): core members of classic 70s-80s heavy metal
+  bands with fame >= 4 (Iron Maiden, Judas Priest, Black Sabbath, Motorhead,
+  Scorpions: Dave Murray, Bruce Dickinson, Rob Halford, Lemmy), and fame 5
+  icons of 90s rock (Eddie Vedder, Chris Cornell, Kurt Cobain, Dave Grohl).
 - DEAD artists (tribute): fame 5 icons whose name alone stops any
   classic-rock fan (Jimi Hendrix, Janis Joplin, Jim Morrison, John Lennon,
   George Harrison, Freddie Mercury, David Bowie, Tom Petty, Jerry Garcia,
@@ -406,8 +410,8 @@ DEADIKACE page (strict, based on six months of its own Facebook results):
   general public. Still close to zero on this page: 1950s R&B pioneers
   (Hank Ballard, Clyde McPhatter, LaVern Baker) and soul singers (Percy Sledge).
 - NEVER on Deadikace: 1950s doo-wop / R&B / soul pioneers; artists remembered
-  as much for abuse or violence as for music (Ike Turner); metal musicians
-  (Kirk Hammett, Bruce Dickinson); early or brief members (Pete Best);
+  as much for abuse or violence as for music (Ike Turner); extreme, nu or
+  modern metal (Slipknot, Korn, death or black metal); early or brief members (Pete Best);
   sidemen of famous bands (Martin Barre of Jethro Tull, Buck Dharma of Blue
   Oyster Cult); regional or cult names; pop-rock / arena-rock stars like Bryan
   Adams; 60s pop acts like Peter Noone; pop/R&B stars (Whitney Houston).

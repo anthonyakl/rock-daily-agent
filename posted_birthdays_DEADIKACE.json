@@ -999,13 +999,13 @@
     "2026-12-23": {
       "decisions": {
         "dave-murray": {
-          "deadikace": false,
+          "deadikace": true,
           "fame": 4,
           "reason": "Heavy metal guitarist for Iron Maiden, metal is excluded.",
           "rmn": false
         },
         "eddie-vedder": {
-          "deadikace": false,
+          "deadikace": true,
           "fame": 5,
           "reason": "Pearl Jam frontman, massive mainstream rock icon.",
           "rmn": true
@@ -1061,7 +1061,9 @@
       },
       "failed": [],
       "plan": [
-        "jorma-kaukonen"
+        "jorma-kaukonen",
+        "eddie-vedder",
+        "dave-murray"
       ],
       "planned_at": "2026-12-23T12:02:01.370596",
       "posted": []
