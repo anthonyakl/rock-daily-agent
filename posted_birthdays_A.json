@@ -1180,11 +1180,12 @@
       "posted": [
         "jorma-kaukonen",
         "eddie-vedder",
-        "dave-murray"
+        "dave-murray",
+        "robbie-dupree"
       ]
     }
   },
-  "last_opener": "legendary_turns",
+  "last_opener": "happy_birthday",
   "log": {
     "alan-parsons:2026": {
       "artist": "Alan Parsons",
@@ -1780,6 +1781,14 @@
       "post_id": "126970343838153_122284842818060884",
       "posted_at": "2026-11-08T23:31:11.790601",
       "slot": "2026-11-09 00:30"
+    },
+    "robbie-dupree:2026": {
+      "artist": "Robbie Dupree",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Robbie_Dupree_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "opener": "happy_birthday",
+      "post_id": "126970343838153_122291244860060884",
+      "posted_at": "2026-12-23T20:31:09.931700",
+      "slot": "2026-12-23 21:30"
     },
     "robin-gibb:2026": {
       "artist": "Robin Gibb",
