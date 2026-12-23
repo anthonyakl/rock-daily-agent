@@ -3763,7 +3763,8 @@ def post_comment(post_id, message, page=None):
 
 
 # ── Delayed link comments ────────────────────────────────────────────────────
-# The link comment is added 1 hour after the post (page owner's choice):
+# Birthday/tribute posts: the link comment is added 1 hour after the post
+# (page owner's choice; news posts use 3 minutes, see post_news_link_comment):
 # Facebook gives less reach to posts that send people off the platform, and
 # the first hour of engagement decides how widely a post is shown. Waiting an
 # hour inside the job would bill 60 GitHub minutes per post, so the comment is
@@ -3808,6 +3809,32 @@ def queue_link_comment(page, post_id, message, now=None):
     save_pending_comments(page, items)
     print(f"[facebook] Link comment scheduled for "
           f"{LINK_COMMENT_DELAY_MINUTES} minutes after the post")
+
+
+# Owner's rule (Dec 23): news posts get their link comment 3 minutes after
+# publishing; birthday and tribute posts keep the 1-hour delay above.
+NEWS_LINK_COMMENT_DELAY_MINUTES = float(os.environ.get("NEWS_LINK_COMMENT_DELAY_MINUTES", "3"))
+
+
+def post_news_link_comment(post_id, message, sleep=time.sleep):
+    """Waits inside the job, then comments; queues it for a later run if that fails."""
+    print(f"[facebook] Waiting {NEWS_LINK_COMMENT_DELAY_MINUTES:g} minutes before the link comment...")
+    sleep(NEWS_LINK_COMMENT_DELAY_MINUTES * 60)
+    if post_comment(post_id, message, TARGET_PAGE):
+        print("[facebook] Link comment posted")
+        return True
+    print("[facebook] Link comment failed — queued for the next run")
+    from datetime import timezone as _tz
+    now = datetime.now(_tz.utc)
+    items = load_pending_comments(TARGET_PAGE)
+    items.append({"post_id": post_id, "message": message, "queued_at": now.isoformat(),
+                  "due_at": now.isoformat(), "attempts": 1})
+    save_pending_comments(TARGET_PAGE, items)
+    try:
+        commit_files([pending_comments_file(TARGET_PAGE)], "chore: queue failed link comment")
+    except Exception as e:
+        print(f"[facebook] Could not save the queued comment: {e}")
+    return False
 
 
 def post_due_comments(page, now=None, poster=None):
@@ -4346,9 +4373,6 @@ def main():
     post_id = post_to_facebook(caption, image)
 
     if article_url:
-        queue_link_comment(TARGET_PAGE, post_id, f"Read more here: {article_url}")
-
-    if article_url:
         posted[article_url] = {
             "posted_at": datetime.now().isoformat(),
             "title": article["title"],
@@ -4359,6 +4383,9 @@ def main():
         }
         save_posted(posted, TARGET_PAGE)
         commit_posted_history(TARGET_PAGE)  # raises loudly on failure
+
+    if article_url:
+        post_news_link_comment(post_id, f"Read more here: {article_url}")
 
     print("[agent] Done ✓")
 

@@ -553,3 +553,11 @@ class LegendaryOpener(unittest.TestCase):
                          bday.build_opener("legendary_turns", p, d, descriptor="The Who guitarist"))
         self.assertEqual("The legendary Deep Purple bassist turns 52 today!",
                          bday.build_opener("legendary_turns", p, d, descriptor="Deep Purple bassist"))
+
+
+def test_news_link_comment_waits_three_minutes(monkeypatch):
+    import post_agent as pa
+    waited, sent = [], []
+    monkeypatch.setattr(pa, "post_comment", lambda pid, msg, page=None: sent.append((pid, msg)) or True)
+    assert pa.post_news_link_comment("p9", "Read more here: x", sleep=waited.append)
+    assert waited == [180] and sent == [("p9", "Read more here: x")]
