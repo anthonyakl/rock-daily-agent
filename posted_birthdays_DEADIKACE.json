@@ -1,63 +1,5 @@
 {
   "days": {
-    "2026-12-03": {
-      "decisions": {
-        "andy-williams": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Famous traditional pop and easy listening singer; not a rock artist.",
-          "rmn": false
-        },
-        "don-barnes": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Founding member and voice of 38 Special's major Southern rock hits.",
-          "rmn": true
-        },
-        "duane-roland": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Molly Hatchet guitarist; famous in Southern rock but not a solo icon for Deadikace.",
-          "rmn": true
-        },
-        "ferlin-husky": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Country artist with rockabilly roots, but primarily country genre outside rock focus.",
-          "rmn": false
-        },
-        "mickey-thomas": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Lead singer of Jefferson Starship and Elvin Bishop's biggest hit. Classic rock staple.",
-          "rmn": true
-        },
-        "nicky-stevens": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Eurovision pop singer; genre and fame level do not meet criteria.",
-          "rmn": false
-        },
-        "ozzy-osbourne": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Household name, Black Sabbath founder, and heavy metal pioneer. Iconic status fits both pages.",
-          "rmn": true
-        }
-      },
-      "failed": [],
-      "plan": [
-        "ozzy-osbourne",
-        "mickey-thomas",
-        "don-barnes"
-      ],
-      "planned_at": "2026-12-03T11:59:08.902794",
-      "posted": [
-        "ozzy-osbourne",
-        "mickey-thomas",
-        "don-barnes"
-      ]
-    },
     "2026-12-04": {
       "decisions": {
         "chris-hillman": {
@@ -1071,9 +1013,39 @@
         "eddie-vedder",
         "dave-murray"
       ]
+    },
+    "2026-12-24": {
+      "decisions": {
+        "ian-burden": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "New wave and synth-pop genres are excluded from both pages.",
+          "rmn": false
+        },
+        "lee-dorsey": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Known for hits like Working in the Coal Mine; genre too R&B for Deadikace.",
+          "rmn": true
+        },
+        "lemmy-kilmister": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Household name, Mot\u00f6rhead founder, and iconic figure in hard rock and heavy metal.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "lemmy-kilmister"
+      ],
+      "planned_at": "2026-12-24T11:59:36.845058",
+      "posted": [
+        "lemmy-kilmister"
+      ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "born_this_day",
   "log": {
     "alan-parsons:2026": {
       "artist": "Alan Parsons",
@@ -1319,6 +1291,14 @@
       "post_id": "105408620838450_1747397347388176",
       "posted_at": "2026-11-11T17:34:18.257053",
       "slot": "2026-11-11 18:30"
+    },
+    "lemmy-kilmister:2026": {
+      "artist": "Lemmy Kilmister",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Lemmy%20Kilmister.jpg?width=1600",
+      "opener": "born_this_day",
+      "post_id": "105408620838450_1800133845447859",
+      "posted_at": "2026-12-24T12:00:05.035064",
+      "slot": "2026-12-24 13:00"
     },
     "little-richard:2026": {
       "artist": "Little Richard",
