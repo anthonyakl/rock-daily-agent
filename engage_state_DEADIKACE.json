@@ -467,6 +467,12 @@
    "liked": true,
    "reply": "South America and Europe are on the schedule for early next year.",
    "action": "replied"
+  },
+  "1798976048896972_4559382381039457": {
+   "at": "2026-12-24T02:58:59+00:00",
+   "category": "compliment",
+   "post": "105408620838450_1798976048896972",
+   "liked": true
   }
  },
  "pending": {
@@ -484,7 +490,7 @@
  "issue": 91,
  "daily": {
   "2026-12-24": {
-   "liked": 1,
+   "liked": 2,
    "replied": 1,
    "hidden": 0
   }
