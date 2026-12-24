@@ -1,11 +1,5 @@
 {
  "seen": {
-  "1789389123188998_3795667597266512": {
-   "at": "2026-12-17T06:47:02+00:00",
-   "category": "opinion",
-   "reply": "That's a pretty rough take on a guy who sold millions of records.",
-   "action": "replied"
-  },
   "1791787499615827_1801548997585688": {
    "at": "2026-12-17T13:59:58+00:00",
    "category": "compliment",
@@ -473,6 +467,11 @@
    "category": "compliment",
    "post": "105408620838450_1798976048896972",
    "liked": true
+  },
+  "1798976048896972_1081421164982104": {
+   "at": "2026-12-24T06:55:04+00:00",
+   "category": "troll",
+   "post": "105408620838450_1798976048896972"
   }
  },
  "pending": {
