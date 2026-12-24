@@ -1,26 +1,50 @@
 {
- "https://deadikace.com/evertons-hill-dickinson-stadium-to-host-concerts-from-2027/": {
-  "score": 3,
-  "artist": "Everton",
-  "reason": "Local UK stadium venue news lacks American classic rock appeal.",
-  "at": "2026-12-22T18:58:35"
- },
- "https://deadikace.com/rush-wraps-2026-tour-with-champagne-spill-and-set-list/": {
-  "score": 8,
-  "artist": "Rush",
-  "reason": "Major classic rock legends wrapping up a major tour.",
-  "at": "2026-12-22T18:58:35"
- },
- "https://deadikace.com/the-wildhearts-announce-new-album-and-first-2027-single/": {
-  "score": 4,
-  "artist": "The Wildhearts",
-  "reason": "Niche UK rock band with limited US audience resonance.",
-  "at": "2026-12-22T18:58:35"
- },
  "https://deadikace.com/jason-momoa-calls-black-sabbath-intro-a-life-highlight/": {
   "score": 3,
   "artist": "Black Sabbath",
   "reason": "Actor talks about Sabbath, but the event is from 2025.",
   "at": "2026-12-23T14:01:54"
+ },
+ "https://deadikace.com/steve-winwood-announces-first-concert-dates-for-2027/": {
+  "score": 6,
+  "artist": "Steve Winwood",
+  "reason": "Legendary artist with solid tour news for a core demographic.",
+  "at": "2026-12-24T13:59:00"
+ },
+ "https://deadikace.com/ann-wilson-documentary-in-my-voice-now-free-on-youtube/": {
+  "score": 7,
+  "artist": "Ann Wilson",
+  "reason": "Heart legend; free content usually drives high engagement and clicks.",
+  "at": "2026-12-24T13:59:00"
+ },
+ "https://deadikace.com/fake-robert-plant-youtube-account-fools-thousands/": {
+  "score": 9,
+  "artist": "Robert Plant",
+  "reason": "Led Zeppelin legend plus a shocking AI scam angle; high engagement.",
+  "at": "2026-12-24T13:59:00"
+ },
+ "https://deadikace.com/jethro-tull-announces-massive-2027-tour-across-nine-countries/": {
+  "score": 6,
+  "artist": "Jethro Tull",
+  "reason": "Prog legends with major tour news; solid interest for this age group.",
+  "at": "2026-12-24T13:59:00"
+ },
+ "https://deadikace.com/alice-cooper-sets-first-2027-u-s-concert-date/": {
+  "score": 7,
+  "artist": "Alice Cooper",
+  "reason": "Household name legend playing a major American event like Sturgis.",
+  "at": "2026-12-24T13:59:00"
+ },
+ "https://deadikace.com/anika-nilles-details-physical-demands-of-drumming-for-rush/": {
+  "score": 8,
+  "artist": "Rush",
+  "reason": "Huge band name; controversial/interesting topic of a new drummer touring.",
+  "at": "2026-12-24T13:59:00"
+ },
+ "https://deadikace.com/vinnie-vincent-offers-archive-album-for-250-with-a-catch/": {
+  "score": 5,
+  "artist": "Vinnie Vincent",
+  "reason": "Niche Kiss figure; divisive pricing story but limited to hardcore fans.",
+  "at": "2026-12-24T13:59:00"
  }
 }
