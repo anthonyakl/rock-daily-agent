@@ -1,13 +1,13 @@
 # Deadikace Reels
 
-## Flashback: Dave Grohl Says Playing With AC/DC Made Him Cry
+## News: Steve Winwood Announces First Concert Dates for 2027
 
 Caption:
 
 ```
-Playing Highway to Hell with AC/DC brought Dave Grohl to tears. Did you ever see them live?
+Steve Winwood is back on the road this January with special guest John Waite. Which Steve Winwood song is your favorite to hear live?
 
-#DaveGrohl #ACDC #FooFighters #classicrock
+#SteveWinwood #JohnWaite #TheRollingStones #classicrock
 ```
 
-Link for the first comment: https://deadikace.com/dave-grohl-broke-down-in-tears-after-playing-with-ac-dc/
+Link for the first comment: https://deadikace.com/steve-winwood-announces-first-concert-dates-for-2027/
