@@ -1,12 +1,5 @@
 {
  "seen": {
-  "1791787499615827_1801548997585688": {
-   "at": "2026-12-17T13:59:58+00:00",
-   "category": "compliment",
-   "liked": true,
-   "reply": "Tragic loss for sure.",
-   "action": "replied"
-  },
   "1791787499615827_1162640566254845": {
    "at": "2026-12-17T18:42:51+00:00",
    "category": "compliment",
@@ -472,6 +465,14 @@
    "at": "2026-12-24T06:55:04+00:00",
    "category": "troll",
    "post": "105408620838450_1798976048896972"
+  },
+  "1798929825568261_1747291210293984": {
+   "at": "2026-12-24T14:04:45+00:00",
+   "category": "opinion",
+   "post": "105408620838450_1798929825568261",
+   "liked": true,
+   "reply": "Six years since their last show, but it felt much longer.",
+   "action": "replied"
   }
  },
  "pending": {
@@ -489,8 +490,8 @@
  "issue": 91,
  "daily": {
   "2026-12-24": {
-   "liked": 2,
-   "replied": 1,
+   "liked": 3,
+   "replied": 2,
    "hidden": 0
   }
  },
@@ -547,6 +548,7 @@
   "Terry Talbot captured some amazing shots at the Dane County Coliseum back then.",
   "Don't go where the huskies go.",
   "At least you caught the start of it.",
-  "South America and Europe are on the schedule for early next year."
+  "South America and Europe are on the schedule for early next year.",
+  "Six years since their last show, but it felt much longer."
  ]
 }
