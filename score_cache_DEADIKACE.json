@@ -46,5 +46,35 @@
   "artist": "Alice Cooper",
   "reason": "Charity benefit concert news typically underperforms with this specific audience.",
   "at": "2026-12-23T11:39:57"
+ },
+ "https://deadikace.com/steve-winwood-announces-first-concert-dates-for-2027/": {
+  "score": 6,
+  "artist": "Steve Winwood",
+  "reason": "Classic rock veteran announcing first 2027 live dates.",
+  "at": "2026-12-24T13:59:20"
+ },
+ "https://deadikace.com/ann-wilson-documentary-in-my-voice-now-free-on-youtube/": {
+  "score": 3,
+  "artist": "Ann Wilson",
+  "reason": "Free streaming documentary release for Heart's singer.",
+  "at": "2026-12-24T13:59:20"
+ },
+ "https://deadikace.com/fake-robert-plant-youtube-account-fools-thousands/": {
+  "score": 3,
+  "artist": "Robert Plant",
+  "reason": "Online scam and fake AI YouTube channel story.",
+  "at": "2026-12-24T13:59:20"
+ },
+ "https://deadikace.com/jethro-tull-announces-massive-2027-tour-across-nine-countries/": {
+  "score": 5,
+  "artist": "Jethro Tull",
+  "reason": "Major 2027 international tour announcement.",
+  "at": "2026-12-24T13:59:20"
+ },
+ "https://deadikace.com/alice-cooper-sets-first-2027-u-s-concert-date/": {
+  "score": 4,
+  "artist": "Alice Cooper",
+  "reason": "Festival headlining appearance announcement for 2027.",
+  "at": "2026-12-24T13:59:20"
  }
 }
