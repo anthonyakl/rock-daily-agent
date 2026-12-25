@@ -455,6 +455,20 @@
    "category": "compliment",
    "post": "105408620838450_1801357858658791",
    "liked": true
+  },
+  "1801357858658791_1054634946920787": {
+   "at": "2026-12-25T18:59:02+00:00",
+   "category": "question",
+   "post": "105408620838450_1801357858658791",
+   "liked": true,
+   "reply": "Born in Pascagoula on Christmas Day in '46.",
+   "action": "replied"
+  },
+  "1801357858658791_1496187642702345": {
+   "at": "2026-12-25T18:59:37+00:00",
+   "category": "other",
+   "post": "105408620838450_1801357858658791",
+   "liked": true
   }
  },
  "pending": {
@@ -472,8 +486,8 @@
  "issue": 91,
  "daily": {
   "2026-12-25": {
-   "liked": 2,
-   "replied": 0,
+   "liked": 4,
+   "replied": 1,
    "hidden": 0
   }
  },
@@ -531,6 +545,7 @@
   "Don't go where the huskies go.",
   "At least you caught the start of it.",
   "South America and Europe are on the schedule for early next year.",
-  "Six years since their last show, but it felt much longer."
+  "Six years since their last show, but it felt much longer.",
+  "Born in Pascagoula on Christmas Day in '46."
  ]
 }
