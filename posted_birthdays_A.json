@@ -1,62 +1,5 @@
 {
   "days": {
-    "2026-12-04": {
-      "decisions": {
-        "chris-hillman": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Living legend of The Byrds and country rock; perfect fit for both pages.",
-          "rmn": true
-        },
-        "dennis-wilson": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Beach Boys founder; deceased but lacks the solo fame 5 status for Deadikace.",
-          "rmn": true
-        },
-        "freddy-cannon": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Early rock and roll hitmaker; deceased fame 3 is RMN only.",
-          "rmn": true
-        },
-        "gary-rossington": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Skynyrd founder; deceased but not a fame 5 icon for Deadikace tribute.",
-          "rmn": true
-        },
-        "john-lyon": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Southside Johnny is a Jersey rock staple; fame 3 fits RMN well.",
-          "rmn": true
-        },
-        "wink-martindale": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Game show host and pop DJ; not a rock artist.",
-          "rmn": false
-        }
-      },
-      "failed": [
-        "gary-rossington",
-        "dennis-wilson",
-        "john-lyon",
-        "freddy-cannon"
-      ],
-      "plan": [
-        "chris-hillman",
-        "gary-rossington",
-        "dennis-wilson",
-        "john-lyon",
-        "freddy-cannon"
-      ],
-      "planned_at": "2026-12-04T11:36:04.327408",
-      "posted": [
-        "chris-hillman"
-      ]
-    },
     "2026-12-05": {
       "decisions": {
         "andy-kim": {
@@ -1150,9 +1093,61 @@
       "posted": [
         "lemmy-kilmister"
       ]
+    },
+    "2026-12-25": {
+      "decisions": {
+        "billy-horton": {
+          "deadikace": false,
+          "fame": 1,
+          "reason": "Obscure rockabilly artist; does not meet fame threshold for either page.",
+          "rmn": false
+        },
+        "chris-kenner": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "R&B songwriter of rock staples like Land of 1000 Dances.",
+          "rmn": true
+        },
+        "henry-vestine": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Canned Heat guitarist; ranked among Rolling Stone's greatest guitarists.",
+          "rmn": true
+        },
+        "jimmy-buffett": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Household name icon of island-themed country rock and Americana.",
+          "rmn": true
+        },
+        "noel-redding": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Bassist for the Jimi Hendrix Experience; revered figure in classic rock.",
+          "rmn": true
+        },
+        "o-kelly-isley": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Founding member of The Isley Brothers; famous for rock-adjacent R&B hits.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "jimmy-buffett",
+        "noel-redding",
+        "henry-vestine",
+        "o-kelly-isley",
+        "chris-kenner"
+      ],
+      "planned_at": "2026-12-25T11:58:55.255433",
+      "posted": [
+        "jimmy-buffett"
+      ]
     }
   },
-  "last_opener": "would_have_been",
+  "last_opener": "remembering",
   "log": {
     "alan-parsons:2026": {
       "artist": "Alan Parsons",
@@ -1469,6 +1464,14 @@
       "post_id": "126970343838153_122285337866060884",
       "posted_at": "2026-11-11T12:01:08.833683",
       "slot": "2026-11-11 13:00"
+    },
+    "jimmy-buffett:2026": {
+      "artist": "Jimmy Buffett",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Jimmy-Buffett-1-765x1024.jpg",
+      "opener": "remembering",
+      "post_id": "126970343838153_122291382236060884",
+      "posted_at": "2026-12-25T12:04:47.417705",
+      "slot": "2026-12-25 13:00"
     },
     "john-densmore:2026": {
       "artist": "John Densmore",
