@@ -475,6 +475,19 @@
    "category": "opinion",
    "post": "105408620838450_1801357858658791",
    "liked": true
+  },
+  "1801467781981132_1619801206619559": {
+   "at": "2026-12-25T21:58:38+00:00",
+   "category": "opinion",
+   "post": "105408620838450_1801467781981132",
+   "reply": "The schedule currently focuses on European dates starting in Oslo.",
+   "action": "replied"
+  },
+  "1801467781981132_2790442928087544": {
+   "at": "2026-12-25T21:58:59+00:00",
+   "category": "question",
+   "post": "105408620838450_1801467781981132",
+   "liked": true
   }
  },
  "pending": {
@@ -492,8 +505,8 @@
  "issue": 91,
  "daily": {
   "2026-12-25": {
-   "liked": 5,
-   "replied": 1,
+   "liked": 6,
+   "replied": 2,
    "hidden": 0
   }
  },
@@ -552,6 +565,7 @@
   "At least you caught the start of it.",
   "South America and Europe are on the schedule for early next year.",
   "Six years since their last show, but it felt much longer.",
-  "Born in Pascagoula on Christmas Day in '46."
+  "Born in Pascagoula on Christmas Day in '46.",
+  "The schedule currently focuses on European dates starting in Oslo."
  ]
 }
