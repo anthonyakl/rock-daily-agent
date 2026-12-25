@@ -1133,7 +1133,12 @@
           "rmn": true
         }
       },
-      "failed": [],
+      "failed": [
+        "noel-redding",
+        "henry-vestine",
+        "o-kelly-isley",
+        "chris-kenner"
+      ],
       "plan": [
         "jimmy-buffett",
         "noel-redding",
