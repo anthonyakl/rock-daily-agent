@@ -1,15 +1,15 @@
 # YouTube posts — 25 Dec 2026
 
-## 1. 2026-12-25 16:00 (Paris) — birthday: Jimmy Buffett
+## 1. 2026-12-25 21:30 (Paris) — birthday: Jimmy Buffett
 
-Image: `01-1600-birthday.jpg`
+Image: `01-2130-birthday.jpg`
 
 ```
-Remembering Jimmy Buffett on his birthday today.
+Remembering Jimmy Buffett on what would have been his 80th birthday.
 
-Jimmy Buffett defined island escapism with his timeless anthem Margaritaville and the beloved classic Come Monday. He brought the tropical spirit of the Coral Reefer Band to millions, selling over 20 million records.
+Jimmy Buffett defined island escapism with his signature anthem Margaritaville and the classic Cheeseburger in Paradise. He parlayed his tropical sound into over 20 million records sold and a 2024 Rock and Roll Hall of Fame induction.
 
-What's your favorite Jimmy Buffett song?
+What's your favorite Coral Reefer Band song?
 
 #JimmyBuffett #rocknroll
 
