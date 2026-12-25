@@ -1035,7 +1035,10 @@
           "rmn": true
         }
       },
-      "failed": [],
+      "failed": [
+        "noel-redding",
+        "henry-vestine"
+      ],
       "plan": [
         "jimmy-buffett",
         "noel-redding",
