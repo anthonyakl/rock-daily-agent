@@ -444,6 +444,12 @@
    "liked": true,
    "reply": "Six years since their last show, but it felt much longer.",
    "action": "replied"
+  },
+  "1800133845447859_1647596423797334": {
+   "at": "2026-12-25T02:01:08+00:00",
+   "category": "other",
+   "post": "105408620838450_1800133845447859",
+   "liked": true
   }
  },
  "pending": {
@@ -461,7 +467,7 @@
  "issue": 91,
  "daily": {
   "2026-12-25": {
-   "liked": 0,
+   "liked": 1,
    "replied": 0,
    "hidden": 0
   }
