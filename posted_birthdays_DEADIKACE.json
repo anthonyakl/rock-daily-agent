@@ -1,53 +1,5 @@
 {
   "days": {
-    "2026-12-04": {
-      "decisions": {
-        "chris-hillman": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Living legend of The Byrds and country rock; perfect fit for both pages.",
-          "rmn": true
-        },
-        "dennis-wilson": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Beach Boys co-founder; deceased but lacks the solo icon status for Deadikace.",
-          "rmn": true
-        },
-        "freddy-cannon": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Early rock and roll hitmaker; deceased and fame too low for Deadikace.",
-          "rmn": true
-        },
-        "gary-rossington": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Famous Skynyrd guitarist; deceased but not a fame 5 icon for Deadikace.",
-          "rmn": true
-        },
-        "john-lyon": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Southside Johnny is a Jersey shore rock staple; fame level fits RMN.",
-          "rmn": true
-        },
-        "wink-martindale": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Famous game show host and DJ, but not a rock artist.",
-          "rmn": false
-        }
-      },
-      "failed": [],
-      "plan": [
-        "chris-hillman"
-      ],
-      "planned_at": "2026-12-04T11:36:03.674082",
-      "posted": [
-        "chris-hillman"
-      ]
-    },
     "2026-12-05": {
       "decisions": {
         "andy-kim": {
@@ -1043,9 +995,59 @@
       "posted": [
         "lemmy-kilmister"
       ]
+    },
+    "2026-12-25": {
+      "decisions": {
+        "billy-horton": {
+          "deadikace": false,
+          "fame": 1,
+          "reason": "Obscure rockabilly artist; does not meet fame requirements for either page.",
+          "rmn": false
+        },
+        "chris-kenner": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "R&B songwriter of Land of 1000 Dances; hits covered by many rock artists.",
+          "rmn": true
+        },
+        "henry-vestine": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Canned Heat guitarist; ranked among Rolling Stone's greatest guitarists; core blues rock.",
+          "rmn": true
+        },
+        "jimmy-buffett": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Household name icon of country rock and island escapism; massive American following.",
+          "rmn": true
+        },
+        "noel-redding": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Bassist for the Jimi Hendrix Experience; revered figure in classic rock history.",
+          "rmn": true
+        },
+        "o-kelly-isley": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Founding member of The Isley Brothers; famous for hits like Shout and Twist and Shout.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "jimmy-buffett",
+        "noel-redding",
+        "henry-vestine"
+      ],
+      "planned_at": "2026-12-25T11:59:11.977666",
+      "posted": [
+        "jimmy-buffett"
+      ]
     }
   },
-  "last_opener": "born_this_day",
+  "last_opener": "remembering",
   "log": {
     "alan-parsons:2026": {
       "artist": "Alan Parsons",
@@ -1235,6 +1237,14 @@
       "post_id": "105408620838450_1780567234071187",
       "posted_at": "2026-12-08T12:00:04.147488",
       "slot": "2026-12-08 13:00"
+    },
+    "jimmy-buffett:2026": {
+      "artist": "Jimmy Buffett",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Jimmy%20Buffett%201980.jpg?width=1600",
+      "opener": "remembering",
+      "post_id": "105408620838450_1801357858658791",
+      "posted_at": "2026-12-25T12:00:04.166439",
+      "slot": "2026-12-25 13:00"
     },
     "john-densmore:2026": {
       "artist": "John Densmore",
