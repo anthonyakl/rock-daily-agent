@@ -1120,7 +1120,6 @@
       },
       "failed": [],
       "plan": [
-        "phil-spector",
         "abdul-fakir",
         "bob-carpenter"
       ],
@@ -1378,7 +1377,7 @@
       "slot": "2026-12-21 13:00"
     },
     "gilbert-o-sullivan:2026": {
-      "artist": "Gilbert O\u2019Sullivan",
+      "artist": "Gilbert O’Sullivan",
       "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Gilbert_O_Sullivan_in_concert_Tel_Aviv_ISRAEL_May_2009.jpg/1920px-Gilbert_O_Sullivan_in_concert_Tel_Aviv_ISRAEL_May_2009.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "opener": "turns_today",
       "post_id": "126970343838153_122289191330060884",
@@ -1833,7 +1832,7 @@
     },
     "tom-waits:2026": {
       "artist": "Tom Waits",
-      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Tom-Waits-1974\u201375-Asylum-publicity-photo-with-cigarette-826x1024.jpg",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Tom-Waits-1974–75-Asylum-publicity-photo-with-cigarette-826x1024.jpg",
       "opener": "turns_today",
       "post_id": "126970343838153_122289730100060884",
       "posted_at": "2026-12-07T12:00:03.881643",

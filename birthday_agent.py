@@ -423,10 +423,12 @@ ROCK MUSIC NEWS page (looser):
 
 NEVER on either page: new wave, synth-pop or post-punk acts (e.g. Mike Score of
 A Flock of Seagulls), classical, electronic, hip-hop, pure pop or anyone whose
-genres on their profile are not rock-related.
+genres on their profile are not rock-related. Also never, on either page
+(owner, Dec 26): artists remembered as much for violence, abuse or crimes as
+for their music (Phil Spector, Ike Turner, Gary Glitter, Sid Vicious).
 
 Calibration: Art Garfunkel (Deadikace yes, RMN yes), Gram Parsons (no, yes),
-Ike Turner (no, yes), Hank Ballard (no, yes), Peter Noone (no, yes), Bryan
+Ike Turner (no, no), Phil Spector (no, no), Hank Ballard (no, yes), Peter Noone (no, yes), Bryan
 Adams (no, yes), Kirk Hammett (no, yes), Dennis Provisor (no, no), David Moyse
 (no, no), Mike Score (no, no).
 
@@ -436,6 +438,10 @@ then how central the genre is to the page.
 Judge only from the profile data given plus your general knowledge of how
 famous the artist is. Do not invent anything.
 """
+
+
+# Hard block on both pages, whatever the model says (owner, Dec 26).
+NEVER_POST_SLUGS = {"phil-spector", "ike-turner", "gary-glitter", "sid-vicious"}
 
 
 def plan_birthdays(page, profiles, day):
@@ -461,7 +467,8 @@ def plan_birthdays(page, profiles, day):
             continue
         decisions[item["slug"]] = item
     by_slug = {p["slug"]: p for p in profiles}
-    chosen = [s for s, d in decisions.items() if d.get(flag) is True and s in by_slug]
+    chosen = [s for s, d in decisions.items()
+              if d.get(flag) is True and s in by_slug and s not in NEVER_POST_SLUGS]
     chosen.sort(key=lambda s: (int(decisions[s].get("priority") or 99),
                                -int(decisions[s].get("fame") or 0),
                                0 if by_slug[s]["alive"] else 1))

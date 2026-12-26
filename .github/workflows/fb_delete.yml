@@ -1,0 +1,36 @@
+name: Facebook — delete a post (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      post_id:
+        description: "Post id to delete"
+        required: true
+        type: string
+      page:
+        description: "A = Rock Music News, DEADIKACE = Deadikace"
+        required: true
+        default: "A"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests
+      - run: python -u fb_delete.py
+        env:
+          FB_POST_ID:              ${{ inputs.post_id }}
+          TARGET_PAGE:             ${{ inputs.page }}
+          FB_PAGE_ID:              ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN:           ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID_DEADIKACE:    ${{ vars.FB_PAGE_ID_DEADIKACE || secrets.FB_PAGE_ID_DEADIKACE }}
+          FB_PAGE_TOKEN_DEADIKACE: ${{ secrets.FB_PAGE_TOKEN_DEADIKACE }}
