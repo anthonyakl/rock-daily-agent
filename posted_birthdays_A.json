@@ -1,65 +1,5 @@
 {
   "days": {
-    "2026-12-05": {
-      "decisions": {
-        "andy-kim": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Known for major 70s pop-rock hits; fame meets RMN threshold.",
-          "rmn": true
-        },
-        "chad-mitchell": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Folk revivalist with niche recognition below the required fame threshold.",
-          "rmn": false
-        },
-        "eduardo-serrato": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Drummer for Question Mark & the Mysterians; fame too low.",
-          "rmn": false
-        },
-        "j-j-cale": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Highly influential songwriter/guitarist but lacks the icon status for Deadikace.",
-          "rmn": true
-        },
-        "jim-messina": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Buffalo Springfield and Loggins & Messina member; central classic rock figure.",
-          "rmn": true
-        },
-        "kim-simmonds": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Savoy Brown founder; respected blues-rock figure for RMN audience.",
-          "rmn": true
-        },
-        "little-richard": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Household name legend and the Architect of Rock and Roll.",
-          "rmn": true
-        }
-      },
-      "failed": [
-        "jim-messina"
-      ],
-      "plan": [
-        "little-richard",
-        "jim-messina",
-        "j-j-cale",
-        "andy-kim",
-        "kim-simmonds"
-      ],
-      "planned_at": "2026-12-05T11:58:58.710748",
-      "posted": [
-        "little-richard"
-      ]
-    },
     "2026-12-06": {
       "decisions": {
         "dave-brubeck": {
@@ -1150,9 +1090,47 @@
       "posted": [
         "jimmy-buffett"
       ]
+    },
+    "2026-12-26": {
+      "decisions": {
+        "abdul-fakir": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Four Tops founder; fame 4 but soul/R&B genre is excluded from Deadikace.",
+          "rmn": true
+        },
+        "bob-carpenter": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Nitty Gritty Dirt Band member; fame 3 is too low for Deadikace.",
+          "rmn": true
+        },
+        "phil-spector": {
+          "deadikace": false,
+          "fame": 5,
+          "reason": "Legendary producer but excluded from Deadikace due to murder conviction and abuse history.",
+          "rmn": true
+        },
+        "steve-allen": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "TV personality and jazz/pop pianist; not a rock artist.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [
+        "phil-spector",
+        "abdul-fakir",
+        "bob-carpenter"
+      ],
+      "planned_at": "2026-12-26T15:35:07.883337",
+      "posted": [
+        "phil-spector"
+      ]
     }
   },
-  "last_opener": "remembering",
+  "last_opener": "born_this_day",
   "log": {
     "alan-parsons:2026": {
       "artist": "Alan Parsons",
@@ -1716,6 +1694,14 @@
       "post_id": "126970343838153_122290845314060884",
       "posted_at": "2026-12-19T23:30:03.944092",
       "slot": "2026-12-20 00:30"
+    },
+    "phil-spector:2026": {
+      "artist": "Phil Spector",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Phil-Spector-2000-734x1024.jpg",
+      "opener": "born_this_day",
+      "post_id": "126970343838153_122291478032060884",
+      "posted_at": "2026-12-26T15:35:58.870838",
+      "slot": null
     },
     "randy-brecker:2026": {
       "artist": "Randy Brecker",
