@@ -1,26 +1,5 @@
 {
  "seen": {
-  "1794411986020045_1739986781018075": {
-   "at": "2026-12-19T21:49:20+00:00",
-   "category": "compliment",
-   "liked": true,
-   "reply": "That lineup is still bringing it live.",
-   "action": "replied"
-  },
-  "1794347172693193_1498103208322165": {
-   "at": "2026-12-19T21:50:07+00:00",
-   "category": "memory",
-   "liked": true,
-   "reply": "That must have been quite a show.",
-   "action": "replied"
-  },
-  "1794347172693193_1626592559235168": {
-   "at": "2026-12-19T21:50:51+00:00",
-   "category": "memory",
-   "liked": true,
-   "reply": "Always cool to have that local connection.",
-   "action": "replied"
-  },
   "1794411986020045_1721720316053420": {
    "at": "2026-12-20T00:18:58+00:00",
    "category": "compliment",
@@ -544,6 +523,11 @@
    "category": "question",
    "post": "105408620838450_1801467781981132",
    "liked": true
+  },
+  "1801467781981132_4835816096638702": {
+   "at": "2026-12-26T21:59:04+00:00",
+   "category": "other",
+   "post": "105408620838450_1801467781981132"
   }
  },
  "pending": {},
