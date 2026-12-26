@@ -1,62 +1,5 @@
 {
   "days": {
-    "2026-12-05": {
-      "decisions": {
-        "andy-kim": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Known for hits like Rock Me Gently; pop-rock fits RMN only.",
-          "rmn": true
-        },
-        "chad-mitchell": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "60s folk revivalist with niche recognition, not rock.",
-          "rmn": false
-        },
-        "eduardo-serrato": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Question Mark and the Mysterians drummer, too obscure for both pages.",
-          "rmn": false
-        },
-        "j-j-cale": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Iconic songwriter loved by rock fans, but below Deadikace's strict deceased icon bar.",
-          "rmn": true
-        },
-        "jim-messina": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Living classic rock staple from Buffalo Springfield and Loggins & Messina.",
-          "rmn": true
-        },
-        "kim-simmonds": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Savoy Brown founder, respected blues-rock guitarist; fits RMN, not famous enough for Deadikace.",
-          "rmn": true
-        },
-        "little-richard": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Architect of rock and roll, legendary fame 5 founding father.",
-          "rmn": true
-        }
-      },
-      "failed": [
-        "jim-messina"
-      ],
-      "plan": [
-        "little-richard",
-        "jim-messina"
-      ],
-      "planned_at": "2026-12-05T11:58:28.586368",
-      "posted": [
-        "little-richard"
-      ]
-    },
     "2026-12-06": {
       "decisions": {
         "dave-brubeck": {
@@ -1048,6 +991,38 @@
       "posted": [
         "jimmy-buffett"
       ]
+    },
+    "2026-12-26": {
+      "decisions": {
+        "abdul-fakir": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Four Tops founder; famous Motown/Soul artist but outside Deadikace rock-centric criteria.",
+          "rmn": true
+        },
+        "bob-carpenter": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Longtime member of Nitty Gritty Dirt Band; fits RMN country-rock/folk criteria.",
+          "rmn": true
+        },
+        "phil-spector": {
+          "deadikace": false,
+          "fame": 5,
+          "reason": "Legendary producer but excluded from Deadikace due to murder conviction and abuse history.",
+          "rmn": true
+        },
+        "steve-allen": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous TV personality and pianist, but not a rock artist.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [],
+      "planned_at": "2026-12-26T15:35:08.710784",
+      "posted": []
     }
   },
   "last_opener": "remembering",
