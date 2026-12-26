@@ -1118,7 +1118,9 @@
           "rmn": false
         }
       },
-      "failed": [],
+      "failed": [
+        "bob-carpenter"
+      ],
       "plan": [
         "abdul-fakir",
         "bob-carpenter"
