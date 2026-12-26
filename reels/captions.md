@@ -1,13 +1,13 @@
 # Deadikace Reels
 
-## Flashback: Rock History: December 26
+## Flashback: Unseen 1977 Led Zeppelin Madison Square Garden Footage Surfaces
 
 Caption:
 
 ```
-Did you ever get to see Led Zeppelin play live back in the day? Tell us about your first rock concert.
+Lost footage from the band's final New York City run with John Bonham has finally been preserved. Were you lucky enough to see Led Zeppelin at the Garden in 1977?
 
-#LedZeppelin #VanillaFudge #classicrock #rockhistory
+#LedZeppelin #MadisonSquareGarden #JohnBonham #classicrock
 ```
 
-Link for the first comment: https://deadikace.com/rock-history/12-26/
+Link for the first comment: https://deadikace.com/unseen-1977-led-zeppelin-msg-footage-surfaces-after-49-years/
