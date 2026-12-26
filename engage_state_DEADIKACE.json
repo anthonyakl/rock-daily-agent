@@ -1,10 +1,5 @@
 {
  "seen": {
-  "1794347172693193_1535303435145598": {
-   "at": "2026-12-19T17:57:03+00:00",
-   "category": "opinion",
-   "liked": true
-  },
   "1794347172693193_1872758607259458": {
    "at": "2026-12-19T19:22:46+00:00",
    "category": "opinion",
@@ -545,6 +540,24 @@
    "at": "2026-12-26T16:05:46+00:00",
    "category": "political",
    "post": "105408620838450_1801357858658791"
+  },
+  "1801467781981132_1191320560213885": {
+   "at": "2026-12-26T18:29:55+00:00",
+   "category": "opinion",
+   "post": "105408620838450_1801467781981132",
+   "reply": "It is definitely tough losing that classic guitar sound from the older records.",
+   "action": "replied"
+  },
+  "1801467781981132_1845075523437891": {
+   "at": "2026-12-26T18:30:10+00:00",
+   "category": "question",
+   "post": "105408620838450_1801467781981132"
+  },
+  "1801467781981132_2405701373523402": {
+   "at": "2026-12-26T18:30:10+00:00",
+   "category": "question",
+   "post": "105408620838450_1801467781981132",
+   "liked": true
   }
  },
  "pending": {},
@@ -552,8 +565,8 @@
  "issue": 91,
  "daily": {
   "2026-12-26": {
-   "liked": 3,
-   "replied": 2,
+   "liked": 4,
+   "replied": 3,
    "hidden": 0
   }
  },
@@ -615,6 +628,7 @@
   "Born in Pascagoula on Christmas Day in '46.",
   "The schedule currently focuses on European dates starting in Oslo.",
   "Tilpa is a long way out there for a light plane landing.",
-  "Maybe the temperament for a bike is different than a car."
+  "Maybe the temperament for a bike is different than a car.",
+  "It is definitely tough losing that classic guitar sound from the older records."
  ]
 }
