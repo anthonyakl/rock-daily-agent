@@ -1,80 +1,38 @@
 {
- "https://deadikace.com/david-gilmour-doc-whatever-it-takes-set-for-bbc-premiere/": {
-  "score": 3,
-  "artist": "David Gilmour",
-  "reason": "UK-only TV documentary broadcast and archival footage reissue.",
-  "at": "2026-12-24T02:58:47"
- },
- "https://deadikace.com/elton-john-returns-to-london-for-surprise-intimate-show/": {
-  "score": 4,
-  "artist": "Elton John",
-  "reason": "Past event in the UK with low-tier modern guest acts.",
-  "at": "2026-12-24T02:58:47"
- },
- "https://deadikace.com/keith-richards-2003-iraq-war-letter-to-tony-blair-released/": {
-  "score": 3,
-  "artist": "Keith Richards",
-  "reason": "Decades-old political letter and government archive release.",
-  "at": "2026-12-24T02:58:47"
- },
- "https://deadikace.com/steven-wilson-compares-legacy-of-pink-floyd-vs-yes/": {
-  "score": 5,
-  "artist": "Steven Wilson",
-  "reason": "Prog-rock opinion piece comparing classic legacy bands.",
-  "at": "2026-12-24T02:58:47"
- },
  "https://deadikace.com/kings-of-chaos-unites-rock-legends-on-stage/": {
-  "score": 3,
+  "score": 1,
   "artist": "Kings of Chaos",
-  "reason": "Old supergroup tour outside USA and past event.",
-  "at": "2026-12-25T00:59:01"
+  "reason": "Recap of a 2013 concert is stale and lacks current relevance.",
+  "at": "2026-12-26T15:58:59"
  },
  "https://deadikace.com/jason-momoa-calls-black-sabbath-intro-a-life-highlight/": {
-  "score": 3,
+  "score": 4,
   "artist": "Black Sabbath",
-  "reason": "Actor's perspective and past event about Black Sabbath.",
-  "at": "2026-12-25T00:59:01"
+  "reason": "An actor's light anecdote about a past event; legend is secondary.",
+  "at": "2026-12-26T15:58:59"
  },
  "https://deadikace.com/alice-cooper-and-sammy-hagar-announce-maui-benefit/": {
   "score": 4,
   "artist": "Alice Cooper",
-  "reason": "Charity benefit concert event.",
-  "at": "2026-12-25T00:59:01"
- },
- "https://deadikace.com/steve-winwood-announces-first-concert-dates-for-2027/": {
-  "score": 6,
-  "artist": "Steve Winwood",
-  "reason": "Classic rock veteran announcing first 2027 live dates.",
-  "at": "2026-12-24T13:59:20"
+  "reason": "Charity benefit concerts generally underperform despite the legendary lineup.",
+  "at": "2026-12-26T15:58:59"
  },
  "https://deadikace.com/ann-wilson-documentary-in-my-voice-now-free-on-youtube/": {
-  "score": 3,
+  "score": 4,
   "artist": "Ann Wilson",
-  "reason": "Free streaming documentary release for Heart's singer.",
-  "at": "2026-12-24T13:59:20"
+  "reason": "Heart legend, but free YouTube documentaries are minor news for this audience.",
+  "at": "2026-12-26T15:58:59"
  },
  "https://deadikace.com/fake-robert-plant-youtube-account-fools-thousands/": {
-  "score": 3,
+  "score": 7,
   "artist": "Robert Plant",
-  "reason": "Online scam and fake AI YouTube channel story.",
-  "at": "2026-12-24T13:59:20"
- },
- "https://deadikace.com/jethro-tull-announces-massive-2027-tour-across-nine-countries/": {
-  "score": 5,
-  "artist": "Jethro Tull",
-  "reason": "Major 2027 international tour announcement.",
-  "at": "2026-12-24T13:59:20"
+  "reason": "Led Zeppelin legend involved in a surprising AI scam/twist angle.",
+  "at": "2026-12-26T15:58:59"
  },
  "https://deadikace.com/alice-cooper-sets-first-2027-u-s-concert-date/": {
-  "score": 4,
+  "score": 5,
   "artist": "Alice Cooper",
-  "reason": "Festival headlining appearance announcement for 2027.",
-  "at": "2026-12-24T13:59:20"
- },
- "https://deadikace.com/anika-nilles-details-physical-demands-of-drumming-for-rush/": {
-  "score": 4,
-  "artist": "Rush",
-  "reason": "Niche drummer filling in for legends; audience prefers original members' news.",
-  "at": "2026-12-24T17:18:10"
+  "reason": "Routine tour date announcement for a well-known but underperforming artist.",
+  "at": "2026-12-26T15:58:59"
  }
 }
