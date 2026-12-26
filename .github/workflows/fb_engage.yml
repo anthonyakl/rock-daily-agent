@@ -21,8 +21,6 @@ on:
         required: false
         default: ""
         type: string
-  issue_comment:
-    types: [created]
 
 permissions:
   contents: write
@@ -30,11 +28,7 @@ permissions:
 
 jobs:
   engage:
-    if: >
-      github.event_name == 'workflow_dispatch' ||
-      (contains(github.event.comment.body, '/post') &&
-       contains(join(github.event.issue.labels.*.name, ','), 'comment-replies') &&
-       github.event.comment.user.login == github.repository_owner)
+    if: github.event_name == 'workflow_dispatch'
     concurrency:
       group: rock-daily-agent-DEADIKACE
       cancel-in-progress: false

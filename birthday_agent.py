@@ -1308,7 +1308,7 @@ def notify_page_owner(subject, body):
                                   int(os.environ.get("SMTP_PORT", "465")), timeout=30) as smtp:
                 smtp.login(user, password)
                 smtp.send_message(msg)
-            print(f"[notify] Email sent to {NOTIFY_EMAIL}")
+            print("[notify] Alert email sent")
             sent = True
         except Exception as e:
             print(f"[notify] Email failed: {e}")
