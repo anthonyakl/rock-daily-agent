@@ -488,14 +488,71 @@
    "category": "question",
    "post": "105408620838450_1801467781981132",
    "liked": true
+  },
+  "1801467781981132_1198432179291073": {
+   "at": "2026-12-26T16:03:50+00:00",
+   "category": "memory",
+   "post": "105408620838450_1801467781981132",
+   "liked": true,
+   "reply": "Tilpa is a long way out there for a light plane landing.",
+   "action": "replied"
+  },
+  "1801467781981132_1568591511765221": {
+   "at": "2026-12-26T16:04:33+00:00",
+   "category": "opinion",
+   "post": "105408620838450_1801467781981132",
+   "liked": true,
+   "reply": "Maybe the temperament for a bike is different than a car.",
+   "action": "replied"
+  },
+  "1801467781981132_1789689779387208": {
+   "at": "2026-12-26T16:05:27+00:00",
+   "category": "criticism",
+   "post": "105408620838450_1801467781981132"
+  },
+  "1801467781981132_1665288325280619": {
+   "at": "2026-12-26T16:05:27+00:00",
+   "category": "opinion",
+   "post": "105408620838450_1801467781981132"
+  },
+  "1801467781981132_28994945630184936": {
+   "at": "2026-12-26T16:05:27+00:00",
+   "category": "opinion",
+   "post": "105408620838450_1801467781981132"
+  },
+  "1801467781981132_1587695289786341": {
+   "at": "2026-12-26T16:05:27+00:00",
+   "category": "opinion",
+   "post": "105408620838450_1801467781981132"
+  },
+  "1801467781981132_1861298965076584": {
+   "at": "2026-12-26T16:05:27+00:00",
+   "category": "political",
+   "post": "105408620838450_1801467781981132"
+  },
+  "1801467781981132_1727034982258347": {
+   "at": "2026-12-26T16:05:27+00:00",
+   "category": "question",
+   "post": "105408620838450_1801467781981132"
+  },
+  "1801357858658791_2083187775717078": {
+   "at": "2026-12-26T16:05:29+00:00",
+   "category": "compliment",
+   "post": "105408620838450_1801357858658791",
+   "liked": true
+  },
+  "1801357858658791_1115843494904510": {
+   "at": "2026-12-26T16:05:46+00:00",
+   "category": "political",
+   "post": "105408620838450_1801357858658791"
   }
  },
  "pending": {},
  "next_id": 7,
  "issue": 91,
  "daily": {
-  "2026-12-25": {
-   "liked": 6,
+  "2026-12-26": {
+   "liked": 3,
    "replied": 2,
    "hidden": 0
   }
@@ -556,6 +613,8 @@
   "South America and Europe are on the schedule for early next year.",
   "Six years since their last show, but it felt much longer.",
   "Born in Pascagoula on Christmas Day in '46.",
-  "The schedule currently focuses on European dates starting in Oslo."
+  "The schedule currently focuses on European dates starting in Oslo.",
+  "Tilpa is a long way out there for a light plane landing.",
+  "Maybe the temperament for a bike is different than a car."
  ]
 }
