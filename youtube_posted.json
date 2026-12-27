@@ -100,5 +100,17 @@
     "kind": "birthday",
     "title": "Lemmy Kilmister",
     "scheduled_in": "YouTube Studio (Paris time)"
+  },
+  "bday:scotty-moore:2026": {
+    "posted_at": "2026-12-27T20:17:00+01:00",
+    "kind": "birthday",
+    "title": "Scotty Moore",
+    "scheduled_in": "YouTube Studio (Paris time)"
+  },
+  "bday:mike-pinder:2026": {
+    "posted_at": "2026-12-27T23:15:00+01:00",
+    "kind": "birthday",
+    "title": "Mike Pinder",
+    "scheduled_in": "YouTube Studio (Paris time)"
   }
 }
