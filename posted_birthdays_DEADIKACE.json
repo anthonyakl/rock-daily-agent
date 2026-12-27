@@ -1011,11 +1011,12 @@
       ],
       "planned_at": "2026-12-27T11:59:01.161780",
       "posted": [
-        "mick-jones-2"
+        "mick-jones-2",
+        "scotty-moore"
       ]
     }
   },
-  "last_opener": "legendary_turns",
+  "last_opener": "born_this_day",
   "log": {
     "alan-parsons:2026": {
       "artist": "Alan Parsons",
@@ -1373,6 +1374,14 @@
       "post_id": "105408620838450_1743757271085517",
       "posted_at": "2026-11-08T17:31:13.957024",
       "slot": "2026-11-08 18:30"
+    },
+    "scotty-moore:2026": {
+      "artist": "Scotty Moore",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Scotty-Moore-Elvis-2000.jpg",
+      "opener": "born_this_day",
+      "post_id": "105408620838450_1803874315073812",
+      "posted_at": "2026-12-27T17:30:04.460912",
+      "slot": "2026-12-27 18:30"
     },
     "steve-van-zandt:2026": {
       "artist": "Steve Van Zandt",
