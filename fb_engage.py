@@ -722,47 +722,45 @@ def insights(page, days=60):
     page_id, token = page_creds(page)
     until = _dt.now(_tz.utc)
     since = until - _td(days=days)
-    for metric in ("page_daily_follows_unique", "page_daily_unfollows_unique", "page_follows",
-                   "page_impressions_unique", "page_fan_removes_unique", "page_fan_adds_unique"):
-        rows = []
-        cursor = since
-        while cursor < until:
-            end = min(cursor + _td(days=30), until)
-            try:
-                data = graph_get(f"{page_id}/insights", token, metric=metric, period="day",
-                                 since=int(cursor.timestamp()), until=int(end.timestamp()))
-                for item in data.get("data", []):
-                    rows += [(v["end_time"][:10], v.get("value")) for v in item.get("values", [])]
-            except Exception as e:
-                print(f"INSIGHT_ERR {metric}: {e}")
-                break
-            cursor = end
-        if rows:
-            print("INSIGHT " + _json.dumps({"metric": metric, "values": rows}))
-    url = f"{page_id}/posts"
-    params = {"fields": "id,created_time,message,status_type,attachments.limit(1){media_type,type},"
-                        "shares,reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)",
-              "since": int(since.timestamp()), "limit": 100}
+    base = "https://graph.facebook.com/v23.0"
+    for metric in ("page_follows", "page_daily_follows", "page_daily_follows_unique",
+                   "page_daily_unfollows_unique", "page_fans", "page_impressions_unique"):
+        for period in ("day",):
+            r = requests.get(f"{base}/{page_id}/insights", params={
+                "metric": metric, "period": period, "access_token": token,
+                "since": int((until - _td(days=28)).timestamp()), "until": int(until.timestamp())}, timeout=30)
+            body = r.json()
+            vals = [(v["end_time"][:10], v.get("value")) for item in body.get("data", []) for v in item.get("values", [])]
+            print("INSIGHT " + _json.dumps({"metric": metric, "status": r.status_code,
+                                             "error": (body.get("error") or {}).get("message"),
+                                             "values": vals})[:3000])
+    url = f"{base}/{page_id}/posts"
+    params = {"fields": "id,created_time,message,attachments.limit(1){media_type,type},"
+                        "shares,reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0),"
+                        "insights.metric(post_impressions_unique,post_reactions_by_type_total)",
+              "since": int(since.timestamp()), "limit": 100, "access_token": token}
     count = 0
     while url and count < 1500:
-        data = graph_get(url, token, **params)
+        r = requests.get(url, params=params, timeout=60)
+        data = r.json()
+        if "error" in data:
+            print("POST_ERR " + str(data["error"].get("message")))
+            break
         for p in data.get("data", []):
             att = ((p.get("attachments") or {}).get("data") or [{}])[0]
+            ins = {i["name"]: (i.get("values") or [{}])[0].get("value") for i in (p.get("insights") or {}).get("data", [])}
+            reach = ins.get("post_impressions_unique")
+            reacts = ins.get("post_reactions_by_type_total")
             print("POST " + _json.dumps({
-                "t": p.get("created_time"), "type": att.get("media_type") or att.get("type") or p.get("status_type"),
-                "msg": (p.get("message") or "")[:140].replace("\n", " "),
-                "r": ((p.get("reactions") or {}).get("summary") or {}).get("total_count"),
+                "t": p.get("created_time"), "type": att.get("media_type") or att.get("type"),
+                "msg": (p.get("message") or "")[:120].replace("\n", " "),
+                "reach": reach, "r": sum(reacts.values()) if isinstance(reacts, dict) else
+                ((p.get("reactions") or {}).get("summary") or {}).get("total_count"),
                 "c": ((p.get("comments") or {}).get("summary") or {}).get("total_count"),
                 "s": (p.get("shares") or {}).get("count", 0)}, ensure_ascii=False))
             count += 1
-        nxt = (data.get("paging") or {}).get("next")
-        if not nxt:
-            break
-        url = nxt.replace(GRAPH + "/", "").split("?")[0]
-        after = (data.get("paging") or {}).get("cursors", {}).get("after")
-        params = dict(params, after=after) if after else params
-        if not after:
-            break
+        url = (data.get("paging") or {}).get("next")
+        params = {}
 
 
 if __name__ == "__main__":
