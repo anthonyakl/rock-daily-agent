@@ -1,13 +1,13 @@
 # Deadikace Reels
 
-## Flashback: Unseen 1977 Led Zeppelin Madison Square Garden Footage Surfaces
+## Flashback: George Harrison Rooftop Fur Coat Expected to Fetch $500K at Auction
 
 Caption:
 
 ```
-Lost footage from the band's final New York City run with John Bonham has finally been preserved. Were you lucky enough to see Led Zeppelin at the Garden in 1977?
+The iconic black Mongolian lamb coat worn by George Harrison is heading to auction. Did you watch the rooftop concert live?
 
-#LedZeppelin #MadisonSquareGarden #JohnBonham #classicrock
+#GeorgeHarrison #TheBeatles #classicrock #Beatlemania
 ```
 
-Link for the first comment: https://deadikace.com/unseen-1977-led-zeppelin-msg-footage-surfaces-after-49-years/
+Link for the first comment: https://deadikace.com/george-harrisons-iconic-beatles-rooftop-coat-heads-to-auction/
