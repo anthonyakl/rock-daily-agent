@@ -1,17 +1,5 @@
 {
  "seen": {
-  "1794411986020045_1451415316735594": {
-   "at": "2026-12-20T14:03:12+00:00",
-   "category": "other",
-   "liked": true
-  },
-  "1794347172693193_1806465843747902": {
-   "at": "2026-12-20T14:03:49+00:00",
-   "category": "opinion",
-   "liked": true,
-   "reply": "That one at Woodstock is hard to beat.",
-   "action": "replied"
-  },
   "1794347172693193_1435824845067817": {
    "at": "2026-12-20T14:04:46+00:00",
    "category": "memory",
@@ -473,6 +461,30 @@
    "post": "105408620838450_1802706685190575",
    "reply": "It's getting harder to tell what's real online these days.",
    "action": "replied"
+  },
+  "1803569415104302_1540891847852869": {
+   "at": "2026-12-27T14:02:47+00:00",
+   "category": "negative_about_page",
+   "post": "105408620838450_1803569415104302"
+  },
+  "1803569415104302_4831473363757647": {
+   "at": "2026-12-27T14:02:47+00:00",
+   "category": "greeting",
+   "post": "105408620838450_1803569415104302"
+  },
+  "1802706685190575_1889381738743652": {
+   "at": "2026-12-27T14:03:05+00:00",
+   "category": "opinion",
+   "post": "105408620838450_1802706685190575",
+   "liked": true,
+   "reply": "Good idea, those fake videos are getting way too many views.",
+   "action": "replied"
+  },
+  "1802706685190575_1217274944583527": {
+   "at": "2026-12-27T14:03:44+00:00",
+   "category": "question",
+   "post": "105408620838450_1802706685190575",
+   "liked": true
   }
  },
  "pending": {},
@@ -480,8 +492,8 @@
  "issue": 91,
  "daily": {
   "2026-12-27": {
-   "liked": 2,
-   "replied": 2,
+   "liked": 4,
+   "replied": 3,
    "hidden": 0
   }
  },
@@ -546,6 +558,7 @@
   "Maybe the temperament for a bike is different than a car.",
   "It is definitely tough losing that classic guitar sound from the older records.",
   "Good call, the fake account was trying to move people to a private group on WhatsApp too.",
-  "It's getting harder to tell what's real online these days."
+  "It's getting harder to tell what's real online these days.",
+  "Good idea, those fake videos are getting way too many views."
  ]
 }
