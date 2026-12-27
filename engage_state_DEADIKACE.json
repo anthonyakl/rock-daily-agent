@@ -1,32 +1,5 @@
 {
  "seen": {
-  "1794411986020045_1721720316053420": {
-   "at": "2026-12-20T00:18:58+00:00",
-   "category": "compliment",
-   "liked": true,
-   "reply": "That one still holds up for a lot of people",
-   "action": "replied"
-  },
-  "1794411986020045_1126050280493936": {
-   "at": "2026-12-20T00:19:28+00:00",
-   "category": "opinion",
-   "reply": "It's definitely a different dynamic without Dusty and Frank",
-   "action": "replied"
-  },
-  "1794411986020045_1860827721707712": {
-   "at": "2026-12-20T00:19:55+00:00",
-   "category": "opinion",
-   "reply": "Billy's keeping the songs going with Elwood and Mike",
-   "action": "replied"
-  },
-  "1794411986020045_1802159980856348": {
-   "at": "2026-12-20T00:20:21+00:00",
-   "category": "political"
-  },
-  "1794347172693193_1682202616723766": {
-   "at": "2026-12-20T00:20:26+00:00",
-   "category": "other"
-  },
   "1794347172693193_2508202972921551": {
    "at": "2026-12-20T02:59:02+00:00",
    "category": "memory",
@@ -533,15 +506,29 @@
    "at": "2026-12-26T22:34:56+00:00",
    "category": "question",
    "post": "105408620838450_1801467781981132"
+  },
+  "1802706685190575_1904536257224025": {
+   "at": "2026-12-27T00:59:47+00:00",
+   "category": "opinion",
+   "post": "105408620838450_1802706685190575",
+   "liked": true,
+   "reply": "Good call, the fake account was trying to move people to a private group on WhatsApp too.",
+   "action": "replied"
+  },
+  "1802706685190575_1513928114045415": {
+   "at": "2026-12-27T01:00:25+00:00",
+   "category": "other",
+   "post": "105408620838450_1802706685190575",
+   "liked": true
   }
  },
  "pending": {},
  "next_id": 7,
  "issue": 91,
  "daily": {
-  "2026-12-26": {
-   "liked": 4,
-   "replied": 3,
+  "2026-12-27": {
+   "liked": 2,
+   "replied": 1,
    "hidden": 0
   }
  },
@@ -604,6 +591,7 @@
   "The schedule currently focuses on European dates starting in Oslo.",
   "Tilpa is a long way out there for a light plane landing.",
   "Maybe the temperament for a bike is different than a car.",
-  "It is definitely tough losing that classic guitar sound from the older records."
+  "It is definitely tough losing that classic guitar sound from the older records.",
+  "Good call, the fake account was trying to move people to a private group on WhatsApp too."
  ]
 }
