@@ -1105,7 +1105,10 @@
           "rmn": true
         }
       },
-      "failed": [],
+      "failed": [
+        "les-maguire",
+        "guthrie-govan"
+      ],
       "plan": [
         "mick-jones-2",
         "scotty-moore",
