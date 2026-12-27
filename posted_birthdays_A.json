@@ -1115,11 +1115,12 @@
       ],
       "planned_at": "2026-12-27T11:59:01.458563",
       "posted": [
-        "mick-jones-2"
+        "mick-jones-2",
+        "scotty-moore"
       ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "would_have_been",
   "log": {
     "abdul-fakir:2026": {
       "artist": "Abdul Fakir",
@@ -1787,6 +1788,14 @@
       "post_id": "126970343838153_122284701002060884",
       "posted_at": "2026-11-08T15:01:08.499348",
       "slot": "2026-11-08 16:00"
+    },
+    "scotty-moore:2026": {
+      "artist": "Scotty Moore",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Scotty-Moore-Elvis-2000.jpg",
+      "opener": "would_have_been",
+      "post_id": "126970343838153_122291614994060884",
+      "posted_at": "2026-12-27T15:00:02.999973",
+      "slot": "2026-12-27 16:00"
     },
     "stephen-bishop:2026": {
       "artist": "Stephen Bishop",
