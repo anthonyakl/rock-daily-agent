@@ -1,52 +1,5 @@
 {
  "seen": {
-  "1794347172693193_2508202972921551": {
-   "at": "2026-12-20T02:59:02+00:00",
-   "category": "memory",
-   "liked": true,
-   "reply": "That must have been something else to witness in person.",
-   "action": "replied"
-  },
-  "1794347172693193_3232362366957559": {
-   "at": "2026-12-20T02:59:51+00:00",
-   "category": "compliment",
-   "liked": true,
-   "reply": "He certainly could move around the fretboard.",
-   "action": "replied"
-  },
-  "1794411986020045_1198693199788617": {
-   "at": "2026-12-20T05:47:49+00:00",
-   "category": "compliment",
-   "liked": true,
-   "reply": "That one still holds up for a lot of people",
-   "action": "replied"
-  },
-  "1794411986020045_1660426319100152": {
-   "at": "2026-12-20T05:48:16+00:00",
-   "category": "compliment",
-   "liked": true,
-   "reply": "Glad you enjoyed it",
-   "action": "replied"
-  },
-  "1794347172693193_1491328329850231": {
-   "at": "2026-12-20T05:48:46+00:00",
-   "category": "memory",
-   "liked": true,
-   "reply": "Must have been something else seeing him live back then.",
-   "action": "replied"
-  },
-  "1794347172693193_1892114735164448": {
-   "at": "2026-12-20T05:49:30+00:00",
-   "category": "opinion",
-   "liked": true,
-   "reply": "That one still holds up for a lot of people.",
-   "action": "replied"
-  },
-  "1794347172693193_1701797288148277": {
-   "at": "2026-12-20T05:50:17+00:00",
-   "category": "compliment",
-   "liked": true
-  },
   "1794411986020045_1919921445662063": {
    "at": "2026-12-20T08:47:22+00:00",
    "category": "compliment",
@@ -520,6 +473,13 @@
    "category": "other",
    "post": "105408620838450_1802706685190575",
    "liked": true
+  },
+  "1802706685190575_1878960436584900": {
+   "at": "2026-12-27T06:44:39+00:00",
+   "category": "opinion",
+   "post": "105408620838450_1802706685190575",
+   "reply": "It's getting harder to tell what's real online these days.",
+   "action": "replied"
   }
  },
  "pending": {},
@@ -528,7 +488,7 @@
  "daily": {
   "2026-12-27": {
    "liked": 2,
-   "replied": 1,
+   "replied": 2,
    "hidden": 0
   }
  },
@@ -592,6 +552,7 @@
   "Tilpa is a long way out there for a light plane landing.",
   "Maybe the temperament for a bike is different than a car.",
   "It is definitely tough losing that classic guitar sound from the older records.",
-  "Good call, the fake account was trying to move people to a private group on WhatsApp too."
+  "Good call, the fake account was trying to move people to a private group on WhatsApp too.",
+  "It's getting harder to tell what's real online these days."
  ]
 }
