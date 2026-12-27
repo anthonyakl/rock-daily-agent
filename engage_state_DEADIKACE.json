@@ -1,59 +1,5 @@
 {
  "seen": {
-  "1794347172693193_1745602037245163": {
-   "at": "2026-12-20T16:04:38+00:00",
-   "category": "opinion",
-   "liked": true,
-   "reply": "That whole album is a classic.",
-   "action": "replied"
-  },
-  "1794347172693193_1146020418438560": {
-   "at": "2026-12-20T16:05:14+00:00",
-   "category": "other"
-  },
-  "1795297422598168_2482793842126498": {
-   "at": "2026-12-20T17:59:52+00:00",
-   "category": "memory",
-   "liked": true,
-   "reply": "Doing both Dark Side and Abbey Road is a hell of a run. Eye in the Sky is a classic for a reason.",
-   "action": "replied"
-  },
-  "1795297422598168_1489135316763307": {
-   "at": "2026-12-20T18:00:26+00:00",
-   "category": "opinion",
-   "liked": true,
-   "reply": "That one still holds up for a lot of people.",
-   "action": "replied"
-  },
-  "1795297422598168_1151127484590613": {
-   "at": "2026-12-20T18:01:14+00:00",
-   "category": "opinion",
-   "liked": true,
-   "reply": "A lot of fans point to that one as a standout.",
-   "action": "replied"
-  },
-  "1795297422598168_2258232501711228": {
-   "at": "2026-12-20T18:01:53+00:00",
-   "category": "compliment",
-   "liked": true
-  },
-  "1795297422598168_29782240488059079": {
-   "at": "2026-12-20T18:02:09+00:00",
-   "category": "other",
-   "liked": true
-  },
-  "1794347172693193_2833356593852951": {
-   "at": "2026-12-20T18:03:10+00:00",
-   "category": "compliment",
-   "liked": true,
-   "reply": "Hard to beat that live version.",
-   "action": "replied"
-  },
-  "1794347172693193_1490641659860067": {
-   "at": "2026-12-20T18:03:44+00:00",
-   "category": "compliment",
-   "liked": true
-  },
   "1795297422598168_1434310401852072": {
    "at": "2026-12-20T22:03:26+00:00",
    "category": "compliment",
@@ -468,6 +414,14 @@
    "category": "question",
    "post": "105408620838450_1802706685190575",
    "liked": true
+  },
+  "1802706685190575_1850717619585328": {
+   "at": "2026-12-27T18:38:16+00:00",
+   "category": "opinion",
+   "post": "105408620838450_1802706685190575",
+   "liked": true,
+   "reply": "Ces arnaques deviennent vraiment difficiles à repérer sur YouTube.",
+   "action": "replied"
   }
  },
  "pending": {},
@@ -475,8 +429,8 @@
  "issue": 91,
  "daily": {
   "2026-12-27": {
-   "liked": 4,
-   "replied": 3,
+   "liked": 5,
+   "replied": 4,
    "hidden": 0
   }
  },
@@ -542,6 +496,7 @@
   "It is definitely tough losing that classic guitar sound from the older records.",
   "Good call, the fake account was trying to move people to a private group on WhatsApp too.",
   "It's getting harder to tell what's real online these days.",
-  "Good idea, those fake videos are getting way too many views."
+  "Good idea, those fake videos are getting way too many views.",
+  "Ces arnaques deviennent vraiment difficiles à repérer sur YouTube."
  ]
 }
