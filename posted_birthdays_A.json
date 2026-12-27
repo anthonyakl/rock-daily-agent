@@ -1116,11 +1116,12 @@
       "planned_at": "2026-12-27T11:59:01.458563",
       "posted": [
         "mick-jones-2",
-        "scotty-moore"
+        "scotty-moore",
+        "mike-pinder"
       ]
     }
   },
-  "last_opener": "would_have_been",
+  "last_opener": "born_this_day",
   "log": {
     "abdul-fakir:2026": {
       "artist": "Abdul Fakir",
@@ -1605,6 +1606,14 @@
       "post_id": "126970343838153_122289345476060884",
       "posted_at": "2026-12-03T15:00:03.592495",
       "slot": "2026-12-03 16:00"
+    },
+    "mike-pinder:2026": {
+      "artist": "Mike Pinder",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Mike-Pinder-686x1024.jpg",
+      "opener": "born_this_day",
+      "post_id": "126970343838153_122291623496060884",
+      "posted_at": "2026-12-27T17:30:03.052063",
+      "slot": "2026-12-27 18:30"
     },
     "neil-young:2026": {
       "artist": "Neil Young",
