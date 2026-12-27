@@ -1,4 +1,38 @@
 {
-  "made_at": "2026-12-26T17:28+01:00",
-  "posts": []
+  "made_at": "2026-12-27T12:40+01:00",
+  "posts": [
+    {
+      "key": "bday:mick-jones-2:2026",
+      "kind": "birthday",
+      "title": "Mick Jones",
+      "url": "https://deadikace.com/artists/mick-jones-2/",
+      "n": 1,
+      "when": "2026-12-27 16:00",
+      "timezone": "Europe/Paris",
+      "image": "01-1600-birthday.jpg",
+      "text": "Mick Jones turns 79 today!\n\nMick Jones defined the sound of Foreigner and played a pivotal role in The Clash. His legendary guitar work helped shape the landscape of rock and roll across decades.\n\nWhat's your favorite Foreigner song?\n\n#MickJones #rocknroll\n\nMore details here: https://deadikace.com/artists/mick-jones-2/"
+    },
+    {
+      "key": "bday:scotty-moore:2026",
+      "kind": "birthday",
+      "title": "Scotty Moore",
+      "url": "https://deadikace.com/artists/scotty-moore/",
+      "n": 2,
+      "when": "2026-12-27 18:30",
+      "timezone": "Europe/Paris",
+      "image": "02-1830-birthday.jpg",
+      "text": "Remembering Scotty Moore on what would have been his 95th birthday.\n\nScotty Moore defined the sound of rock and roll with his legendary work on That's All Right and Jailhouse Rock. He was an innovator whose pioneering style earned him a place in the Rock and Roll Hall of Fame.\n\nWhat's your favorite Elvis Presley song?\n\n#ScottyMoore #rocknroll\n\nMore details here: https://deadikace.com/artists/scotty-moore/"
+    },
+    {
+      "key": "bday:mike-pinder:2026",
+      "kind": "birthday",
+      "title": "Mike Pinder",
+      "url": "https://deadikace.com/artists/mike-pinder/",
+      "n": 3,
+      "when": "2026-12-27 21:30",
+      "timezone": "Europe/Paris",
+      "image": "03-2130-birthday.jpg",
+      "text": "Remembering Mike Pinder on what would have been his 85th birthday.\n\nMike Pinder pioneered the symphonic sound of the Mellotron on classics like Go Now and From the Bottom of My Heart. He was a 2018 Rock and Roll Hall of Fame inductee.\n\nWhat's your favorite Moody Blues song?\n\n#MikePinder #rocknroll\n\nMore details here: https://deadikace.com/artists/mike-pinder/"
+    }
+  ]
 }
