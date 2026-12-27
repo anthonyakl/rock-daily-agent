@@ -441,6 +441,11 @@ famous the artist is. Do not invent anything.
 
 
 # Hard block on both pages, whatever the model says (owner, Dec 26).
+IDENTITY_RULE = (
+    "Set identity_conflict to true when a profile's bands, dates or facts seem to "
+    "belong to two different people who share the name (e.g. a 'Mick Jones' "
+    "listing both Foreigner and The Clash)."
+)
 NEVER_POST_SLUGS = {"phil-spector", "ike-turner", "gary-glitter", "sid-vicious"}
 
 
@@ -456,8 +461,8 @@ def plan_birthdays(page, profiles, day):
     prompt = (
         "Today's birthdays:\n\n" + "\n\n---\n\n".join(blocks) +
         '\n\nReturn JSON: [{"slug": "<slug>", "fame": <1-5>, "deadikace": <true|false>, '
-        '"rmn": <true|false>, "priority": <int>, "reason": "<max 15 words>"}] '
-        "with one entry per artist."
+        '"rmn": <true|false>, "identity_conflict": <true|false>, "priority": <int>, "reason": "<max 15 words>"}] '
+        "with one entry per artist. " + IDENTITY_RULE
     )
     data = pa.gemini_json(prompt, system=BIRTHDAY_RULES, temperature=0.1)
     flag = "rmn" if page == pa.PAGE_A else "deadikace"
@@ -468,7 +473,8 @@ def plan_birthdays(page, profiles, day):
         decisions[item["slug"]] = item
     by_slug = {p["slug"]: p for p in profiles}
     chosen = [s for s, d in decisions.items()
-              if d.get(flag) is True and s in by_slug and s not in NEVER_POST_SLUGS]
+              if d.get(flag) is True and s in by_slug and s not in NEVER_POST_SLUGS
+              and not d.get("identity_conflict")]
     chosen.sort(key=lambda s: (int(decisions[s].get("priority") or 99),
                                -int(decisions[s].get("fame") or 0),
                                0 if by_slug[s]["alive"] else 1))
@@ -493,6 +499,11 @@ def collect_todays_profiles(day):
         if not is_birthday_on(profile, day):
             print(f"[birthday] skip {profile['slug']}: profile birth date "
                   f"{profile.get('born')} is not {day:%B %d} (widget/profile mismatch)")
+            continue
+        problem = identity_problem(profile)
+        if problem:
+            print(f"[birthday] skip {profile['slug']}: IDENTITY CHECK FAILED — {problem}. "
+                  f"Fix the artist profile on the site before it can be posted.")
             continue
         if entry.get("born_year") and profile["born"].year != entry["born_year"]:
             # The profile has the full date and matches today, so it wins.
@@ -839,6 +850,104 @@ def wikidata_qid(name, born=None):
     except Exception as e:
         print(f"[image] Wikidata lookup failed: {e}")
     return None
+
+
+def _wikidata_musicians_named(name):
+    """Musician items whose label or alias matches `name` exactly (case-insensitive)."""
+    r = requests.get("https://www.wikidata.org/w/api.php", params={
+        "action": "wbsearchentities", "search": name, "language": "en",
+        "type": "item", "limit": 20, "format": "json",
+    }, headers={"User-Agent": COMMONS_UA}, timeout=20)
+    r.raise_for_status()
+    music = re.compile(r"musician|singer|guitarist|bassist|drummer|keyboard|songwriter|"
+                       r"rock|band|vocalist|composer|pianist|record producer", re.I)
+    want = name.strip().lower()
+    hits = []
+    for h in r.json().get("search", []):
+        label = (h.get("label") or "").strip().lower()
+        alias = ((h.get("match") or {}).get("text") or "").strip().lower()
+        if want in (label, alias) and music.search(h.get("description", "") or ""):
+            hits.append({"id": h["id"], "description": h.get("description", "")})
+    return hits
+
+
+def _wikidata_memberships(qids):
+    """{qid: set of lower-case band names} from 'member of' (P463)."""
+    r = requests.get("https://www.wikidata.org/w/api.php", params={
+        "action": "wbgetentities", "ids": "|".join(qids), "props": "claims", "format": "json",
+    }, headers={"User-Agent": COMMONS_UA}, timeout=20)
+    r.raise_for_status()
+    member_of, band_ids = {}, set()
+    for qid, ent in (r.json().get("entities") or {}).items():
+        for claim in (ent.get("claims") or {}).get("P463") or []:
+            value = (((claim.get("mainsnak") or {}).get("datavalue") or {}).get("value") or {})
+            if value.get("id"):
+                member_of.setdefault(qid, set()).add(value["id"])
+                band_ids.add(value["id"])
+    labels = {}
+    ids = sorted(band_ids)
+    for i in range(0, len(ids), 50):
+        r = requests.get("https://www.wikidata.org/w/api.php", params={
+            "action": "wbgetentities", "ids": "|".join(ids[i:i + 50]), "props": "labels",
+            "languages": "en", "format": "json",
+        }, headers={"User-Agent": COMMONS_UA}, timeout=20)
+        r.raise_for_status()
+        for bid, ent in (r.json().get("entities") or {}).items():
+            labels[bid] = (((ent.get("labels") or {}).get("en") or {}).get("value") or "").lower()
+    return {q: {labels.get(b, "") for b in bs} - {""} for q, bs in member_of.items()}
+
+
+def _band_key(name):
+    return re.sub(r"^the\s+", "", (name or "").lower()).strip()
+
+
+def identity_problem(profile):
+    """
+    Dec 27: the 'Mick Jones' profile merged Foreigner's Mick Jones (born
+    27 Dec 1944) with The Clash's (born 26 Jun 1955): bands from both, a
+    wrong year, Clash photos. Before any birthday post we check Wikidata for
+    musicians with the same name. With namesakes, the profile's full birth
+    date must match exactly one of them, and its bands must not belong to
+    another namesake. Returns a reason to skip, or None.
+    """
+    name, born = profile.get("name") or "", profile.get("born")
+    if not name or not born:
+        return None
+    try:
+        hits = _wikidata_musicians_named(name)
+        if not hits:
+            return None
+        dates = _wikidata_birth_dates([h["id"] for h in hits])
+        full = (born.year, born.month, born.day)
+        exact = [h["id"] for h in hits if full in dates.get(h["id"], set())]
+        same_day = [h["id"] for h in hits
+                    if any((m, d) == (born.month, born.day) for _, m, d in dates.get(h["id"], set()))]
+        if len(hits) == 1:
+            if dates.get(hits[0]["id"]) and not exact and same_day:
+                return (f"profile says born {born:%Y} but Wikidata says "
+                        f"{min(dates[hits[0]['id']])[0]} — profile data looks wrong")
+            return None
+        # Namesakes exist.
+        if len(exact) != 1:
+            who = "; ".join(f"{h['description']} ({', '.join(str(y) for y, _, _ in sorted(dates.get(h['id'], set()))) or '?'})"
+                            for h in hits[:4])
+            return f"{len(hits)} musicians are named {name} ({who}) and the profile's birth date {born} matches {'none' if not exact else 'several'} of them"
+        me = exact[0]
+        bands = {_band_key(b) for b in profile.get("bands") or []} - {""}
+        if bands:
+            memberships = _wikidata_memberships([h["id"] for h in hits])
+            mine = {_band_key(b) for b in memberships.get(me, set())}
+            for other, theirs in memberships.items():
+                if other == me:
+                    continue
+                stolen = (bands & {_band_key(b) for b in theirs}) - mine
+                if stolen:
+                    return (f"the profile lists {', '.join(sorted(stolen))}, which belongs to "
+                            f"another musician named {name} — the profile mixes two people")
+        return None
+    except Exception as e:
+        print(f"[birthday] Identity check unavailable for {name}: {e}")
+        return None
 
 
 def commons_depicting(qid, limit=8):

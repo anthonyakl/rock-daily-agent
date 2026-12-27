@@ -561,3 +561,19 @@ def test_news_link_comment_waits_three_minutes(monkeypatch):
     monkeypatch.setattr(pa, "post_comment", lambda pid, msg, page=None: sent.append((pid, msg)) or True)
     assert pa.post_news_link_comment("p9", "Read more here: x", sleep=waited.append)
     assert waited == [180] and sent == [("p9", "Read more here: x")]
+
+
+def test_identity_check_catches_merged_namesakes(monkeypatch):
+    import datetime
+    import birthday_agent as ba
+    monkeypatch.setattr(ba, "_wikidata_musicians_named", lambda n: [
+        {"id": "Q1", "description": "English guitarist, Foreigner"},
+        {"id": "Q2", "description": "English guitarist, The Clash"}])
+    monkeypatch.setattr(ba, "_wikidata_birth_dates", lambda q: {"Q1": {(1944, 12, 27)}, "Q2": {(1955, 6, 26)}})
+    monkeypatch.setattr(ba, "_wikidata_memberships", lambda q: {"Q1": {"foreigner"}, "Q2": {"the clash", "big audio dynamite"}})
+    merged = {"name": "Mick Jones", "born": datetime.date(1947, 12, 27), "bands": ["Foreigner", "The Clash"]}
+    assert ba.identity_problem(merged)
+    mixed = {"name": "Mick Jones", "born": datetime.date(1944, 12, 27), "bands": ["Foreigner", "The Clash"]}
+    assert "mixes two people" in ba.identity_problem(mixed)
+    clean = {"name": "Mick Jones", "born": datetime.date(1944, 12, 27), "bands": ["Foreigner"]}
+    assert ba.identity_problem(clean) is None
