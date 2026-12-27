@@ -1,71 +1,5 @@
 {
   "days": {
-    "2026-12-06": {
-      "decisions": {
-        "dave-brubeck": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Jazz legend; genre is not rock-related.",
-          "rmn": false
-        },
-        "george-williams": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Member of The Tymes; soul/doo-wop genre and low fame.",
-          "rmn": false
-        },
-        "jonathan-king": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Excluded due to criminal conviction for sexual abuse.",
-          "rmn": false
-        },
-        "mike-smith": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Lead singer/keyboardist of Dave Clark Five; British Invasion star.",
-          "rmn": true
-        },
-        "peter-buck": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "R.E.M. co-founder and guitarist; major 80s rock figure turning 70 today.",
-          "rmn": true
-        },
-        "randy-rhoades": {
-          "deadikace": false,
-          "fame": 1,
-          "reason": "Duplicate/misspelled entry for Randy Rhoads.",
-          "rmn": false
-        },
-        "randy-rhoads": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Legendary Ozzy Osbourne guitarist; metal genre excludes him from Deadikace.",
-          "rmn": true
-        },
-        "rick-buckler": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Drummer for The Jam; famous in rock circles but genre is New Wave/Punk.",
-          "rmn": true
-        },
-        "steve-alaimo": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Teen idol and TV host; fame level too low for these pages.",
-          "rmn": false
-        }
-      },
-      "failed": [],
-      "plan": [
-        "peter-buck"
-      ],
-      "planned_at": "2026-12-06T11:58:56.352984",
-      "posted": [
-        "peter-buck"
-      ]
-    },
     "2026-12-07": {
       "decisions": {
         "bent-fabric": {
@@ -1023,9 +957,65 @@
       "plan": [],
       "planned_at": "2026-12-26T15:35:08.710784",
       "posted": []
+    },
+    "2026-12-27": {
+      "decisions": {
+        "guthrie-govan": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Virtuoso guitarist known to niche fusion/prog fans, but lacks general classic-rock fame.",
+          "rmn": false
+        },
+        "larry-byrom": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Later member of Steppenwolf; fame level below threshold for both pages.",
+          "rmn": false
+        },
+        "les-maguire": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Member of Gerry and the Pacemakers; famous for British Invasion hits.",
+          "rmn": true
+        },
+        "mick-jones-2": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Founder of Foreigner; household name in arena rock and classic rock radio.",
+          "rmn": true
+        },
+        "mike-pinder": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Founding member of Moody Blues; pioneer of the Mellotron in progressive rock.",
+          "rmn": true
+        },
+        "paul-personne": {
+          "deadikace": false,
+          "fame": 1,
+          "reason": "French blues artist with very little recognition in the American market.",
+          "rmn": false
+        },
+        "scotty-moore": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Elvis's legendary guitarist; revered by classic-rock fans and guitarists for inventing power chords.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "mick-jones-2",
+        "scotty-moore",
+        "mike-pinder"
+      ],
+      "planned_at": "2026-12-27T11:59:01.161780",
+      "posted": [
+        "mick-jones-2"
+      ]
     }
   },
-  "last_opener": "remembering",
+  "last_opener": "legendary_turns",
   "log": {
     "alan-parsons:2026": {
       "artist": "Alan Parsons",
@@ -1311,6 +1301,14 @@
       "post_id": "105408620838450_1783745807086663",
       "posted_at": "2026-12-10T22:23:32.544322",
       "slot": null
+    },
+    "mick-jones-2:2026": {
+      "artist": "Mick Jones",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/1000x1000-000000-80-0-0-130.jpg",
+      "opener": "legendary_turns",
+      "post_id": "105408620838450_1803569415104302",
+      "posted_at": "2026-12-27T12:00:03.523654",
+      "slot": "2026-12-27 13:00"
     },
     "mickey-thomas:2026": {
       "artist": "Mickey Thomas",
