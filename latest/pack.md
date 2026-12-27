@@ -1,13 +1,13 @@
 # YouTube posts — 27 Dec 2026
 
-## 1. 2026-12-27 16:00 (Paris) — birthday: Mick Jones
+## 1. 2026-12-27 21:30 (Paris) — birthday: Mick Jones
 
-Image: `01-1600-birthday.jpg`
+Image: `01-2130-birthday.jpg`
 
 ```
 Mick Jones turns 79 today!
 
-Mick Jones defined the sound of Foreigner and played a pivotal role in The Clash. His legendary guitar work helped shape the landscape of rock and roll across decades.
+Mick Jones defined the sound of Foreigner and The Clash with his legendary guitar work. His incredible legacy continues to resonate through the classic rock anthems he helped create across the decades.
 
 What's your favorite Foreigner song?
 
@@ -16,34 +16,18 @@ What's your favorite Foreigner song?
 More details here: https://deadikace.com/artists/mick-jones-2/
 ```
 
-## 2. 2026-12-27 18:30 (Paris) — birthday: Scotty Moore
+## 2. 2026-12-28 00:30 (Paris) — birthday: Scotty Moore
 
-Image: `02-1830-birthday.jpg`
+Image: `02-0030-birthday.jpg`
 
 ```
-Remembering Scotty Moore on what would have been his 95th birthday.
+Scotty Moore was born on this day in 1931.
 
-Scotty Moore defined the sound of rock and roll with his legendary work on That's All Right and Jailhouse Rock. He was an innovator whose pioneering style earned him a place in the Rock and Roll Hall of Fame.
+Scotty Moore defined the sound of early rock and roll on historic tracks like "That's All Right" and "Jailhouse Rock" as Elvis Presley's legendary guitarist.
 
-What's your favorite Elvis Presley song?
+What's your favorite Scotty Moore song?
 
 #ScottyMoore #rocknroll
 
 More details here: https://deadikace.com/artists/scotty-moore/
-```
-
-## 3. 2026-12-27 21:30 (Paris) — birthday: Mike Pinder
-
-Image: `03-2130-birthday.jpg`
-
-```
-Remembering Mike Pinder on what would have been his 85th birthday.
-
-Mike Pinder pioneered the symphonic sound of the Mellotron on classics like Go Now and From the Bottom of My Heart. He was a 2018 Rock and Roll Hall of Fame inductee.
-
-What's your favorite Moody Blues song?
-
-#MikePinder #rocknroll
-
-More details here: https://deadikace.com/artists/mike-pinder/
 ```
