@@ -1,13 +1,5 @@
 {
  "seen": {
-  "1796427885818455_1482751657372112": {
-   "at": "2026-12-21T18:59:06+00:00",
-   "category": "memory",
-   "post": "105408620838450_1796427885818455",
-   "liked": true,
-   "reply": "You'll have to share how you crossed paths with him.",
-   "action": "replied"
-  },
   "1796427885818455_1575299417992446": {
    "at": "2026-12-21T21:53:23+00:00",
    "category": "opinion",
@@ -385,6 +377,19 @@
    "at": "2026-12-28T13:59:43+00:00",
    "category": "greeting",
    "post": "105408620838450_1804884434972800"
+  },
+  "1804884434972800_2952350068468825": {
+   "at": "2026-12-28T19:01:22+00:00",
+   "category": "memory",
+   "post": "105408620838450_1804884434972800",
+   "liked": true,
+   "reply": "Mammoth Gardens had quite a room sound for shows back then.",
+   "action": "replied"
+  },
+  "1804884434972800_2239375426967368": {
+   "at": "2026-12-28T19:02:16+00:00",
+   "category": "other",
+   "post": "105408620838450_1804884434972800"
   }
  },
  "pending": {},
@@ -392,8 +397,8 @@
  "issue": 91,
  "daily": {
   "2026-12-28": {
-   "liked": 0,
-   "replied": 0,
+   "liked": 1,
+   "replied": 1,
    "hidden": 0
   }
  },
@@ -460,6 +465,7 @@
   "Good call, the fake account was trying to move people to a private group on WhatsApp too.",
   "It's getting harder to tell what's real online these days.",
   "Good idea, those fake videos are getting way too many views.",
-  "Ces arnaques deviennent vraiment difficiles à repérer sur YouTube."
+  "Ces arnaques deviennent vraiment difficiles à repérer sur YouTube.",
+  "Mammoth Gardens had quite a room sound for shows back then."
  ]
 }
