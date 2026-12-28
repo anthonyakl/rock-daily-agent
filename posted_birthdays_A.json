@@ -1129,7 +1129,9 @@
           "rmn": true
         }
       },
-      "failed": [],
+      "failed": [
+        "alex-chilton"
+      ],
       "plan": [
         "edgar-winter",
         "alex-chilton",
@@ -1138,11 +1140,12 @@
       ],
       "planned_at": "2026-12-28T11:58:54.543004",
       "posted": [
-        "edgar-winter"
+        "edgar-winter",
+        "roebuck-pops-staples"
       ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "would_have_been",
   "log": {
     "abdul-fakir:2026": {
       "artist": "Abdul Fakir",
@@ -1810,6 +1813,14 @@
       "post_id": "126970343838153_122291102390060884",
       "posted_at": "2026-12-22T12:00:03.736597",
       "slot": "2026-12-22 13:00"
+    },
+    "roebuck-pops-staples:2026": {
+      "artist": "Roebuck \u2018Pops\u2019 Staples",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Pop-Staples-2000.jpg",
+      "opener": "would_have_been",
+      "post_id": "126970343838153_122291708984060884",
+      "posted_at": "2026-12-28T15:00:34.106849",
+      "slot": "2026-12-28 16:00"
     },
     "ronnie-montrose:2026": {
       "artist": "Ronnie Montrose",
