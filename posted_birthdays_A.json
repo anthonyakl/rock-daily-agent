@@ -1,38 +1,5 @@
 {
   "days": {
-    "2026-12-07": {
-      "decisions": {
-        "bent-fabric": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Jazz and pop pianist; genres and fame level do not fit either page.",
-          "rmn": false
-        },
-        "harry-chapin": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Famous folk-rock storyteller; deceased but not a top-tier fame 5 icon.",
-          "rmn": true
-        },
-        "tom-waits": {
-          "deadikace": true,
-          "fame": 4,
-          "reason": "Living legend of blues-rock and Americana with a massive cult following.",
-          "rmn": true
-        }
-      },
-      "failed": [
-        "harry-chapin"
-      ],
-      "plan": [
-        "tom-waits",
-        "harry-chapin"
-      ],
-      "planned_at": "2026-12-07T11:58:42.502775",
-      "posted": [
-        "tom-waits"
-      ]
-    },
     "2026-12-08": {
       "decisions": {
         "bertie-higgins": {
@@ -1122,9 +1089,60 @@
         "scotty-moore",
         "mike-pinder"
       ]
+    },
+    "2026-12-28": {
+      "decisions": {
+        "alex-chilton": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Lead singer of The Box Tops and cult power-pop icons Big Star.",
+          "rmn": true
+        },
+        "charles-neville": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Neville Brothers member; genres (jazz/funk/pop) and fame don't fit page criteria.",
+          "rmn": false
+        },
+        "dick-diamond": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Founding bassist of The Easybeats, known for the classic hit Friday on My Mind.",
+          "rmn": true
+        },
+        "dorsey-burnette": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Early rockabilly pioneer; fame level below threshold for these specific pages.",
+          "rmn": false
+        },
+        "edgar-winter": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Classic rock legend with hits Frankenstein and Free Ride; brother of Johnny Winter.",
+          "rmn": true
+        },
+        "roebuck-pops-staples": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Patriarch of The Staple Singers; influential in gospel, soul, and R&B.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "edgar-winter",
+        "alex-chilton",
+        "roebuck-pops-staples",
+        "dick-diamond"
+      ],
+      "planned_at": "2026-12-28T11:58:54.543004",
+      "posted": [
+        "edgar-winter"
+      ]
     }
   },
-  "last_opener": "born_this_day",
+  "last_opener": "turns_today",
   "log": {
     "abdul-fakir:2026": {
       "artist": "Abdul Fakir",
@@ -1354,6 +1372,14 @@
       "post_id": "126970343838153_122291223212060884",
       "posted_at": "2026-12-23T15:04:18.471716",
       "slot": "2026-12-23 16:00"
+    },
+    "edgar-winter:2026": {
+      "artist": "Edgar Winter",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Edgar%20Winter%202012.jpg?width=1600",
+      "opener": "turns_today",
+      "post_id": "126970343838153_122291697236060884",
+      "posted_at": "2026-12-28T12:00:12.144771",
+      "slot": "2026-12-28 13:00"
     },
     "eric-bloom:2026": {
       "artist": "Eric Bloom",
