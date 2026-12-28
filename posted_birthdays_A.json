@@ -1141,11 +1141,12 @@
       "planned_at": "2026-12-28T11:58:54.543004",
       "posted": [
         "edgar-winter",
-        "roebuck-pops-staples"
+        "roebuck-pops-staples",
+        "dick-diamond"
       ]
     }
   },
-  "last_opener": "would_have_been",
+  "last_opener": "born_this_day",
   "log": {
     "abdul-fakir:2026": {
       "artist": "Abdul Fakir",
@@ -1327,6 +1328,14 @@
       "post_id": "126970343838153_122290120064060884",
       "posted_at": "2026-12-11T17:30:04.196248",
       "slot": "2026-12-11 18:30"
+    },
+    "dick-diamond:2026": {
+      "artist": "Dick Diamond",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Dick-Diamonde-1968-cropped.jpg",
+      "opener": "born_this_day",
+      "post_id": "126970343838153_122291717456060884",
+      "posted_at": "2026-12-28T17:30:04.107402",
+      "slot": "2026-12-28 18:30"
     },
     "dickey-betts:2026": {
       "artist": "Dickey Betts",
