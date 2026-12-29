@@ -1140,11 +1140,12 @@
       ],
       "planned_at": "2026-12-29T11:59:34.763160",
       "posted": [
-        "marianne-faithfull"
+        "marianne-faithfull",
+        "neil-giraldo"
       ]
     }
   },
-  "last_opener": "remembering",
+  "last_opener": "happy_birthday",
   "log": {
     "abdul-fakir:2026": {
       "artist": "Abdul Fakir",
@@ -1661,6 +1662,14 @@
       "post_id": "126970343838153_122291623496060884",
       "posted_at": "2026-12-27T17:30:03.052063",
       "slot": "2026-12-27 18:30"
+    },
+    "neil-giraldo:2026": {
+      "artist": "Neil Giraldo",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Pat_Benatar_and_Neil_Giraldo_performing_at_Caesars_Windsor%2C_2025-05-29_04.jpg/1920px-Pat_Benatar_and_Neil_Giraldo_performing_at_Caesars_Windsor%2C_2025-05-29_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "opener": "happy_birthday",
+      "post_id": "126970343838153_122291821268060884",
+      "posted_at": "2026-12-29T15:07:34.988956",
+      "slot": "2026-12-29 16:00"
     },
     "neil-young:2026": {
       "artist": "Neil Young",
