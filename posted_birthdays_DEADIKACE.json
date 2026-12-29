@@ -1,79 +1,5 @@
 {
   "days": {
-    "2026-12-08": {
-      "decisions": {
-        "bertie-higgins": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Soft rock/Tropical rock artist with one major hit; fame level too low.",
-          "rmn": false
-        },
-        "bobby-elliot": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Drummer for The Hollies; famous band but lacks individual fame for Deadikace.",
-          "rmn": true
-        },
-        "dan-hartman": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Wrote 'Free Ride' and solo hits; fame level 3 fits Rock Music News.",
-          "rmn": true
-        },
-        "geoff-daking": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Drummer for Blues Magoos; known mainly to dedicated fans of the genre.",
-          "rmn": false
-        },
-        "george-baker": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Pop rock artist with regional/cult fame; does not meet fame threshold.",
-          "rmn": false
-        },
-        "gregg-allman": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Southern rock legend and household name; essential for both classic rock audiences.",
-          "rmn": true
-        },
-        "jerry-butler": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Soul/R&B pioneer; excluded from both pages based on genre and page rules.",
-          "rmn": false
-        },
-        "jim-morrison": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Iconic Doors frontman and household name; fits all criteria for both pages.",
-          "rmn": true
-        },
-        "mike-botts": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Bread drummer and session man; fame level too low for these specific pages.",
-          "rmn": false
-        },
-        "sammy-davis-jr": {
-          "deadikace": false,
-          "fame": 5,
-          "reason": "Legendary entertainer but genres (Jazz/Easy Listening) are not rock-related.",
-          "rmn": false
-        }
-      },
-      "failed": [],
-      "plan": [
-        "jim-morrison",
-        "gregg-allman"
-      ],
-      "planned_at": "2026-12-08T11:59:11.462118",
-      "posted": [
-        "jim-morrison",
-        "gregg-allman"
-      ]
-    },
     "2026-12-09": {
       "decisions": {
         "david-houston": {
@@ -1033,9 +959,86 @@
       "posted": [
         "edgar-winter"
       ]
+    },
+    "2026-12-29": {
+      "decisions": {
+        "charlie-spinosa": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Member of John Fred and His Playboy Band; genre listed as Eurodance.",
+          "rmn": false
+        },
+        "cozy-powell": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Legendary hard rock drummer for Rainbow, Black Sabbath, and Whitesnake; highly revered.",
+          "rmn": true
+        },
+        "jerry-summers": {
+          "deadikace": false,
+          "fame": 1,
+          "reason": "Obscure artist with no significant band or career details.",
+          "rmn": false
+        },
+        "marianne-faithfull": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "60s icon and British Invasion star; central figure in rock history.",
+          "rmn": true
+        },
+        "neil-giraldo": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Pat Benatar's guitarist and producer; significant 80s arena rock presence.",
+          "rmn": true
+        },
+        "ray-thomas": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Founding member of The Moody Blues; famous for 'Nights in White Satin' flute.",
+          "rmn": true
+        },
+        "rick-danko": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Founding member of The Band; iconic figure in Americana and classic rock.",
+          "rmn": true
+        },
+        "robert-parissi": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Frontman of Wild Cherry; wrote the massive hit 'Play That Funky Music'.",
+          "rmn": true
+        },
+        "rusty-day": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Cult hard rock singer for Cactus and Amboy Dukes; fame too low.",
+          "rmn": false
+        },
+        "yvonne-elliman": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Known for Jesus Christ Superstar and 70s pop-rock/disco hits.",
+          "rmn": true
+        }
+      },
+      "failed": [
+        "cozy-powell",
+        "rick-danko"
+      ],
+      "plan": [
+        "cozy-powell",
+        "rick-danko",
+        "marianne-faithfull"
+      ],
+      "planned_at": "2026-12-29T11:59:13.614860",
+      "posted": [
+        "marianne-faithfull"
+      ]
     }
   },
-  "last_opener": "legendary_turns",
+  "last_opener": "remembering",
   "log": {
     "alan-parsons:2026": {
       "artist": "Alan Parsons",
@@ -1313,6 +1316,14 @@
       "post_id": "105408620838450_1776791484448762",
       "posted_at": "2026-12-05T12:00:05.647197",
       "slot": "2026-12-05 13:00"
+    },
+    "marianne-faithfull:2026": {
+      "artist": "Marianne Faithfull",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Marianne-Faithfull-1966.jpg",
+      "opener": "remembering",
+      "post_id": "105408620838450_1806040828190494",
+      "posted_at": "2026-12-29T12:02:30.380460",
+      "slot": "2026-12-29 13:00"
     },
     "martin-barre:2026": {
       "artist": "Martin Barre",
