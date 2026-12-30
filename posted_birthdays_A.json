@@ -1158,11 +1158,12 @@
       ],
       "planned_at": "2026-12-30T11:59:06.594042",
       "posted": [
-        "bo-diddley"
+        "bo-diddley",
+        "patti-smith"
       ]
     }
   },
-  "last_opener": "would_have_been",
+  "last_opener": "turns_today",
   "log": {
     "abdul-fakir:2026": {
       "artist": "Abdul Fakir",
@@ -1727,6 +1728,14 @@
       "post_id": "126970343838153_122289331292060884",
       "posted_at": "2026-12-03T12:00:34.823594",
       "slot": "2026-12-03 13:00"
+    },
+    "patti-smith:2026": {
+      "artist": "Patti Smith",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Patti-Smith-at-the-81st-Venice-International-Film-Festival-in-2024-768x1024.jpg",
+      "opener": "turns_today",
+      "post_id": "126970343838153_122291921468060884",
+      "posted_at": "2026-12-30T15:02:06.184403",
+      "slot": "2026-12-30 16:00"
     },
     "paul-gilbert:2026": {
       "artist": "Paul Gilbert",
