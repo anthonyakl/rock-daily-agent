@@ -1159,11 +1159,12 @@
       "planned_at": "2026-12-30T11:59:06.594042",
       "posted": [
         "bo-diddley",
-        "patti-smith"
+        "patti-smith",
+        "mike-nesmith"
       ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "born_this_day",
   "log": {
     "abdul-fakir:2026": {
       "artist": "Abdul Fakir",
@@ -1680,6 +1681,14 @@
       "post_id": "126970343838153_122289345476060884",
       "posted_at": "2026-12-03T15:00:03.592495",
       "slot": "2026-12-03 16:00"
+    },
+    "mike-nesmith:2026": {
+      "artist": "Mike Nesmith",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Michael_Nesmith_2012.jpg/1920px-Michael_Nesmith_2012.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "opener": "born_this_day",
+      "post_id": "126970343838153_122291931278060884",
+      "posted_at": "2026-12-30T17:35:17.772667",
+      "slot": "2026-12-30 18:30"
     },
     "mike-pinder:2026": {
       "artist": "Mike Pinder",
