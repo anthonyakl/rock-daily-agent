@@ -1181,6 +1181,17 @@
    "liked": true,
    "reply": "That 1967 track definitely deserved more radio play than it got.",
    "action": "replied"
+  },
+  "1807352001392710_1508187277948233": {
+   "at": "2026-12-30T16:00:00+00:00",
+   "category": "greeting",
+   "post": "105408620838450_1807352001392710"
+  },
+  "1807352001392710_1904622314289839": {
+   "at": "2026-12-30T16:00:00+00:00",
+   "category": "compliment",
+   "post": "105408620838450_1807352001392710",
+   "liked": true
   }
  },
  "pending": {},
@@ -1188,7 +1199,7 @@
  "issue": 91,
  "daily": {
   "2026-12-30": {
-   "liked": 17,
+   "liked": 18,
    "replied": 1,
    "hidden": 0
   }
