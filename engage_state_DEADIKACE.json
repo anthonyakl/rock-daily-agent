@@ -1192,6 +1192,26 @@
    "category": "compliment",
    "post": "105408620838450_1807352001392710",
    "liked": true
+  },
+  "1807352001392710_1060638542968320": {
+   "at": "2026-12-30T19:02:22+00:00",
+   "category": "memory",
+   "post": "105408620838450_1807352001392710",
+   "liked": true,
+   "reply": "Horses is a tough record to top.",
+   "action": "replied"
+  },
+  "1807352001392710_1905823874200076": {
+   "at": "2026-12-30T19:03:08+00:00",
+   "category": "opinion",
+   "post": "105408620838450_1807352001392710",
+   "liked": true
+  },
+  "1807352001392710_1649023977222513": {
+   "at": "2026-12-30T19:03:24+00:00",
+   "category": "compliment",
+   "post": "105408620838450_1807352001392710",
+   "liked": true
   }
  },
  "pending": {},
@@ -1199,8 +1219,8 @@
  "issue": 91,
  "daily": {
   "2026-12-30": {
-   "liked": 18,
-   "replied": 1,
+   "liked": 21,
+   "replied": 2,
    "hidden": 0
   }
  },
@@ -1272,6 +1292,7 @@
   "Ringo puts together a stellar band every time out.",
   "That's a heavy bill with Humble Pie on the ticket too.",
   "Catching them on the road in Charlotte in '72 was quite a run of shows.",
-  "That 1967 track definitely deserved more radio play than it got."
+  "That 1967 track definitely deserved more radio play than it got.",
+  "Horses is a tough record to top."
  ]
 }
