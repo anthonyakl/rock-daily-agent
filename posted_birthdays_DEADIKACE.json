@@ -1,49 +1,5 @@
 {
   "days": {
-    "2026-12-09": {
-      "decisions": {
-        "david-houston": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Country singer; genre not rock-related for these specific pages.",
-          "rmn": false
-        },
-        "dennis-dunaway": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Original Alice Cooper bassist and songwriter; high relevance for classic rock fans.",
-          "rmn": true
-        },
-        "donny-osmond": {
-          "deadikace": false,
-          "fame": 5,
-          "reason": "Household name but genre is bubblegum pop/variety, not rock-related.",
-          "rmn": false
-        },
-        "kenny-vance": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Founding member of Jay and the Americans; discovered Steely Dan.",
-          "rmn": true
-        },
-        "sammy-strain": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Hall of Fame R&B/Soul singer; genres excluded from both pages.",
-          "rmn": false
-        },
-        "shirley-brickley": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Member of 60s vocal group The Orlons; fame too low for RMN.",
-          "rmn": false
-        }
-      },
-      "failed": [],
-      "plan": [],
-      "planned_at": "2026-12-09T11:59:12.092611",
-      "posted": []
-    },
     "2026-12-10": {
       "decisions": {
         "chad-stewart": {
@@ -1036,9 +992,73 @@
       "posted": [
         "marianne-faithfull"
       ]
+    },
+    "2026-12-30": {
+      "decisions": {
+        "bo-diddley": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Rock and roll pioneer and guitar legend; massive influence on classic rock.",
+          "rmn": true
+        },
+        "davy-jones": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Monkees frontman; very famous but pop-rock genre excluded from Deadikace.",
+          "rmn": true
+        },
+        "del-shannon": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous for 'Runaway'; 60s pop-rock/rock-and-roll fits RMN but not Deadikace.",
+          "rmn": true
+        },
+        "felix-pappalardi": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Mountain bassist and Cream producer; known for 'Mississippi Queen' and classic rock.",
+          "rmn": true
+        },
+        "jeff-lynne": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "ELO founder and Traveling Wilbury; household name legend of classic rock.",
+          "rmn": true
+        },
+        "mike-nesmith": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Monkees member and country-rock pioneer; fame 4 but Monkees are pop-rock.",
+          "rmn": true
+        },
+        "patti-smith": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Iconic 'Godmother of Punk' and art-rock legend; fits Deadikace criteria.",
+          "rmn": true
+        },
+        "skeeter-davis": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Country and pop singer; genre does not fit rock-focused pages.",
+          "rmn": false
+        }
+      },
+      "failed": [
+        "jeff-lynne"
+      ],
+      "plan": [
+        "jeff-lynne",
+        "bo-diddley",
+        "patti-smith"
+      ],
+      "planned_at": "2026-12-30T11:58:59.078504",
+      "posted": [
+        "bo-diddley"
+      ]
     }
   },
-  "last_opener": "remembering",
+  "last_opener": "would_have_been",
   "log": {
     "alan-parsons:2026": {
       "artist": "Alan Parsons",
@@ -1061,6 +1081,14 @@
       "opener": "legendary_turns",
       "post_id": "105408620838450_1739585564836021",
       "posted_at": "2026-11-05T05:09:43.941516"
+    },
+    "bo-diddley:2026": {
+      "artist": "Bo Diddley",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Bo-Diddley-718x1024.jpg",
+      "opener": "would_have_been",
+      "post_id": "105408620838450_1807171031410807",
+      "posted_at": "2026-12-30T12:04:49.818437",
+      "slot": "2026-12-30 13:00"
     },
     "bonnie-bramlett:2026": {
       "artist": "Bonnie Bramlett",
