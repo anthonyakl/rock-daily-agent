@@ -1160,11 +1160,12 @@
       "posted": [
         "bo-diddley",
         "patti-smith",
-        "mike-nesmith"
+        "mike-nesmith",
+        "davy-jones"
       ]
     }
   },
-  "last_opener": "born_this_day",
+  "last_opener": "remembering",
   "log": {
     "abdul-fakir:2026": {
       "artist": "Abdul Fakir",
@@ -1354,6 +1355,14 @@
       "post_id": "126970343838153_122290120064060884",
       "posted_at": "2026-12-11T17:30:04.196248",
       "slot": "2026-12-11 18:30"
+    },
+    "davy-jones:2026": {
+      "artist": "Davy Jones",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/The_Monkees_1966_-_Jones.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "opener": "remembering",
+      "post_id": "126970343838153_122291942948060884",
+      "posted_at": "2026-12-30T20:31:10.205029",
+      "slot": "2026-12-30 21:30"
     },
     "dick-diamond:2026": {
       "artist": "Dick Diamond",
