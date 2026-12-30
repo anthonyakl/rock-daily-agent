@@ -1,55 +1,5 @@
 {
   "days": {
-    "2026-12-09": {
-      "decisions": {
-        "david-houston": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Country singer; not rock-related and deceased fame insufficient for tribute.",
-          "rmn": false
-        },
-        "dennis-dunaway": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Original Alice Cooper bassist and songwriter; high relevance for classic rock fans.",
-          "rmn": true
-        },
-        "donny-osmond": {
-          "deadikace": false,
-          "fame": 5,
-          "reason": "Household name but genre is bubblegum pop/variety, not rock-related.",
-          "rmn": false
-        },
-        "kenny-vance": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Jay and the Americans founder; pop-rock hits fit RMN audience.",
-          "rmn": true
-        },
-        "sammy-strain": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Hall of Fame R&B/soul singer; genres excluded from both pages.",
-          "rmn": false
-        },
-        "shirley-brickley": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Member of 60s vocal group The Orlons; fame too low for tribute.",
-          "rmn": false
-        }
-      },
-      "failed": [
-        "dennis-dunaway",
-        "kenny-vance"
-      ],
-      "plan": [
-        "dennis-dunaway",
-        "kenny-vance"
-      ],
-      "planned_at": "2026-12-09T17:28:29.738081",
-      "posted": []
-    },
     "2026-12-10": {
       "decisions": {
         "chad-stewart": {
@@ -1144,9 +1094,75 @@
         "marianne-faithfull",
         "neil-giraldo"
       ]
+    },
+    "2026-12-30": {
+      "decisions": {
+        "bo-diddley": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Rock and roll pioneer and guitar legend; massive influence on classic rock.",
+          "rmn": true
+        },
+        "davy-jones": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous Monkees frontman; pop-rock icon for the 35-70 age group.",
+          "rmn": true
+        },
+        "del-shannon": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Known for 'Runaway'; significant early rock and roll hitmaker.",
+          "rmn": true
+        },
+        "felix-pappalardi": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Mountain bassist and Cream producer; revered in the classic rock community.",
+          "rmn": true
+        },
+        "jeff-lynne": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "ELO founder and Traveling Wilbury; household name legend of classic rock.",
+          "rmn": true
+        },
+        "mike-nesmith": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Monkees member and country-rock pioneer; highly recognized by target demographic.",
+          "rmn": true
+        },
+        "patti-smith": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Iconic 'Godmother of Punk' and art-rock legend; co-wrote with Springsteen.",
+          "rmn": true
+        },
+        "skeeter-davis": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Primarily country/pop; genre doesn't fit the rock-focused page requirements.",
+          "rmn": false
+        }
+      },
+      "failed": [
+        "jeff-lynne"
+      ],
+      "plan": [
+        "jeff-lynne",
+        "bo-diddley",
+        "patti-smith",
+        "mike-nesmith",
+        "davy-jones"
+      ],
+      "planned_at": "2026-12-30T11:59:06.594042",
+      "posted": [
+        "bo-diddley"
+      ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "would_have_been",
   "log": {
     "abdul-fakir:2026": {
       "artist": "Abdul Fakir",
@@ -1201,6 +1217,14 @@
       "post_id": "126970343838153_122288915444060884",
       "posted_at": "2026-11-28T17:30:04.834043",
       "slot": "2026-11-28 18:30"
+    },
+    "bo-diddley:2026": {
+      "artist": "Bo Diddley",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Bo%20Diddley%20%281957%20publicity%20portrait%29.jpg?width=1600",
+      "opener": "would_have_been",
+      "post_id": "126970343838153_122291908268060884",
+      "posted_at": "2026-12-30T12:02:34.196475",
+      "slot": "2026-12-30 13:00"
     },
     "bonnie-bramlett:2026": {
       "artist": "Bonnie Bramlett",
