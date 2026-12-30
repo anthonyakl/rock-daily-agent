@@ -1173,6 +1173,14 @@
    "at": "2026-12-30T09:59:42+00:00",
    "category": "greeting",
    "post": "105408620838450_1804884434972800"
+  },
+  "1806040828190494_1894516305030799": {
+   "at": "2026-12-30T13:59:53+00:00",
+   "category": "opinion",
+   "post": "105408620838450_1806040828190494",
+   "liked": true,
+   "reply": "That 1967 track definitely deserved more radio play than it got.",
+   "action": "replied"
   }
  },
  "pending": {},
@@ -1180,8 +1188,8 @@
  "issue": 91,
  "daily": {
   "2026-12-30": {
-   "liked": 16,
-   "replied": 0,
+   "liked": 17,
+   "replied": 1,
    "hidden": 0
   }
  },
@@ -1252,6 +1260,7 @@
   "Mammoth Gardens had quite a room sound for shows back then.",
   "Ringo puts together a stellar band every time out.",
   "That's a heavy bill with Humble Pie on the ticket too.",
-  "Catching them on the road in Charlotte in '72 was quite a run of shows."
+  "Catching them on the road in Charlotte in '72 was quite a run of shows.",
+  "That 1967 track definitely deserved more radio play than it got."
  ]
 }
