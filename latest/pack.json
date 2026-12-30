@@ -1,4 +1,27 @@
 {
-  "made_at": "2026-12-29T19:10+01:00",
-  "posts": []
+  "made_at": "2026-12-30T12:41+01:00",
+  "posts": [
+    {
+      "key": "bday:bo-diddley:2026",
+      "kind": "birthday",
+      "title": "Bo Diddley",
+      "url": "https://deadikace.com/artists/bo-diddley/",
+      "n": 1,
+      "when": "2026-12-30 18:30",
+      "timezone": "Europe/Paris",
+      "image": "01-1830-birthday.jpg",
+      "text": "Bo Diddley was born on this day in 1928.\n\nBo Diddley defined a generation with his signature five-accent beat and technical innovations like tremolo and reverb. His legendary rectangular guitars and rhythmic mastery influenced icons from the Beatles to the Rolling Stones.\n\nWhat's your favorite Bo Diddley song?\n\n#BoDiddley #rocknroll\n\nMore details here: https://deadikace.com/artists/bo-diddley/"
+    },
+    {
+      "key": "bday:patti-smith:2026",
+      "kind": "birthday",
+      "title": "Patti Smith",
+      "url": "https://deadikace.com/artists/patti-smith/",
+      "n": 2,
+      "when": "2026-12-30 21:30",
+      "timezone": "Europe/Paris",
+      "image": "02-2130-birthday.jpg",
+      "text": "Happy 80th birthday to Patti Smith!\n\nPatti Smith defined the New York punk movement with her debut album Horses. The Godmother of Punk later reached the charts with Because the Night and won the National Book Award for Just Kids.\n\nWhat's your favorite Patti Smith song?\n\n#PattiSmith #rocknroll\n\nMore details here: https://deadikace.com/artists/patti-smith/"
+    }
+  ]
 }
