@@ -1054,11 +1054,12 @@
       ],
       "planned_at": "2026-12-30T11:58:59.078504",
       "posted": [
-        "bo-diddley"
+        "bo-diddley",
+        "patti-smith"
       ]
     }
   },
-  "last_opener": "would_have_been",
+  "last_opener": "happy_birthday",
   "log": {
     "alan-parsons:2026": {
       "artist": "Alan Parsons",
@@ -1408,6 +1409,14 @@
       "post_id": "105408620838450_1774369868024257",
       "posted_at": "2026-12-03T12:00:35.351345",
       "slot": "2026-12-03 13:00"
+    },
+    "patti-smith:2026": {
+      "artist": "Patti Smith",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Patti-Smith-at-the-81st-Venice-International-Film-Festival-in-2024-768x1024.jpg",
+      "opener": "happy_birthday",
+      "post_id": "105408620838450_1807352001392710",
+      "posted_at": "2026-12-30T15:00:53.160877",
+      "slot": "2026-12-30 16:00"
     },
     "percy-sledge:2026": {
       "artist": "Percy Sledge",
