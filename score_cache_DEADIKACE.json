@@ -1,38 +1,44 @@
 {
- "https://deadikace.com/kings-of-chaos-unites-rock-legends-on-stage/": {
-  "score": 1,
-  "artist": "Kings of Chaos",
-  "reason": "Recap of a 2013 concert is stale and lacks current relevance.",
-  "at": "2026-12-26T15:58:59"
- },
- "https://deadikace.com/jason-momoa-calls-black-sabbath-intro-a-life-highlight/": {
-  "score": 4,
-  "artist": "Black Sabbath",
-  "reason": "An actor's light anecdote about a past event; legend is secondary.",
-  "at": "2026-12-26T15:58:59"
- },
- "https://deadikace.com/alice-cooper-and-sammy-hagar-announce-maui-benefit/": {
-  "score": 4,
-  "artist": "Alice Cooper",
-  "reason": "Charity benefit concerts generally underperform despite the legendary lineup.",
-  "at": "2026-12-26T15:58:59"
- },
- "https://deadikace.com/ann-wilson-documentary-in-my-voice-now-free-on-youtube/": {
-  "score": 4,
-  "artist": "Ann Wilson",
-  "reason": "Heart legend, but free YouTube documentaries are minor news for this audience.",
-  "at": "2026-12-26T15:58:59"
- },
- "https://deadikace.com/fake-robert-plant-youtube-account-fools-thousands/": {
-  "score": 7,
-  "artist": "Robert Plant",
-  "reason": "Led Zeppelin legend involved in a surprising AI scam/twist angle.",
-  "at": "2026-12-26T15:58:59"
- },
- "https://deadikace.com/alice-cooper-sets-first-2027-u-s-concert-date/": {
+ "https://deadikace.com/keith-richards-shares-holiday-greeting/": {
   "score": 5,
-  "artist": "Alice Cooper",
-  "reason": "Routine tour date announcement for a well-known but underperforming artist.",
-  "at": "2026-12-26T15:58:59"
+  "artist": "Keith Richards",
+  "reason": "Keith Richards holiday greeting is minor routine news with touring delay.",
+  "at": "2026-12-30T17:41:33"
+ },
+ "https://deadikace.com/roger-waters-condemns-us-military-strikes-on-cuba/": {
+  "score": 4,
+  "artist": "Roger Waters",
+  "reason": "Party politics and military strikes lose followers on this page.",
+  "at": "2026-12-30T17:41:33"
+ },
+ "https://deadikace.com/king-crimson-unites-eras-on-new-court-remix/": {
+  "score": 2,
+  "artist": "King Crimson",
+  "reason": "Archival remix and vault releases consistently flop here.",
+  "at": "2026-12-30T17:41:33"
+ },
+ "https://deadikace.com/metallica-share-pro-shot-sphere-residency-videos-online/": {
+  "score": 2,
+  "artist": "Metallica",
+  "reason": "Live music videos and YouTube clips from past tours always flop.",
+  "at": "2026-12-30T17:41:33"
+ },
+ "https://deadikace.com/bernie-taupin-praises-led-zeppelin-but-slams-john-bonham/": {
+  "score": 3,
+  "artist": "Bernie Taupin",
+  "reason": "Old memoir excerpts and side figures speaking on classic legends.",
+  "at": "2026-12-30T17:41:33"
+ },
+ "https://deadikace.com/journeys-neal-schon-and-jonathan-cain-finally-make-peace/": {
+  "score": 7,
+  "artist": "Journey",
+  "reason": "Major band feud publicly resolved with members making peace.",
+  "at": "2026-12-30T17:41:33"
+ },
+ "https://deadikace.com/geezer-butler-reveals-how-black-sabbath-found-the-devil-and-holst/": {
+  "score": 6,
+  "artist": "Black Sabbath",
+  "reason": "Surviving members looking back in a new documentary series.",
+  "at": "2026-12-30T17:41:33"
  }
 }
