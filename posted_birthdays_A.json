@@ -1188,11 +1188,12 @@
       "posted": [
         "andy-summers",
         "tom-hamilton",
-        "john-denver"
+        "john-denver",
+        "burton-cummings"
       ]
     }
   },
-  "last_opener": "would_have_been",
+  "last_opener": "happy_birthday",
   "log": {
     "abdul-fakir:2026": {
       "artist": "Abdul Fakir",
@@ -1310,6 +1311,14 @@
       "opener": "happy_birthday",
       "post_id": "126970343838153_122284232828060884",
       "posted_at": "2026-11-05T17:40:02.133657"
+    },
+    "burton-cummings:2026": {
+      "artist": "Burton Cummings",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Burton-Cummings.jpg",
+      "opener": "happy_birthday",
+      "post_id": "126970343838153_122292048428060884",
+      "posted_at": "2026-12-31T23:30:03.591292",
+      "slot": "2027-01-01 00:30"
     },
     "chad-stewart:2026": {
       "artist": "Chad Stewart",
