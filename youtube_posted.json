@@ -112,5 +112,17 @@
     "kind": "birthday",
     "title": "Mike Pinder",
     "scheduled_in": "YouTube Studio (Paris time)"
+  },
+  "bday:andy-summers:2026": {
+    "posted_at": "2026-12-31T16:00:00+01:00",
+    "kind": "birthday",
+    "title": "Andy Summers",
+    "scheduled_in": "YouTube Studio (Paris time)"
+  },
+  "bday:tom-hamilton:2026": {
+    "posted_at": "2026-12-31T18:30:00+01:00",
+    "kind": "birthday",
+    "title": "Tom Hamilton",
+    "scheduled_in": "YouTube Studio (Paris time)"
   }
 }
