@@ -1187,11 +1187,12 @@
       "planned_at": "2026-12-31T11:58:55.607653",
       "posted": [
         "andy-summers",
-        "tom-hamilton"
+        "tom-hamilton",
+        "john-denver"
       ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "would_have_been",
   "log": {
     "abdul-fakir:2026": {
       "artist": "Abdul Fakir",
@@ -1572,6 +1573,14 @@
       "post_id": "126970343838153_122289159602060884",
       "posted_at": "2026-12-01T11:59:28.333367",
       "slot": "2026-12-02 00:30"
+    },
+    "john-denver:2026": {
+      "artist": "John Denver",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/John%20Denver%201973.jpg?width=1600",
+      "opener": "would_have_been",
+      "post_id": "126970343838153_122292020546060884",
+      "posted_at": "2026-12-31T17:30:03.107474",
+      "slot": "2026-12-31 18:30"
     },
     "john-mayall:2026": {
       "artist": "John Mayall",
