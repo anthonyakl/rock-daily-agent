@@ -1186,11 +1186,12 @@
       ],
       "planned_at": "2026-12-31T11:58:55.607653",
       "posted": [
-        "andy-summers"
+        "andy-summers",
+        "tom-hamilton"
       ]
     }
   },
-  "last_opener": "turns_today",
+  "last_opener": "happy_birthday",
   "log": {
     "abdul-fakir:2026": {
       "artist": "Abdul Fakir",
@@ -1994,6 +1995,14 @@
       "post_id": "126970343838153_122288643062060884",
       "posted_at": "2026-11-26T15:00:03.421461",
       "slot": "2026-11-26 16:00"
+    },
+    "tom-hamilton:2026": {
+      "artist": "Tom Hamilton",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Aerosmithbajo.jpg",
+      "opener": "happy_birthday",
+      "post_id": "126970343838153_122292006368060884",
+      "posted_at": "2026-12-31T15:00:04.140949",
+      "slot": "2026-12-31 16:00"
     },
     "tom-mcguinness:2026": {
       "artist": "Tom McGuinness",
