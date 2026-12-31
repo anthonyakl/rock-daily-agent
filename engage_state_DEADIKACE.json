@@ -1179,6 +1179,19 @@
    "liked": true,
    "reply": "That one really shows what her voice could do.",
    "action": "replied"
+  },
+  "1808340664627177_1881162266255811": {
+   "at": "2026-12-31T18:59:13+00:00",
+   "category": "opinion",
+   "post": "105408620838450_1808340664627177",
+   "liked": true,
+   "reply": "That bassline carries the whole track.",
+   "action": "replied"
+  },
+  "1808340664627177_1232595389441402": {
+   "at": "2026-12-31T18:59:49+00:00",
+   "category": "greeting",
+   "post": "105408620838450_1808340664627177"
   }
  },
  "pending": {},
@@ -1186,8 +1199,8 @@
  "issue": 91,
  "daily": {
   "2026-12-31": {
-   "liked": 1,
-   "replied": 1,
+   "liked": 2,
+   "replied": 2,
    "hidden": 0
   }
  },
@@ -1261,6 +1274,7 @@
   "Catching them on the road in Charlotte in '72 was quite a run of shows.",
   "That 1967 track definitely deserved more radio play than it got.",
   "Horses is a tough record to top.",
-  "That one really shows what her voice could do."
+  "That one really shows what her voice could do.",
+  "That bassline carries the whole track."
  ]
 }
