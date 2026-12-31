@@ -1,45 +1,5 @@
 {
   "days": {
-    "2026-12-10": {
-      "decisions": {
-        "chad-stewart": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "British Invasion duo Chad and Jeremy; moderately recognized pop-rock, not classic rock core.",
-          "rmn": true
-        },
-        "meg-white": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Famous drummer for The White Stripes; genre too modern for Deadikace audience.",
-          "rmn": true
-        },
-        "ralph-tavares": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "R&B/Disco artist; genres do not meet rock criteria for either page.",
-          "rmn": false
-        },
-        "susan-dey": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Actress (Partridge Family); no musical career or rock genres listed.",
-          "rmn": false
-        },
-        "walter-orange": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Commodores drummer; genres are funk, soul, and disco, not rock-related.",
-          "rmn": false
-        }
-      },
-      "failed": [],
-      "plan": [],
-      "planned_at": "2026-12-10T11:59:01.271100",
-      "posted": [
-        "meg-white"
-      ]
-    },
     "2026-12-11": {
       "decisions": {
         "brenda-lee": {
@@ -1057,9 +1017,76 @@
         "bo-diddley",
         "patti-smith"
       ]
+    },
+    "2026-12-31": {
+      "decisions": {
+        "andy-summers": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Iconic guitarist of The Police, highly recognized by classic-rock fans.",
+          "rmn": true
+        },
+        "burton-cummings": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Frontman and distinctive voice of classic rock band The Guess Who.",
+          "rmn": true
+        },
+        "donna-summer": {
+          "deadikace": false,
+          "fame": 5,
+          "reason": "Legendary Queen of Disco, genres are not rock-related.",
+          "rmn": false
+        },
+        "fermin-goytisolo": {
+          "deadikace": false,
+          "fame": 1,
+          "reason": "Sideman in disco/funk band KC & The Sunshine Band; not rock.",
+          "rmn": false
+        },
+        "john-denver": {
+          "deadikace": false,
+          "fame": 5,
+          "reason": "Legendary folk-pop/country icon, outside core rock genre scope for both pages.",
+          "rmn": false
+        },
+        "pete-quaife": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Original bassist for The Kinks during their iconic 1960s run.",
+          "rmn": true
+        },
+        "ross-barbour": {
+          "deadikace": false,
+          "fame": 1,
+          "reason": "Four Freshmen singer; barbershop/pop/jazz, not rock.",
+          "rmn": false
+        },
+        "steve-farmer": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Amboy Dukes rhythm guitarist and lyricist, fame too low.",
+          "rmn": false
+        },
+        "tom-hamilton": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Longtime Aerosmith bassist and co-writer of classics like Sweet Emotion.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "andy-summers",
+        "tom-hamilton"
+      ],
+      "planned_at": "2026-12-31T11:58:50.168658",
+      "posted": [
+        "andy-summers"
+      ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "legendary_turns",
   "log": {
     "alan-parsons:2026": {
       "artist": "Alan Parsons",
@@ -1076,6 +1103,14 @@
       "post_id": "105408620838450_1794347172693193",
       "posted_at": "2026-12-19T15:00:23.620230",
       "slot": null
+    },
+    "andy-summers:2026": {
+      "artist": "Andy Summers",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Andy-Summers-1989.jpg",
+      "opener": "legendary_turns",
+      "post_id": "105408620838450_1808340664627177",
+      "posted_at": "2026-12-31T12:00:31.881446",
+      "slot": "2026-12-31 13:00"
     },
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
