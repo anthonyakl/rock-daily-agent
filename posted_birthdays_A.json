@@ -1,50 +1,5 @@
 {
   "days": {
-    "2026-12-10": {
-      "decisions": {
-        "chad-stewart": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "British Invasion duo member; fame level and pop-rock style fit RMN only.",
-          "rmn": true
-        },
-        "meg-white": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Famous drummer of The White Stripes; genre fits RMN but too modern for Deadikace.",
-          "rmn": true
-        },
-        "ralph-tavares": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "R&B/Disco artist; genres do not meet the rock-related criteria for either page.",
-          "rmn": false
-        },
-        "susan-dey": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Primarily an actress; no rock music credentials or genres listed.",
-          "rmn": false
-        },
-        "walter-orange": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Commodores drummer; genres are Funk/Disco/Pop which are excluded from both pages.",
-          "rmn": false
-        }
-      },
-      "failed": [
-        "meg-white"
-      ],
-      "plan": [
-        "meg-white",
-        "chad-stewart"
-      ],
-      "planned_at": "2026-12-10T11:59:07.133303",
-      "posted": [
-        "chad-stewart"
-      ]
-    },
     "2026-12-11": {
       "decisions": {
         "brenda-lee": {
@@ -1163,9 +1118,79 @@
         "mike-nesmith",
         "davy-jones"
       ]
+    },
+    "2026-12-31": {
+      "decisions": {
+        "andy-summers": {
+          "deadikace": true,
+          "fame": 5,
+          "reason": "Legendary guitarist of The Police; household name and classic rock icon.",
+          "rmn": true
+        },
+        "burton-cummings": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Voice of The Guess Who; famous arena rock hits, fits RMN perfectly.",
+          "rmn": true
+        },
+        "donna-summer": {
+          "deadikace": false,
+          "fame": 5,
+          "reason": "Queen of Disco; genre is outside the rock scope for both pages.",
+          "rmn": false
+        },
+        "fermin-goytisolo": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Sideman for KC and the Sunshine Band; genre is disco/funk.",
+          "rmn": false
+        },
+        "john-denver": {
+          "deadikace": false,
+          "fame": 5,
+          "reason": "Household name folk/country icon; too soft for Deadikace but essential for RMN.",
+          "rmn": true
+        },
+        "pete-quaife": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Original Kinks bassist; moderately recognized by fans of the British Invasion.",
+          "rmn": true
+        },
+        "ross-barbour": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Barbershop/Jazz vocalist; not relevant to rock music pages.",
+          "rmn": false
+        },
+        "steve-farmer": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Amboy Dukes member; fame level too low for general rock audience.",
+          "rmn": false
+        },
+        "tom-hamilton": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Founding bassist of Aerosmith; co-wrote 'Sweet Emotion' and 'Janie's Got a Gun'.",
+          "rmn": true
+        }
+      },
+      "failed": [],
+      "plan": [
+        "andy-summers",
+        "tom-hamilton",
+        "john-denver",
+        "burton-cummings",
+        "pete-quaife"
+      ],
+      "planned_at": "2026-12-31T11:58:55.607653",
+      "posted": [
+        "andy-summers"
+      ]
     }
   },
-  "last_opener": "remembering",
+  "last_opener": "turns_today",
   "log": {
     "abdul-fakir:2026": {
       "artist": "Abdul Fakir",
@@ -1190,6 +1215,14 @@
       "post_id": "126970343838153_122290815596060884",
       "posted_at": "2026-12-19T15:00:04.122859",
       "slot": "2026-12-19 16:00"
+    },
+    "andy-summers:2026": {
+      "artist": "Andy Summers",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Andy-Summers-1989.jpg",
+      "opener": "turns_today",
+      "post_id": "126970343838153_122291993324060884",
+      "posted_at": "2026-12-31T12:00:05.371449",
+      "slot": "2026-12-31 13:00"
     },
     "art-garfunkel:2026": {
       "artist": "Art Garfunkel",
