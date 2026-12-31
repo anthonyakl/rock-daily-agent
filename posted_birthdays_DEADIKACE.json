@@ -1082,11 +1082,12 @@
       ],
       "planned_at": "2026-12-31T11:58:50.168658",
       "posted": [
-        "andy-summers"
+        "andy-summers",
+        "tom-hamilton"
       ]
     }
   },
-  "last_opener": "legendary_turns",
+  "last_opener": "turns_today",
   "log": {
     "alan-parsons:2026": {
       "artist": "Alan Parsons",
@@ -1524,6 +1525,14 @@
       "post_id": "105408620838450_1766254808835763",
       "posted_at": "2026-11-26T15:00:03.208010",
       "slot": "2026-11-26 16:00"
+    },
+    "tom-hamilton:2026": {
+      "artist": "Tom Hamilton",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Aerosmithbajo.jpg",
+      "opener": "turns_today",
+      "post_id": "105408620838450_1808533681274542",
+      "posted_at": "2026-12-31T15:00:03.159031",
+      "slot": "2026-12-31 16:00"
     },
     "tom-waits:2026": {
       "artist": "Tom Waits",
