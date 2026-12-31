@@ -1192,6 +1192,19 @@
    "at": "2026-12-31T18:59:49+00:00",
    "category": "greeting",
    "post": "105408620838450_1808340664627177"
+  },
+  "1808340664627177_1535932828482731": {
+   "at": "2026-12-31T21:35:43+00:00",
+   "category": "opinion",
+   "post": "105408620838450_1808340664627177",
+   "liked": true,
+   "reply": "That film with the documentary footage captured that tour well.",
+   "action": "replied"
+  },
+  "1808340664627177_2273049060291367": {
+   "at": "2026-12-31T21:36:18+00:00",
+   "category": "opinion",
+   "post": "105408620838450_1808340664627177"
   }
  },
  "pending": {},
@@ -1199,8 +1212,8 @@
  "issue": 91,
  "daily": {
   "2026-12-31": {
-   "liked": 2,
-   "replied": 2,
+   "liked": 3,
+   "replied": 3,
    "hidden": 0
   }
  },
@@ -1275,6 +1288,7 @@
   "That 1967 track definitely deserved more radio play than it got.",
   "Horses is a tough record to top.",
   "That one really shows what her voice could do.",
-  "That bassline carries the whole track."
+  "That bassline carries the whole track.",
+  "That film with the documentary footage captured that tour well."
  ]
 }
