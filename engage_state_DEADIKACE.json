@@ -1,11 +1,5 @@
 {
  "seen": {
-  "1798976048896972_2675275712945856": {
-   "at": "2026-12-23T21:58:49+00:00",
-   "category": "mistake_report",
-   "post": "105408620838450_1798976048896972",
-   "action": "reply_queued"
-  },
   "1798976048896972_1006177072220858": {
    "at": "2026-12-24T00:58:51+00:00",
    "category": "mistake_report",
@@ -1204,15 +1198,28 @@
    "category": "compliment",
    "post": "105408620838450_1807352001392710",
    "liked": true
+  },
+  "1807352001392710_2678159479317137": {
+   "at": "2026-12-31T00:15:29+00:00",
+   "category": "greeting",
+   "post": "105408620838450_1807352001392710"
+  },
+  "1806040828190494_2197658214172432": {
+   "at": "2026-12-31T00:15:33+00:00",
+   "category": "opinion",
+   "post": "105408620838450_1806040828190494",
+   "liked": true,
+   "reply": "That one really shows what her voice could do.",
+   "action": "replied"
   }
  },
  "pending": {},
  "next_id": 7,
  "issue": 91,
  "daily": {
-  "2026-12-30": {
-   "liked": 21,
-   "replied": 2,
+  "2026-12-31": {
+   "liked": 1,
+   "replied": 1,
    "hidden": 0
   }
  },
@@ -1285,6 +1292,7 @@
   "That's a heavy bill with Humble Pie on the ticket too.",
   "Catching them on the road in Charlotte in '72 was quite a run of shows.",
   "That 1967 track definitely deserved more radio play than it got.",
-  "Horses is a tough record to top."
+  "Horses is a tough record to top.",
+  "That one really shows what her voice could do."
  ]
 }
