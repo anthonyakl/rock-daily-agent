@@ -1,43 +1,5 @@
 {
   "days": {
-    "2026-12-11": {
-      "decisions": {
-        "brenda-lee": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Legendary 60s pop/country singer; genre not central enough for Deadikace.",
-          "rmn": true
-        },
-        "david-gates": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Soft rock frontman of Bread; fame level and genre below Deadikace requirements.",
-          "rmn": true
-        },
-        "j-frank-wilson": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "One-hit wonder status; fame too low for either page.",
-          "rmn": false
-        },
-        "jermaine-jackson": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Famous pop/R&B artist; genres are not rock-related.",
-          "rmn": false
-        },
-        "nikki-sixx": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Famous hard rock/metal figure; excluded from Deadikace due to metal genre policy.",
-          "rmn": true
-        }
-      },
-      "failed": [],
-      "plan": [],
-      "planned_at": "2026-12-11T11:58:41.615945",
-      "posted": []
-    },
     "2026-12-12": {
       "decisions": {
         "alan-ward": {
@@ -1085,6 +1047,56 @@
         "andy-summers",
         "tom-hamilton"
       ]
+    },
+    "2027-01-01": {
+      "decisions": {
+        "chris-youlden": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Savoy Brown vocalist; respected blues-rock figure but fame level below Deadikace threshold.",
+          "rmn": true
+        },
+        "country-joe-mcdonald": {
+          "deadikace": true,
+          "fame": 4,
+          "reason": "Woodstock legend; profile bio is generic text but artist is fame 4 rock icon.",
+          "rmn": true
+        },
+        "joey-powers": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Pop one-hit wonder; fame too low and genre not rock-focused.",
+          "rmn": false
+        },
+        "mateus-asato": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Modern guitar virtuoso; fame 3 among guitar fans, suitable for RMN.",
+          "rmn": true
+        },
+        "morgan-fisher": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Mott the Hoople keyboardist; fame 3 is sufficient for RMN but not Deadikace.",
+          "rmn": true
+        },
+        "ray-anthony": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Big Band and Jazz artist; genre outside the rock scope for both pages.",
+          "rmn": false
+        },
+        "silvia-tatler": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Member of folk-pop group The Silkie; fame too low for these pages.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [],
+      "planned_at": "2027-01-01T11:58:55.708954",
+      "posted": []
     }
   },
   "last_opener": "turns_today",
