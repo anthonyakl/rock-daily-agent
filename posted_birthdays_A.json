@@ -1,51 +1,5 @@
 {
   "days": {
-    "2026-12-11": {
-      "decisions": {
-        "brenda-lee": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Legendary 60s pop/country/rock singer; too pop/country for Deadikace, fits RMN rock-and-roll criteria.",
-          "rmn": true
-        },
-        "david-gates": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Bread frontman; soft rock/pop rock genre is too light for Deadikace but fits RMN.",
-          "rmn": true
-        },
-        "j-frank-wilson": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "One-hit wonder for 'Last Kiss'; fame too low for both pages.",
-          "rmn": false
-        },
-        "jermaine-jackson": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Famous Jackson 5 member; genre is R&B/Soul/Pop, not rock-related.",
-          "rmn": false
-        },
-        "nikki-sixx": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Famous Motley Crue bassist; metal/glam genre excluded from Deadikace but perfect for RMN.",
-          "rmn": true
-        }
-      },
-      "failed": [],
-      "plan": [
-        "nikki-sixx",
-        "brenda-lee",
-        "david-gates"
-      ],
-      "planned_at": "2026-12-11T11:58:42.505417",
-      "posted": [
-        "nikki-sixx",
-        "brenda-lee",
-        "david-gates"
-      ]
-    },
     "2026-12-12": {
       "decisions": {
         "alan-ward": {
@@ -1191,9 +1145,65 @@
         "john-denver",
         "burton-cummings"
       ]
+    },
+    "2027-01-01": {
+      "decisions": {
+        "chris-youlden": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Savoy Brown vocalist; blues rock fits RMN, but fame 3 is too low for Deadikace.",
+          "rmn": true
+        },
+        "country-joe-mcdonald": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Profile text describes the genre 'Country Music' instead of the Woodstock legend.",
+          "rmn": false
+        },
+        "joey-powers": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "One-hit wonder pop singer; fame too low and genre not rock-related.",
+          "rmn": false
+        },
+        "mateus-asato": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Modern guitar virtuoso; recognized by guitar fans, fits RMN rock-variant criteria.",
+          "rmn": true
+        },
+        "morgan-fisher": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Keyboardist for Mott the Hoople; fame 3 is sufficient for RMN but not Deadikace.",
+          "rmn": true
+        },
+        "ray-anthony": {
+          "deadikace": false,
+          "fame": 3,
+          "reason": "Big Band and Jazz genres are excluded from both rock pages.",
+          "rmn": false
+        },
+        "silvia-tatler": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Member of folk-pop group The Silkie; fame too low for both pages.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [
+        "morgan-fisher",
+        "chris-youlden",
+        "mateus-asato"
+      ],
+      "planned_at": "2027-01-01T11:59:01.629090",
+      "posted": [
+        "morgan-fisher"
+      ]
     }
   },
-  "last_opener": "happy_birthday",
+  "last_opener": "legendary_turns",
   "log": {
     "abdul-fakir:2026": {
       "artist": "Abdul Fakir",
@@ -1758,6 +1768,14 @@
       "post_id": "126970343838153_122291623496060884",
       "posted_at": "2026-12-27T17:30:03.052063",
       "slot": "2026-12-27 18:30"
+    },
+    "morgan-fisher:2027": {
+      "artist": "Morgan Fisher",
+      "image_url": "https://deadikace.com/wp-content/uploads/2026/08/Morgan-fisher-2007.jpg",
+      "opener": "legendary_turns",
+      "post_id": "126970343838153_122292095816060884",
+      "posted_at": "2027-01-01T12:00:05.421486",
+      "slot": "2027-01-01 13:00"
     },
     "neil-giraldo:2026": {
       "artist": "Neil Giraldo",
