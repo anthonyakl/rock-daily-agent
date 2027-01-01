@@ -1,25 +1,25 @@
 # Deadikace Reels
 
-## News: Ann Wilson Details Cancer Battle and New Album
+## News: The Rolling Stones Announce New Album Foreign Tongues
 
 Caption:
 
 ```
-Heart singer Ann Wilson has shared details about her battle with cancer and returning to the studio with Tripsitter. What is your favorite song Wilson has ever recorded?
+The Rolling Stones have released their 25th studio album featuring Paul McCartney and Steve Winwood. What is your favorite track from the new record?
 
-#AnnWilson #Heart #Tripsitter #classicrock
+#TheRollingStones #MickJagger #KeithRichards #classicrock
 ```
 
-Link for the first comment: https://deadikace.com/ann-wilson-details-cancer-battle-and-new-album/
+Link for the first comment: https://deadikace.com/the-rolling-stones-announce-new-album-foreign-tongues/
 
-## Flashback: Roger Waters Criticizes David Gilmour Guitar Playing
+## Flashback: Geddy Lee Discusses Impact of Led Zeppelin IV and Robert Plant
 
 Caption:
 
 ```
-Roger Waters shared harsh thoughts on David Gilmour's playing on Comfortably Numb. Do you agree with his take on the solo?
+Rush frontman Geddy Lee reflects on the enduring legacy of Led Zeppelin IV and a touching gesture from Robert Plant. What is your favorite track on that iconic album?
 
-#PinkFloyd #RogerWaters #DavidGilmour #classicrock
+#GeddyLee #LedZeppelin #RobertPlant #classicrock
 ```
 
-Link for the first comment: https://deadikace.com/roger-waters-slates-david-gilmours-comfortably-numb-solo/
+Link for the first comment: https://deadikace.com/geddy-lee-reveals-why-led-zeppelin-iv-is-a-masterpiece/
