@@ -1,18 +1,5 @@
 {
  "seen": {
-  "1801467781981132_1619801206619559": {
-   "at": "2026-12-25T21:58:38+00:00",
-   "category": "opinion",
-   "post": "105408620838450_1801467781981132",
-   "reply": "The schedule currently focuses on European dates starting in Oslo.",
-   "action": "replied"
-  },
-  "1801467781981132_2790442928087544": {
-   "at": "2026-12-25T21:58:59+00:00",
-   "category": "question",
-   "post": "105408620838450_1801467781981132",
-   "liked": true
-  },
   "1801467781981132_1198432179291073": {
    "at": "2026-12-26T16:03:50+00:00",
    "category": "memory",
@@ -1180,8 +1167,8 @@
  "next_id": 7,
  "issue": 91,
  "daily": {
-  "2027-01-01": {
-   "liked": 1,
+  "2027-01-02": {
+   "liked": 0,
    "replied": 0,
    "hidden": 0
   }
