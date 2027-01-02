@@ -1,81 +1,5 @@
 {
   "days": {
-    "2026-12-12": {
-      "decisions": {
-        "alan-ward": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "The Honeycombs guitarist; fame level too low for either page.",
-          "rmn": false
-        },
-        "connie-francis": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Famous 50s/60s star with rock and roll roots; fits RMN looser criteria.",
-          "rmn": true
-        },
-        "dave-munden": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "The Tremeloes drummer; British Invasion pop-rock hits; fits RMN.",
-          "rmn": true
-        },
-        "dickey-betts": {
-          "deadikace": true,
-          "fame": 5,
-          "reason": "Legendary Allman Brothers co-founder; writer of Ramblin' Man; central classic rock icon.",
-          "rmn": true
-        },
-        "dionne-warwick": {
-          "deadikace": false,
-          "fame": 4,
-          "reason": "Famous pop/R&B star, but genres are not rock-related.",
-          "rmn": false
-        },
-        "frank-sinatra": {
-          "deadikace": false,
-          "fame": 5,
-          "reason": "Household name but genre is Jazz/Swing, not rock-related for these pages.",
-          "rmn": false
-        },
-        "ralph-scala": {
-          "deadikace": false,
-          "fame": 2,
-          "reason": "Blues Magoos member; fame level too low for either page.",
-          "rmn": false
-        },
-        "rob-tyner": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "MC5 lead singer; proto-punk/hard rock cult figure; fits RMN.",
-          "rmn": true
-        },
-        "terry-kirkman": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "The Association songwriter; known for hits like Cherish; fits RMN pop-rock.",
-          "rmn": true
-        },
-        "tim-hauser": {
-          "deadikace": false,
-          "fame": 3,
-          "reason": "Manhattan Transfer founder; genre is Jazz/Pop/Doo-wop, not rock-related.",
-          "rmn": false
-        }
-      },
-      "failed": [],
-      "plan": [
-        "dickey-betts",
-        "connie-francis",
-        "terry-kirkman",
-        "dave-munden",
-        "rob-tyner"
-      ],
-      "planned_at": "2026-12-12T11:59:08.556457",
-      "posted": [
-        "dickey-betts"
-      ]
-    },
     "2026-12-13": {
       "decisions": {
         "jeff-skunk-baxter": {
@@ -1204,6 +1128,32 @@
       "posted": [
         "morgan-fisher"
       ]
+    },
+    "2027-01-02": {
+      "decisions": {
+        "chick-churchill": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Ten Years After keyboardist, too obscure as an individual member.",
+          "rmn": false
+        },
+        "glenn-goins": {
+          "deadikace": false,
+          "fame": 2,
+          "reason": "Parliament-Funkadelic guitarist/singer; funk/R&B genre, not widely known solo.",
+          "rmn": false
+        },
+        "roger-miller": {
+          "deadikace": false,
+          "fame": 4,
+          "reason": "Famous country/novelty artist, not rock-related for either page.",
+          "rmn": false
+        }
+      },
+      "failed": [],
+      "plan": [],
+      "planned_at": "2027-01-02T11:58:44.898915",
+      "posted": []
     }
   },
   "last_opener": "legendary_turns",
